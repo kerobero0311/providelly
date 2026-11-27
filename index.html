@@ -132,19 +132,54 @@
     </div>
   </section>
 
-  <!-- ANNUAIRE DEMO -->
+  <!-- ANNUAIRE -->
   <section class="section section--soft" id="annuaire">
     <div class="wrap">
       <h2 class="section__title">L'annuaire vérifié</h2>
-      <p class="section__sub">Exemple de résultats — données de démonstration.</p>
-      <div class="filters" role="tablist" aria-label="Filtrer par métier">
-        <button class="chip is-active" data-metier="" role="tab">Tous</button>
-        <button class="chip" data-metier="Boulanger-pâtissier" role="tab">Boulangers-pâtissiers</button>
-        <button class="chip" data-metier="Boucher-charcutier" role="tab">Bouchers-charcutiers</button>
-        <button class="chip" data-metier="Charcutier-traiteur" role="tab">Charcutiers-traiteurs</button>
-        <button class="chip" data-metier="Fromager" role="tab">Fromagers</button>
-        <button class="chip" data-metier="Chef à domicile" role="tab">Chefs à domicile</button>
+      <p class="section__sub">Filtrez selon vos besoins — métier, région, régime alimentaire, services. Données de démonstration (artisans fictifs).</p>
+
+      <div class="filterbar">
+        <div class="filterbar__search">
+          <span aria-hidden="true">🔎</span>
+          <input id="f-search" type="search" placeholder="Rechercher : nom, spécialité, ville…" autocomplete="off" aria-label="Recherche libre">
+        </div>
+        <select id="f-metier" aria-label="Métier">
+          <option value="">Tous les métiers</option>
+        </select>
+        <select id="f-region" aria-label="Région">
+          <option value="">Toute la France</option>
+        </select>
+        <select id="f-occasion" aria-label="Occasion">
+          <option value="">Toute occasion</option>
+          <option value="Au quotidien">Au quotidien</option>
+          <option value="Événementiel">Événement / réception</option>
+          <option value="À domicile">Chef / traiteur à domicile</option>
+          <option value="Cadeau">Cadeau gourmand</option>
+        </select>
+        <select id="f-sort" aria-label="Trier">
+          <option value="pertinence">Trier : pertinence</option>
+          <option value="score">Score Terroir</option>
+          <option value="note">Mieux notés</option>
+          <option value="distance">Distance</option>
+        </select>
       </div>
+
+      <div class="facets">
+        <div class="facet">
+          <span class="facet__label">Régime&nbsp;:</span>
+          <div class="facet__chips" id="facet-regime"></div>
+        </div>
+        <div class="facet">
+          <span class="facet__label">Conditions&nbsp;:</span>
+          <div class="facet__chips" id="facet-service"></div>
+        </div>
+      </div>
+
+      <div class="results-head">
+        <span id="resCount" class="results-count"></span>
+        <button id="f-reset" class="linkbtn" type="button">↺ Réinitialiser les filtres</button>
+      </div>
+
       <div class="grid-artisans" id="artisanGrid"><!-- JS --></div>
     </div>
   </section>

@@ -2,63 +2,139 @@
 (function () {
   "use strict";
 
-  // Données de démonstration — artisans fictifs avec "Passeport de Confiance".
+  const REGIMES = ["Bio", "Sans gluten", "Végétarien", "Végan", "Halal", "Casher"];
+  const SERVICES = ["Livraison", "Click & collect", "Sur place", "À domicile", "Événementiel", "Accessible PMR"];
+
+  // Artisans fictifs, répartis en France, avec "Passeport de Confiance".
   const ARTISANS = [
-    { nom: "Maison Lefèvre", metier: "Boulanger-pâtissier", ville: "Beauvais (60)", labels: ["Bio", "Label Rouge"], agrement: true, score: 92, dist: "2 km" },
-    { nom: "Boucherie du Marché", metier: "Boucher-charcutier", ville: "Compiègne (60)", labels: ["Label Rouge"], agrement: true, score: 88, dist: "4 km" },
-    { nom: "Charcuterie Morel", metier: "Charcutier-traiteur", ville: "Clermont (60)", labels: ["Fait maison"], agrement: true, score: 81, dist: "7 km" },
-    { nom: "La Cave d'Émile", metier: "Fromager", ville: "Senlis (60)", labels: ["AOP", "Fermier"], agrement: true, score: 90, dist: "5 km" },
-    { nom: "Chef Camille", metier: "Chef à domicile", ville: "Beauvais (60)", labels: ["MOF", "Circuit court"], agrement: true, score: 95, dist: "à domicile" },
-    { nom: "Au Bon Pain d'Antan", metier: "Boulanger-pâtissier", ville: "Creil (60)", labels: ["Tradition française"], agrement: true, score: 84, dist: "9 km" },
-    { nom: "Le Verger d'Oise", metier: "Primeur", ville: "Beauvais (60)", labels: ["Bio", "Local"], agrement: false, score: 79, dist: "3 km" },
-    { nom: "Traiteur Saveurs & Co", metier: "Charcutier-traiteur", ville: "Compiègne (60)", labels: ["Événementiel"], agrement: true, score: 86, dist: "6 km" },
-    { nom: "Fromagerie des Collines", metier: "Fromager", ville: "Clermont (60)", labels: ["AOP"], agrement: true, score: 83, dist: "8 km" }
+    { nom: "Maison Lefèvre", metier: "Boulanger-pâtissier", ville: "Beauvais", region: "Hauts-de-France", labels: ["Bio", "Label Rouge"], regimes: ["Bio", "Sans gluten"], services: ["Sur place", "Click & collect"], occasions: ["Au quotidien"], agrement: true, score: 92, note: 4.7, avis: 214, dist: 2, specialite: "Pain au levain, viennoiseries" },
+    { nom: "Au Bon Pain d'Antan", metier: "Boulanger-pâtissier", ville: "Creil", region: "Hauts-de-France", labels: ["Tradition française"], regimes: [], services: ["Sur place"], occasions: ["Au quotidien"], agrement: true, score: 84, note: 4.3, avis: 97, dist: 9, specialite: "Baguette de tradition" },
+    { nom: "Pâtisserie Clément", metier: "Pâtissier-chocolatier", ville: "Paris", region: "Île-de-France", labels: ["MOF"], regimes: ["Végétarien"], services: ["Click & collect", "Livraison"], occasions: ["Cadeau", "Événementiel"], agrement: true, score: 94, note: 4.9, avis: 512, dist: 3, specialite: "Entremets, chocolats, pièces montées" },
+    { nom: "Chocolaterie des Lumières", metier: "Pâtissier-chocolatier", ville: "Lyon", region: "Auvergne-Rhône-Alpes", labels: ["Bio"], regimes: ["Bio", "Végan"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau"], agrement: true, score: 89, note: 4.6, avis: 180, dist: 4, specialite: "Chocolats bio & vegan" },
+    { nom: "Boucherie du Marché", metier: "Boucher-charcutier", ville: "Compiègne", region: "Hauts-de-France", labels: ["Label Rouge"], regimes: ["Halal"], services: ["Sur place", "Click & collect"], occasions: ["Au quotidien"], agrement: true, score: 88, note: 4.5, avis: 143, dist: 4, specialite: "Viandes Label Rouge, halal" },
+    { nom: "Boucherie Cohen", metier: "Boucher-charcutier", ville: "Paris", region: "Île-de-France", labels: ["Casher"], regimes: ["Casher"], services: ["Livraison", "Sur place"], occasions: ["Au quotidien"], agrement: true, score: 86, note: 4.4, avis: 129, dist: 5, specialite: "Boucherie cachère" },
+    { nom: "Charcuterie Morel", metier: "Charcutier-traiteur", ville: "Clermont", region: "Hauts-de-France", labels: ["Fait maison"], regimes: [], services: ["Sur place", "Événementiel"], occasions: ["Événementiel"], agrement: true, score: 81, note: 4.2, avis: 76, dist: 7, specialite: "Terrines, plateaux traiteur" },
+    { nom: "Traiteur Saveurs & Co", metier: "Charcutier-traiteur", ville: "Lille", region: "Hauts-de-France", labels: ["Événementiel"], regimes: ["Végétarien"], services: ["Livraison", "Événementiel", "Accessible PMR"], occasions: ["Événementiel"], agrement: true, score: 86, note: 4.4, avis: 160, dist: 6, specialite: "Buffets, cocktails dînatoires" },
+    { nom: "La Cave d'Émile", metier: "Fromager", ville: "Senlis", region: "Hauts-de-France", labels: ["AOP", "Fermier"], regimes: ["Végétarien"], services: ["Sur place", "Click & collect"], occasions: ["Au quotidien", "Cadeau"], agrement: true, score: 90, note: 4.8, avis: 205, dist: 5, specialite: "Fromages AOP affinés" },
+    { nom: "Fromagerie des Collines", metier: "Fromager", ville: "Grenoble", region: "Auvergne-Rhône-Alpes", labels: ["AOP"], regimes: ["Végétarien"], services: ["Livraison", "Sur place"], occasions: ["Cadeau"], agrement: true, score: 83, note: 4.3, avis: 88, dist: 8, specialite: "Fromages de montagne" },
+    { nom: "Chef Camille", metier: "Chef à domicile", ville: "Beauvais", region: "Hauts-de-France", labels: ["MOF", "Circuit court"], regimes: ["Sans gluten", "Végétarien"], services: ["À domicile", "Événementiel"], occasions: ["À domicile", "Événementiel"], agrement: true, score: 95, note: 4.9, avis: 64, dist: 0, specialite: "Menus sur-mesure à domicile" },
+    { nom: "Table de Léa", metier: "Chef à domicile", ville: "Bordeaux", region: "Nouvelle-Aquitaine", labels: ["Circuit court"], regimes: ["Végan", "Végétarien"], services: ["À domicile"], occasions: ["À domicile", "Événementiel"], agrement: true, score: 88, note: 4.7, avis: 51, dist: 0, specialite: "Cuisine végétale gastronomique" },
+    { nom: "Le Verger d'Oise", metier: "Primeur", ville: "Beauvais", region: "Hauts-de-France", labels: ["Bio", "Local"], regimes: ["Bio", "Végan", "Végétarien"], services: ["Livraison", "Click & collect"], occasions: ["Au quotidien"], agrement: false, score: 79, note: 4.1, avis: 72, dist: 3, specialite: "Fruits & légumes bio locaux" },
+    { nom: "Primeur du Vieux-Port", metier: "Primeur", ville: "Marseille", region: "Provence-Alpes-Côte d'Azur", labels: ["Local"], regimes: ["Bio", "Végétarien"], services: ["Sur place"], occasions: ["Au quotidien"], agrement: false, score: 77, note: 4.0, avis: 60, dist: 6, specialite: "Primeurs de saison" },
+    { nom: "Poissonnerie de l'Océan", metier: "Poissonnier", ville: "Rennes", region: "Bretagne", labels: ["Pêche durable"], regimes: [], services: ["Sur place", "Click & collect"], occasions: ["Au quotidien", "Événementiel"], agrement: true, score: 85, note: 4.4, avis: 110, dist: 5, specialite: "Poissons & fruits de mer frais" },
+    { nom: "Marée Niçoise", metier: "Poissonnier", ville: "Nice", region: "Provence-Alpes-Côte d'Azur", labels: ["Pêche durable"], regimes: [], services: ["Sur place", "Livraison"], occasions: ["Au quotidien"], agrement: true, score: 82, note: 4.2, avis: 73, dist: 7, specialite: "Plateaux de fruits de mer" },
+    { nom: "Les Délices d'Alsace", metier: "Traiteur événementiel", ville: "Strasbourg", region: "Grand Est", labels: ["Fait maison"], regimes: ["Halal", "Végétarien"], services: ["Livraison", "Événementiel", "Accessible PMR"], occasions: ["Événementiel"], agrement: true, score: 87, note: 4.6, avis: 190, dist: 4, specialite: "Réceptions, mariages" },
+    { nom: "Toulouse Réception", metier: "Traiteur événementiel", ville: "Toulouse", region: "Occitanie", labels: ["Circuit court"], regimes: ["Sans gluten", "Végétarien"], services: ["Livraison", "Événementiel"], occasions: ["Événementiel"], agrement: true, score: 84, note: 4.3, avis: 121, dist: 9, specialite: "Traiteur sud-ouest" },
+    { nom: "Cave Saint-Georges", metier: "Caviste", ville: "Versailles", region: "Île-de-France", labels: ["Bio", "Nature"], regimes: ["Bio", "Végan"], services: ["Livraison", "Click & collect", "Sur place"], occasions: ["Cadeau"], agrement: false, score: 80, note: 4.5, avis: 140, dist: 4, specialite: "Vins bio & nature" },
+    { nom: "Fournil de la Croix-Rousse", metier: "Boulanger-pâtissier", ville: "Lyon", region: "Auvergne-Rhône-Alpes", labels: ["Bio"], regimes: ["Bio", "Végan"], services: ["Sur place", "Click & collect", "Accessible PMR"], occasions: ["Au quotidien"], agrement: true, score: 90, note: 4.7, avis: 233, dist: 3, specialite: "Pains bio au levain" }
   ];
 
   const $ = (s, el) => (el || document).querySelector(s);
   const grid = $("#artisanGrid");
-  let currentMetier = "";
 
+  const state = { q: "", metier: "", region: "", occasion: "", sort: "pertinence", regimes: new Set(), services: new Set() };
+
+  // --- Remplissage dynamique des sélecteurs & facettes ---
+  function uniqSorted(key) { return [...new Set(ARTISANS.map((a) => a[key]))].sort((a, b) => a.localeCompare(b, "fr")); }
+  function fillSelect(sel, values) { values.forEach((v) => { const o = document.createElement("option"); o.value = v; o.textContent = v; sel.appendChild(o); }); }
+  fillSelect($("#f-metier"), uniqSorted("metier"));
+  fillSelect($("#f-region"), uniqSorted("region"));
+
+  function buildFacet(containerId, vocab, set) {
+    const c = $("#" + containerId);
+    vocab.forEach((v) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "fchip"; b.textContent = v; b.dataset.value = v;
+      b.addEventListener("click", () => {
+        if (set.has(v)) { set.delete(v); b.classList.remove("is-on"); }
+        else { set.add(v); b.classList.add("is-on"); }
+        render();
+      });
+      c.appendChild(b);
+    });
+  }
+  buildFacet("facet-regime", REGIMES, state.regimes);
+  buildFacet("facet-service", SERVICES, state.services);
+
+  // --- Filtrage ---
+  function match(a) {
+    if (state.metier && a.metier !== state.metier) return false;
+    if (state.region && a.region !== state.region) return false;
+    if (state.occasion) {
+      const pool = [...(a.occasions || []), ...(a.services || [])];
+      if (!pool.includes(state.occasion)) return false;
+    }
+    for (const r of state.regimes) if (!a.regimes.includes(r)) return false;
+    for (const s of state.services) if (!a.services.includes(s)) return false;
+    if (state.q) {
+      const hay = (a.nom + " " + a.specialite + " " + a.ville + " " + a.metier + " " + a.region).toLowerCase();
+      if (!hay.includes(state.q.toLowerCase())) return false;
+    }
+    return true;
+  }
+  function sortList(list) {
+    const by = state.sort;
+    const s = list.slice();
+    if (by === "score") s.sort((a, b) => b.score - a.score);
+    else if (by === "note") s.sort((a, b) => b.note - a.note || b.avis - a.avis);
+    else if (by === "distance") s.sort((a, b) => a.dist - b.dist);
+    return s;
+  }
+
+  // --- Rendu ---
+  function stars(n) { const full = Math.round(n); return "★".repeat(full) + "☆".repeat(5 - full); }
   function cardHTML(a) {
     const labels = a.labels.map((l) => `<span class="tag">${l}</span>`).join("");
+    const regimes = a.regimes.map((r) => `<span class="tag tag--diet">${r}</span>`).join("");
     const badge = a.agrement
       ? `<span class="badge badge--ok" title="Agrément sanitaire vérifié">✓ Vérifié</span>`
-      : `<span class="badge" style="background:#fff4e6;color:#a9652b" title="Vérification en cours">Vérif. en cours</span>`;
+      : `<span class="badge badge--wait" title="Vérification en cours">Vérif. en cours</span>`;
+    const esc = a.nom.replace(/'/g, "\\'");
+    const dist = a.dist === 0 ? "à domicile" : a.dist + " km";
     return `<article class="a-card">
       <div class="a-card__top">
-        <div><div class="a-card__name">${a.nom}</div><div class="a-card__job">${a.metier} · ${a.ville}</div></div>
+        <div><div class="a-card__name">${a.nom}</div><div class="a-card__job">${a.metier} · ${a.ville} (${a.region})</div></div>
         ${badge}
       </div>
-      <div class="a-card__labels">${labels}</div>
+      <p class="a-card__spec">${a.specialite}</p>
+      <div class="a-card__labels">${labels}${regimes}</div>
+      <div class="a-card__meta">
+        <span class="a-card__rate" title="${a.note}/5 — ${a.avis} avis"><b>${stars(a.note)}</b> ${a.note.toFixed(1)} · ${a.avis} avis</span>
+        <span>📍 ${dist}</span>
+      </div>
       <div class="a-card__meta">
         <span class="a-card__score">Score Terroir <b>${a.score}/100</b></span>
-        <span>📍 ${a.dist}</span>
+        <span class="a-card__svc">${a.services.slice(0, 2).join(" · ")}</span>
       </div>
       <div class="a-card__actions">
-        <button class="btn" onclick="TD.openRdv('${a.nom.replace(/'/g, "\\'")}')">📅 Rendez-vous</button>
-        <button class="btn btn--ghost" onclick="TD.openProfil('${a.nom.replace(/'/g, "\\'")}')">Voir le profil</button>
+        <button class="btn" onclick="TD.openRdv('${esc}')">📅 Rendez-vous</button>
+        <button class="btn btn--ghost" onclick="TD.openProfil('${esc}')">Profil</button>
       </div>
     </article>`;
   }
-
   function render() {
-    const list = currentMetier ? ARTISANS.filter((a) => a.metier === currentMetier) : ARTISANS;
+    const list = sortList(ARTISANS.filter(match));
+    $("#resCount").textContent = list.length + (list.length > 1 ? " artisans vérifiés" : " artisan vérifié");
     grid.innerHTML = list.length
       ? list.map(cardHTML).join("")
-      : `<p style="color:var(--muted)">Aucun artisan pour ce filtre (démonstration).</p>`;
+      : `<p class="noresult">Aucun artisan ne correspond à ces critères (démonstration). Essayez d'élargir la recherche.</p>`;
   }
 
-  // filtres
-  document.querySelectorAll(".chip").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      document.querySelectorAll(".chip").forEach((c) => c.classList.remove("is-active"));
-      chip.classList.add("is-active");
-      currentMetier = chip.dataset.metier || "";
-      render();
-    });
+  // --- Événements filtres ---
+  $("#f-search").addEventListener("input", (e) => { state.q = e.target.value; render(); });
+  $("#f-metier").addEventListener("change", (e) => { state.metier = e.target.value; render(); });
+  $("#f-region").addEventListener("change", (e) => { state.region = e.target.value; render(); });
+  $("#f-occasion").addEventListener("change", (e) => { state.occasion = e.target.value; render(); });
+  $("#f-sort").addEventListener("change", (e) => { state.sort = e.target.value; render(); });
+  $("#f-reset").addEventListener("click", () => {
+    state.q = ""; state.metier = ""; state.region = ""; state.occasion = ""; state.sort = "pertinence";
+    state.regimes.clear(); state.services.clear();
+    $("#f-search").value = ""; $("#f-metier").value = ""; $("#f-region").value = ""; $("#f-occasion").value = ""; $("#f-sort").value = "pertinence";
+    document.querySelectorAll(".fchip.is-on").forEach((c) => c.classList.remove("is-on"));
+    render();
   });
 
-  // modale
+  // --- Modale ---
   const modal = $("#modal"), mTitle = $("#modalTitle"), mBody = $("#modalBody");
   function open(title, html) { mTitle.textContent = title; mBody.innerHTML = html; modal.classList.add("is-open"); modal.setAttribute("aria-hidden", "false"); }
   function closeModal() { modal.classList.remove("is-open"); modal.setAttribute("aria-hidden", "true"); }
@@ -71,32 +147,39 @@
       <form onsubmit="return TD.submitRdv(event)">
         <div class="field"><label>Type de rendez-vous</label>
           <select required><option>Commande sur-mesure</option><option>Dégustation</option><option>Pièce montée / événement</option><option>Chef / traiteur à domicile</option></select></div>
+        <div class="field"><label>Régime / condition particulière</label>
+          <select><option value="">Aucun</option><option>Sans gluten</option><option>Végétarien</option><option>Végan</option><option>Halal</option><option>Casher</option><option>Sans allergène précisé</option></select></div>
         <div class="field"><label>Date souhaitée</label><input type="date" required></div>
         <div class="field"><label>Votre email</label><input type="email" placeholder="vous@exemple.fr" required></div>
-        <div class="field"><label>Précisez votre besoin</label><textarea rows="3" placeholder="Ex. : 30 parts, sans gluten…"></textarea></div>
+        <div class="field"><label>Précisez votre besoin</label><textarea rows="2" placeholder="Ex. : 30 parts, sans gluten…"></textarea></div>
         <button class="btn" type="submit">Envoyer la demande</button>
       </form>`);
   }
   function openProfil(nom) {
     const a = ARTISANS.find((x) => x.nom === nom) || {};
+    const esc = nom.replace(/'/g, "\\'");
     open(nom, `
-      <p class="modal__note">${a.metier || ""} · ${a.ville || ""}</p>
+      <p class="modal__note">${a.metier || ""} · ${a.ville || ""} (${a.region || ""})</p>
+      <p style="margin:6px 0 2px">${a.specialite || ""}</p>
       <div class="modal__ok" style="text-align:left;background:#f3efe4;color:var(--ink)">
         <strong>Passeport de Confiance</strong>
-        <ul style="margin:8px 0 0 18px;font-size:14px">
+        <ul style="margin:8px 0 0 18px;font-size:14px;line-height:1.7">
           <li>Agrément sanitaire : ${a.agrement ? "vérifié ✓" : "en cours"}</li>
           <li>Labels : ${(a.labels || []).join(", ") || "—"}</li>
-          <li>Score Terroir : ${a.score || "—"}/100 · ${a.dist || ""}</li>
+          <li>Régimes : ${(a.regimes || []).join(", ") || "—"}</li>
+          <li>Services : ${(a.services || []).join(", ") || "—"}</li>
+          <li>Note : ${a.note ? a.note.toFixed(1) + "/5 (" + a.avis + " avis)" : "—"}</li>
+          <li>Score Terroir : ${a.score || "—"}/100 · ${a.dist === 0 ? "à domicile" : (a.dist + " km")}</li>
         </ul>
       </div>
-      <button class="btn" onclick="TD.openRdv('${nom.replace(/'/g, "\\'")}')">📅 Prendre rendez-vous</button>`);
+      <button class="btn" onclick="TD.openRdv('${esc}')">📅 Prendre rendez-vous</button>`);
   }
   function openClaim() {
     open("Inscrire mon établissement", `
       <p class="modal__note">Rejoignez l'annuaire vérifié de Terroir Direct.</p>
       <form onsubmit="return TD.submitRdv(event)">
         <div class="field"><label>Nom de l'établissement</label><input required></div>
-        <div class="field"><label>Métier</label><select><option>Boulanger-pâtissier</option><option>Boucher-charcutier</option><option>Charcutier-traiteur</option><option>Fromager</option><option>Chef à domicile</option><option>Primeur</option></select></div>
+        <div class="field"><label>Métier</label><select>${[...new Set(ARTISANS.map((a) => a.metier))].sort().map((m) => `<option>${m}</option>`).join("")}</select></div>
         <div class="field"><label>N° d'agrément sanitaire (si applicable)</label><input placeholder="FR 00 000 000 CE"></div>
         <div class="field"><label>Email professionnel</label><input type="email" required></div>
         <button class="btn" type="submit">Demander mon référencement</button>
@@ -108,11 +191,13 @@
       <button class="btn" onclick="TD.closeModal()">Fermer</button>`;
     return false;
   }
+
+  // --- Recherche du hero ---
   function search(e) {
     e.preventDefault();
-    const m = $("#q-metier").value;
-    currentMetier = m;
-    document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("is-active", (c.dataset.metier || "") === m));
+    state.metier = $("#q-metier").value || "";
+    state.q = $("#q-ville").value || "";
+    $("#f-metier").value = state.metier; $("#f-search").value = state.q;
     render();
     document.querySelector("#annuaire").scrollIntoView({ behavior: "smooth" });
     return false;
