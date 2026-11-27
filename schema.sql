@@ -21,5 +21,24 @@ CREATE TABLE IF NOT EXISTS inscriptions (
   cree_le TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Demandes de modification par les établissements (validées par l'admin)
+CREATE TABLE IF NOT EXISTS modifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  artisan_id INTEGER NOT NULL,
+  artisan_nom TEXT,
+  email TEXT,
+  champs TEXT NOT NULL,              -- JSON des champs proposés
+  statut TEXT NOT NULL DEFAULT 'en_attente',
+  cree_le TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Champs approuvés appliqués sur le site (1 ligne par artisan)
+CREATE TABLE IF NOT EXISTS overrides (
+  artisan_id INTEGER PRIMARY KEY,
+  champs TEXT NOT NULL,              -- JSON des champs publiés
+  maj_le TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX IF NOT EXISTS idx_rdv_date ON demandes_rdv (cree_le);
 CREATE INDEX IF NOT EXISTS idx_insc_date ON inscriptions (cree_le);
+CREATE INDEX IF NOT EXISTS idx_modif_statut ON modifications (statut);
