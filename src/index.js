@@ -15,6 +15,18 @@ async function readJson(request) {
   } catch { return null; }
 }
 
+// Notification email (Resend) — active seulement si RESEND_API_KEY et NOTIFY_EMAIL sont configurés.
+async function notify(env, subject, text) {
+  if (!env.RESEND_API_KEY || !env.NOTIFY_EMAIL) return;
+  try {
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { "authorization": "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ from: env.NOTIFY_FROM || "Terroir Direct <onboarding@resend.dev>", to: env.NOTIFY_EMAIL, subject, text })
+    });
+  } catch { /* non bloquant */ }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -33,6 +45,7 @@ export default {
           const r = await env.DB.prepare(
             "INSERT INTO demandes_rdv (artisan, type, regime, date_souhaitee, email, besoin) VALUES (?,?,?,?,?,?)"
           ).bind(artisan, clean(b.type, 80), clean(b.regime, 80), clean(b.date, 40), email, clean(b.besoin, 600)).run();
+          await notify(env, "Nouvelle demande de RDV — " + artisan, `Artisan : ${artisan}\nEmail : ${email}\nType : ${clean(b.type, 80)}\nDate : ${clean(b.date, 40)}`);
           return json({ ok: true, id: r.meta.last_row_id });
         }
 
@@ -45,6 +58,7 @@ export default {
           const r = await env.DB.prepare(
             "INSERT INTO inscriptions (etablissement, metier, agrement, email) VALUES (?,?,?,?)"
           ).bind(etab, clean(b.metier, 100), clean(b.agrement, 60), email).run();
+          await notify(env, "Nouvelle inscription artisan — " + etab, `Établissement : ${etab}\nMétier : ${clean(b.metier, 100)}\nEmail : ${email}`);
           return json({ ok: true, id: r.meta.last_row_id });
         }
 
@@ -60,13 +74,32 @@ export default {
           if (!env.ADMIN_TOKEN || token !== env.ADMIN_TOKEN) {
             return json({ ok: false, error: "Non autorisé." }, 401);
           }
-          if (path === "/api/admin/demandes") {
+          if (path === "/api/admin/demandes" && request.method === "GET") {
             const r = await env.DB.prepare("SELECT * FROM demandes_rdv ORDER BY id DESC LIMIT 200").all();
             return json({ ok: true, items: r.results });
           }
-          if (path === "/api/admin/inscriptions") {
+          if (path === "/api/admin/inscriptions" && request.method === "GET") {
             const r = await env.DB.prepare("SELECT * FROM inscriptions ORDER BY id DESC LIMIT 200").all();
             return json({ ok: true, items: r.results });
+          }
+          // Actions (POST) : update statut / suppression
+          if (request.method === "POST") {
+            const table = path.startsWith("/api/admin/demandes") ? "demandes_rdv"
+              : path.startsWith("/api/admin/inscriptions") ? "inscriptions" : null;
+            if (!table) return json({ ok: false, error: "Route admin inconnue." }, 404);
+            const b = await readJson(request);
+            const id = b && Number(b.id);
+            if (!id || !Number.isInteger(id)) return json({ ok: false, error: "id invalide." }, 400);
+            if (path.endsWith("/update")) {
+              const statut = clean(b.statut, 20);
+              if (!["nouvelle", "traitee"].includes(statut)) return json({ ok: false, error: "Statut invalide." }, 400);
+              await env.DB.prepare(`UPDATE ${table} SET statut=? WHERE id=?`).bind(statut, id).run();
+              return json({ ok: true });
+            }
+            if (path.endsWith("/delete")) {
+              await env.DB.prepare(`DELETE FROM ${table} WHERE id=?`).bind(id).run();
+              return json({ ok: true });
+            }
           }
           return json({ ok: false, error: "Route admin inconnue." }, 404);
         }

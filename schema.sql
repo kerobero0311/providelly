@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS demandes_rdv (
   date_souhaitee TEXT,
   email TEXT NOT NULL,
   besoin TEXT,
+  statut TEXT NOT NULL DEFAULT 'nouvelle',
   cree_le TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -16,6 +17,7 @@ CREATE TABLE IF NOT EXISTS inscriptions (
   metier TEXT,
   agrement TEXT,
   email TEXT NOT NULL,
+  statut TEXT NOT NULL DEFAULT 'nouvelle',
   cree_le TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
