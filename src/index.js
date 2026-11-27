@@ -1,0 +1,66 @@
+// Terroir Direct — Worker : API (D1) + service des fichiers statiques.
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8" } });
+
+const isEmail = (s) => typeof s === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) && s.length <= 160;
+const clean = (s, max = 400) => (typeof s === "string" ? s.trim().slice(0, max) : "");
+
+async function readJson(request) {
+  try {
+    const ct = request.headers.get("content-type") || "";
+    if (!ct.includes("application/json")) return null;
+    const txt = await request.text();
+    if (txt.length > 8000) return null;
+    return JSON.parse(txt);
+  } catch { return null; }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    if (path.startsWith("/api/")) {
+      try {
+        if (path === "/api/health") return json({ ok: true, service: "terroir-direct" });
+
+        if (path === "/api/rdv" && request.method === "POST") {
+          const b = await readJson(request);
+          if (!b) return json({ ok: false, error: "Requête invalide." }, 400);
+          const artisan = clean(b.artisan, 120), email = clean(b.email, 160);
+          if (!artisan) return json({ ok: false, error: "Artisan manquant." }, 400);
+          if (!isEmail(email)) return json({ ok: false, error: "Email invalide." }, 400);
+          const r = await env.DB.prepare(
+            "INSERT INTO demandes_rdv (artisan, type, regime, date_souhaitee, email, besoin) VALUES (?,?,?,?,?,?)"
+          ).bind(artisan, clean(b.type, 80), clean(b.regime, 80), clean(b.date, 40), email, clean(b.besoin, 600)).run();
+          return json({ ok: true, id: r.meta.last_row_id });
+        }
+
+        if (path === "/api/inscription" && request.method === "POST") {
+          const b = await readJson(request);
+          if (!b) return json({ ok: false, error: "Requête invalide." }, 400);
+          const etab = clean(b.etablissement, 160), email = clean(b.email, 160);
+          if (!etab) return json({ ok: false, error: "Nom d'établissement manquant." }, 400);
+          if (!isEmail(email)) return json({ ok: false, error: "Email invalide." }, 400);
+          const r = await env.DB.prepare(
+            "INSERT INTO inscriptions (etablissement, metier, agrement, email) VALUES (?,?,?,?)"
+          ).bind(etab, clean(b.metier, 100), clean(b.agrement, 60), email).run();
+          return json({ ok: true, id: r.meta.last_row_id });
+        }
+
+        if (path === "/api/stats") {
+          const rdv = await env.DB.prepare("SELECT COUNT(*) AS n FROM demandes_rdv").first();
+          const insc = await env.DB.prepare("SELECT COUNT(*) AS n FROM inscriptions").first();
+          return json({ ok: true, demandes_rdv: rdv.n, inscriptions: insc.n });
+        }
+
+        return json({ ok: false, error: "Route inconnue." }, 404);
+      } catch (e) {
+        return json({ ok: false, error: "Erreur serveur." }, 500);
+      }
+    }
+
+    // Tout le reste → fichiers statiques
+    return env.ASSETS.fetch(request);
+  }
+};

@@ -1,11 +1,20 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "terroir-direct",
+  "main": "src/index.js",
   "compatibility_date": "2026-11-23",
   "observability": {
     "enabled": true
   },
   "assets": {
-    "directory": "."
-  }
+    "directory": ".",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "terroir-direct",
+      "database_id": "b8660927-2f64-4dbc-985d-f49b7015705e"
+    }
+  ]
 }

@@ -234,14 +234,14 @@
   function openRdv(nom) {
     open("Prendre rendez-vous", `
       <p class="modal__note">Avec <strong>${nom}</strong> — artisan au Passeport de Confiance vérifié.</p>
-      <form onsubmit="return TD.submitRdv(event)">
+      <form onsubmit="return TD.sendForm(event,'rdv','${nom.replace(/'/g, "\\'")}')">
         <div class="field"><label>Type de rendez-vous</label>
-          <select required><option>Commande sur-mesure</option><option>Dégustation</option><option>Pièce montée / événement</option><option>Chef / traiteur à domicile</option></select></div>
+          <select name="type" required><option>Commande sur-mesure</option><option>Dégustation</option><option>Pièce montée / événement</option><option>Chef / traiteur à domicile</option></select></div>
         <div class="field"><label>Régime / condition particulière</label>
-          <select><option value="">Aucun</option><option>Sans gluten</option><option>Végétarien</option><option>Végan</option><option>Halal</option><option>Casher</option><option>Sans allergène précisé</option></select></div>
-        <div class="field"><label>Date souhaitée</label><input type="date" required></div>
-        <div class="field"><label>Votre email</label><input type="email" placeholder="vous@exemple.fr" required></div>
-        <div class="field"><label>Précisez votre besoin</label><textarea rows="2" placeholder="Ex. : 30 parts, sans gluten…"></textarea></div>
+          <select name="regime"><option value="">Aucun</option><option>Sans gluten</option><option>Végétarien</option><option>Végan</option><option>Halal</option><option>Casher</option><option>Sans allergène précisé</option></select></div>
+        <div class="field"><label>Date souhaitée</label><input name="date" type="date" required></div>
+        <div class="field"><label>Votre email</label><input name="email" type="email" placeholder="vous@exemple.fr" required></div>
+        <div class="field"><label>Précisez votre besoin</label><textarea name="besoin" rows="2" placeholder="Ex. : 30 parts, sans gluten…"></textarea></div>
         <button class="btn" type="submit">Envoyer la demande</button>
       </form>`);
   }
@@ -267,18 +267,38 @@
   function openClaim() {
     open("Inscrire mon établissement", `
       <p class="modal__note">Rejoignez l'annuaire vérifié de Terroir Direct.</p>
-      <form onsubmit="return TD.submitRdv(event)">
-        <div class="field"><label>Nom de l'établissement</label><input required></div>
-        <div class="field"><label>Métier</label><select>${[...new Set(ARTISANS.map((a) => a.metier))].sort().map((m) => `<option>${m}</option>`).join("")}</select></div>
-        <div class="field"><label>N° d'agrément sanitaire (si applicable)</label><input placeholder="FR 00 000 000 CE"></div>
-        <div class="field"><label>Email professionnel</label><input type="email" required></div>
+      <form onsubmit="return TD.sendForm(event,'inscription','')">
+        <div class="field"><label>Nom de l'établissement</label><input name="etablissement" required></div>
+        <div class="field"><label>Métier</label><select name="metier">${[...new Set(ARTISANS.map((a) => a.metier))].sort().map((m) => `<option>${m}</option>`).join("")}</select></div>
+        <div class="field"><label>N° d'agrément sanitaire (si applicable)</label><input name="agrement" placeholder="FR 00 000 000 CE"></div>
+        <div class="field"><label>Email professionnel</label><input name="email" type="email" required></div>
         <button class="btn" type="submit">Demander mon référencement</button>
       </form>`);
   }
-  function submitRdv(e) {
+
+  // Envoi réel vers l'API (D1). Repli propre si l'API est indisponible (ex. aperçu local).
+  async function sendForm(e, kind, artisan) {
     e.preventDefault();
-    mBody.innerHTML = `<div class="modal__ok">✓ Demande enregistrée (démonstration).<br>L'artisan vous répondra par email.</div>
-      <button class="btn" onclick="TD.closeModal()">Fermer</button>`;
+    const form = e.target;
+    const btn = form.querySelector("button[type=submit]");
+    if (btn) { btn.disabled = true; btn.textContent = "Envoi…"; }
+    const data = {};
+    form.querySelectorAll("[name]").forEach((el) => { data[el.name] = el.value; });
+    if (artisan) data.artisan = artisan;
+    const endpoint = kind === "rdv" ? "/api/rdv" : "/api/inscription";
+    try {
+      const res = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+      const out = await res.json().catch(() => ({}));
+      if (res.ok && out.ok) {
+        mBody.innerHTML = `<div class="modal__ok">✓ Demande enregistrée (n°${out.id}).<br>${kind === "rdv" ? "L'artisan vous répondra par email." : "Nous revenons vers vous pour vérifier votre établissement."}</div>
+          <button class="btn" onclick="TD.closeModal()">Fermer</button>`;
+      } else {
+        throw new Error(out.error || "Erreur");
+      }
+    } catch (err) {
+      mBody.innerHTML = `<div class="modal__ok" style="background:#fff4e6;color:#8a5a00">⚠ Envoi impossible pour le moment (${String(err.message || err)}).<br>Réessayez plus tard.</div>
+        <button class="btn" onclick="TD.closeModal()">Fermer</button>`;
+    }
     return false;
   }
 
@@ -357,7 +377,7 @@
   }
   window.addEventListener("hashchange", route);
 
-  window.TD = { openRdv, openProfil, openClaim, submitRdv, closeModal, search, goArtisan, goAnnuaire };
+  window.TD = { openRdv, openProfil, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire };
   initMap();
   render();
   route();
