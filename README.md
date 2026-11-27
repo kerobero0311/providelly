@@ -52,8 +52,22 @@ python -m http.server 8000
 
 ## Statut
 
-- **v0.1** — Front de démonstration (données d'artisans **fictives**, pas de back-end).
-- À venir : back-end (référencement réel, vérification agrément/labels via API officielles), comptes artisans, prise de RDV réelle.
+- **v0.2** — Front complet + **back-end réel** (Cloudflare Worker + base **D1**).
+  - 56 artisans de démonstration, recherche et filtres multicritères (métier, région, occasion, régimes, conditions), tri « Nouveaux à soutenir ».
+  - Carte de France interactive (Leaflet) synchronisée aux filtres.
+  - Pages profil dédiées par artisan (`#artisan/slug`) avec mini-carte.
+  - **API** : `POST /api/rdv`, `POST /api/inscription`, `GET /api/stats`, `GET /api/health` — les demandes de rendez-vous et les inscriptions d'artisans sont **enregistrées en base D1**.
+- À venir : comptes artisans authentifiés, vérification automatique de l'agrément/labels via API officielles, notifications email, tableau de bord admin.
+
+### Back-end — mise en route
+
+```bash
+wrangler d1 create terroir-direct
+wrangler d1 execute terroir-direct --remote --file=schema.sql
+wrangler deploy
+```
+
+Le binding D1 est `DB`, les assets statiques `ASSETS` (voir `wrangler.jsonc`).
 
 ## Mentions
 
