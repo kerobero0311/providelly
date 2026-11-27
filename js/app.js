@@ -18,7 +18,10 @@
     "Perpignan": [42.70, 2.90], "Reims": [49.26, 4.03], "Bayonne": [43.49, -1.48], "Pau": [43.30, -0.37],
     "Colmar": [48.08, 7.36], "Le Havre": [49.49, 0.11], "Annecy": [45.90, 6.13], "Le Mans": [48.00, 0.20],
     "Nîmes": [43.84, 4.36], "Saint-Étienne": [45.44, 4.39], "Limoges": [45.83, 1.26], "Orléans": [47.90, 1.90],
-    "Troyes": [48.30, 4.08], "Caen": [49.18, -0.37], "Brest": [48.39, -4.49], "La Rochelle": [46.16, -1.15], "Metz": [49.12, 6.18]
+    "Troyes": [48.30, 4.08], "Caen": [49.18, -0.37], "Brest": [48.39, -4.49], "La Rochelle": [46.16, -1.15], "Metz": [49.12, 6.18],
+    "Nancy": [48.69, 6.18], "Poitiers": [46.58, 0.34], "Chambéry": [45.56, 5.92], "Mulhouse": [47.75, 7.34], "Valence": [44.93, 4.89],
+    "Vannes": [47.66, -2.76], "Saint-Malo": [48.65, -2.03], "Épernay": [49.04, 3.96], "Albi": [43.93, 2.15], "Niort": [46.32, -0.46],
+    "Chartres": [48.44, 1.49], "Bourges": [47.08, 2.40], "Béziers": [43.34, 3.22], "Arras": [50.29, 2.78], "Tarbes": [43.23, 0.07]
   };
 
   // Artisans fictifs, répartis en France, avec "Passeport de Confiance".
@@ -82,8 +85,88 @@
     { nom: "Cidrerie du Bessin", metier: "Cidrier", ville: "Caen", region: "Normandie", labels: ["AOP", "Vergers locaux"], regimes: ["Végan", "Sans gluten"], services: ["Livraison", "Click & collect", "Sur place"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 75, note: 4.5, avis: 19, dist: 8, specialite: "Cidre, pommeau et calvados" },
     { nom: "Chocolats Itsas", metier: "Chocolatier-confiseur", ville: "Brest", region: "Bretagne", labels: ["Bean to bar", "Fait maison"], regimes: ["Végétarien", "Sans gluten"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau"], agrement: true, score: 73, note: 4.6, avis: 14, dist: 6, specialite: "Chocolats et caramels au beurre salé" },
     { nom: "La Conserverie Rochelaise", metier: "Conserverie artisanale", ville: "La Rochelle", region: "Nouvelle-Aquitaine", labels: ["Pêche durable", "Fait maison"], regimes: ["Sans gluten"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau"], agrement: true, score: 74, note: 4.6, avis: 15, dist: 5, specialite: "Conserves de la mer, soupes de poisson" },
-    { nom: "Boulange & Levain", metier: "Boulanger-pâtissier", ville: "Metz", region: "Grand Est", labels: ["Bio", "Levain naturel"], regimes: ["Bio", "Végan"], services: ["Sur place", "Click & collect", "Accessible PMR"], occasions: ["Au quotidien"], agrement: true, score: 80, note: 4.6, avis: 24, dist: 3, specialite: "Pains au levain et viennoiseries bio" }
+    { nom: "Boulange & Levain", metier: "Boulanger-pâtissier", ville: "Metz", region: "Grand Est", labels: ["Bio", "Levain naturel"], regimes: ["Bio", "Végan"], services: ["Sur place", "Click & collect", "Accessible PMR"], occasions: ["Au quotidien"], agrement: true, score: 80, note: 4.6, avis: 24, dist: 3, specialite: "Pains au levain et viennoiseries bio" },
+
+    /* --- Vague 3 : encore plus d'entreprises --- */
+    { nom: "La Mie Lorraine", metier: "Boulanger-pâtissier", ville: "Nancy", region: "Grand Est", labels: ["Tradition française"], regimes: ["Végétarien"], services: ["Sur place", "Click & collect"], occasions: ["Au quotidien"], agrement: true, score: 79, note: 4.4, avis: 41, dist: 3, specialite: "Baguettes et bergamotes de Nancy" },
+    { nom: "Charcuterie Vouvray", metier: "Charcutier-traiteur", ville: "Tours", region: "Centre-Val de Loire", labels: ["Fait maison"], regimes: [], services: ["Sur place", "Événementiel"], occasions: ["Événementiel", "Au quotidien"], agrement: true, score: 80, note: 4.5, avis: 52, dist: 4, specialite: "Rillons et terrines de Touraine" },
+    { nom: "Fromagerie Sainte-Maure", metier: "Fromager", ville: "Poitiers", region: "Nouvelle-Aquitaine", labels: ["AOP", "Fermier"], regimes: ["Végétarien"], services: ["Sur place", "Click & collect"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 84, note: 4.7, avis: 37, dist: 6, specialite: "Chèvres AOP et fromages fermiers" },
+    { nom: "Tomme & Beaufort", metier: "Affineur-fromager", ville: "Chambéry", region: "Auvergne-Rhône-Alpes", labels: ["AOP", "Alpage"], regimes: ["Végétarien"], services: ["Sur place", "Livraison"], occasions: ["Cadeau"], agrement: true, score: 85, note: 4.8, avis: 44, dist: 5, specialite: "Beaufort et tomme de Savoie affinés" },
+    { nom: "Chocolaterie Rhénane", metier: "Chocolatier-confiseur", ville: "Mulhouse", region: "Grand Est", labels: ["Bean to bar"], regimes: ["Végétarien", "Sans gluten"], services: ["Livraison", "Click & collect", "Sur place"], occasions: ["Cadeau"], agrement: true, score: 78, note: 4.6, avis: 20, dist: 4, specialite: "Bredele et chocolats fins" },
+    { nom: "Nougaterie de Valence", metier: "Nougatier", ville: "Valence", region: "Auvergne-Rhône-Alpes", labels: ["Miel local", "Fait maison"], regimes: ["Sans gluten", "Végétarien"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau"], agrement: true, score: 74, note: 4.6, avis: 18, dist: 7, specialite: "Suisses et nougats de la Drôme" },
+    { nom: "Huîtres de Cancale", metier: "Poissonnier", ville: "Saint-Malo", region: "Bretagne", labels: ["Pêche durable", "Local"], regimes: [], services: ["Sur place", "Livraison"], occasions: ["Événementiel", "Cadeau"], agrement: true, score: 86, note: 4.7, avis: 63, dist: 9, specialite: "Huîtres et coquillages de la baie" },
+    { nom: "Le Comptoir de la Mer", metier: "Conserverie artisanale", ville: "Vannes", region: "Bretagne", labels: ["Pêche durable", "Fait maison"], regimes: ["Sans gluten"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau"], agrement: true, score: 76, note: 4.5, avis: 22, dist: 6, specialite: "Rillettes de poisson et algues" },
+    { nom: "Maison du Champagne (coteaux)", metier: "Caviste", ville: "Épernay", region: "Grand Est", labels: ["AOC", "Vignerons indépendants"], regimes: ["Végan"], services: ["Livraison", "Sur place"], occasions: ["Cadeau", "Événementiel"], agrement: false, score: 83, note: 4.7, avis: 58, dist: 5, specialite: "Champagnes de vignerons récoltants" },
+    { nom: "Safran du Quercy", metier: "Producteur-transformateur (safran)", ville: "Albi", region: "Occitanie", labels: ["Local", "Récolte à la main"], regimes: ["Bio", "Végan", "Sans gluten", "Végétarien"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau"], agrement: true, score: 71, note: 4.7, avis: 10, dist: 10, specialite: "Safran et sirops au safran" },
+    { nom: "Angélique & Co", metier: "Confiturier", ville: "Niort", region: "Nouvelle-Aquitaine", labels: ["Fait maison", "Fruits locaux"], regimes: ["Bio", "Végan", "Sans gluten"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau"], agrement: true, score: 70, note: 4.6, avis: 12, dist: 7, specialite: "Confitures et angélique confite" },
+    { nom: "Biscuiterie de Chartres", metier: "Biscuitier", ville: "Chartres", region: "Centre-Val de Loire", labels: ["Beurre AOP", "Fait maison"], regimes: ["Végétarien"], services: ["Click & collect", "Livraison"], occasions: ["Cadeau"], agrement: true, score: 72, note: 4.5, avis: 16, dist: 5, specialite: "Sablés et mentchikoff" },
+    { nom: "Torréfaction du Berry", metier: "Torréfacteur", ville: "Bourges", region: "Centre-Val de Loire", labels: ["Commerce équitable", "Bio"], regimes: ["Bio", "Végan"], services: ["Livraison", "Click & collect", "Sur place"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 75, note: 4.6, avis: 21, dist: 4, specialite: "Cafés de spécialité et thés" },
+    { nom: "Brasserie du Canal", metier: "Brasseur artisanal", ville: "Béziers", region: "Occitanie", labels: ["Artisanal", "Local"], regimes: ["Végan"], services: ["Sur place", "Livraison"], occasions: ["Cadeau", "Événementiel"], agrement: true, score: 73, note: 4.4, avis: 19, dist: 6, specialite: "Bières du Languedoc artisanales" },
+    { nom: "Les Ruchers d'Artois", metier: "Apiculteur-transformateur", ville: "Arras", region: "Hauts-de-France", labels: ["Local", "Récolte à la main"], regimes: ["Bio", "Sans gluten", "Végétarien"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 72, note: 4.7, avis: 13, dist: 8, specialite: "Miels des Flandres et pain d'épices" },
+    { nom: "Le Verger Pyrénéen", metier: "Primeur", ville: "Tarbes", region: "Occitanie", labels: ["Bio", "Local"], regimes: ["Bio", "Végan", "Végétarien"], services: ["Sur place", "Click & collect"], occasions: ["Au quotidien"], agrement: false, score: 68, note: 4.3, avis: 14, dist: 5, specialite: "Fruits & légumes des Pyrénées" },
+    { nom: "Boucherie Nancéienne", metier: "Boucher-charcutier", ville: "Nancy", region: "Grand Est", labels: ["Label Rouge", "Fermier"], regimes: ["Halal"], services: ["Sur place", "Click & collect"], occasions: ["Au quotidien"], agrement: true, score: 81, note: 4.5, avis: 39, dist: 3, specialite: "Viandes fermières et pâté lorrain" },
+    { nom: "Glaces du Lac d'Annecy", metier: "Glacier artisanal", ville: "Annecy", region: "Auvergne-Rhône-Alpes", labels: ["Fait maison", "Lait de ferme"], regimes: ["Végétarien", "Sans gluten"], services: ["Sur place", "Click & collect"], occasions: ["Au quotidien", "Événementiel"], agrement: true, score: 77, note: 4.7, avis: 33, dist: 4, specialite: "Glaces et sorbets de Savoie" },
+    { nom: "Pastaio Marseillais", metier: "Pastier", ville: "Marseille", region: "Provence-Alpes-Côte d'Azur", labels: ["Fait maison"], regimes: ["Végétarien"], services: ["Sur place", "Click & collect"], occasions: ["Au quotidien"], agrement: true, score: 73, note: 4.5, avis: 23, dist: 5, specialite: "Pâtes fraîches et gnocchis maison" },
+    { nom: "Cave Nature Bordelaise", metier: "Caviste", ville: "Bordeaux", region: "Nouvelle-Aquitaine", labels: ["Bio", "Nature"], regimes: ["Bio", "Végan"], services: ["Livraison", "Click & collect", "Sur place"], occasions: ["Cadeau"], agrement: false, score: 80, note: 4.6, avis: 47, dist: 4, specialite: "Vins bio et nature du Sud-Ouest" }
   ];
+
+  // --- Photos (Unsplash, illustratives) par catégorie ---
+  const PHOTO_IDS = {
+    bread: "1509440159596-0249088772ff", pastry: "1486427944299-d1955d23e34d", chocolate: "1511381939415-e44015466834",
+    meat: "1529692236671-f1f6cf9683ba", cheese: "1452195100486-9cc805987862", fish: "1510130387422-82bed34b37e9",
+    veg: "1488459716781-31db52582fe9", chef: "1556910103-1c02745aae4d", coffee: "1442512595331-e89e73853f31",
+    beer: "1535958636474-b021ee887b13", honey: "1587049352846-4a222e784d38", jam: "1472476443507-c7a5948772fc",
+    oil: "1474979266404-7eaacbcd87c5", icecream: "1501443762994-82bd5dace89a", wine: "1510812431401-41d2bd2722f3",
+    market: "1486297678162-eb2a19b0a32d"
+  };
+  const photoUrl = (cat, w) => `https://images.unsplash.com/photo-${PHOTO_IDS[cat] || PHOTO_IDS.market}?w=${w}&q=65&auto=format&fit=crop`;
+  function catOf(m) {
+    m = m.toLowerCase();
+    if (m.includes("boulang")) return "bread";
+    if (m.includes("pâtiss") || m.includes("biscuit") || m.includes("macaron") || m.includes("past")) return "pastry";
+    if (m.includes("chocolat") || m.includes("nougat")) return "chocolate";
+    if (m.includes("bouch") || m.includes("salaison") || m.includes("rôtiss") || m.includes("volail") || m.includes("charcut")) return "meat";
+    if (m.includes("fromag") || m.includes("affineur") || m.includes("crémier")) return "cheese";
+    if (m.includes("poisson") || m.includes("fumaison")) return "fish";
+    if (m.includes("primeur") || m.includes("spiruline") || m.includes("safran") || m.includes("tofu") || m.includes("végétal")) return "veg";
+    if (m.includes("chef") || m.includes("traiteur")) return "chef";
+    if (m.includes("torréf")) return "coffee";
+    if (m.includes("brasseur") || m.includes("fermentée")) return "beer";
+    if (m.includes("apicult")) return "honey";
+    if (m.includes("confitur")) return "jam";
+    if (m.includes("huile")) return "oil";
+    if (m.includes("glacier")) return "icecream";
+    if (m.includes("caviste") || m.includes("distillateur") || m.includes("cidrier")) return "wine";
+    return "market";
+  }
+
+  // --- Enrichissement déterministe (coordonnées, horaires, avis — données fictives) ---
+  const AVIS_POOL = ["Produits d'une fraîcheur remarquable, accueil chaleureux.", "Qualité constante au fil des visites, je recommande.", "Un vrai savoir-faire, adresse à garder précieusement.", "Rapport qualité-prix excellent pour de l'artisanal.", "Commande sur-mesure parfaitement réalisée.", "Des produits authentiques, on sent le travail.", "Service soigné et conseils avisés.", "La régularité est au rendez-vous, bravo."];
+  const AUTHORS = ["Camille L.", "Thomas R.", "Sophie M.", "Karim B.", "Élodie P.", "Lucas D.", "Nadia K.", "Hugo T.", "Marine V.", "Antoine G."];
+  const RUES = ["rue des Halles", "place du Marché", "rue de la République", "avenue des Tilleuls", "rue du Vieux-Four", "cours Gambetta", "rue Saint-Michel", "quai des Artisans"];
+  const HORAIRES = ["Mar–Sam : 8h–13h, 15h–19h", "Lun–Sam : 9h–19h", "Mar–Dim : 7h30–13h", "Mer–Dim : 10h–19h"];
+  function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return Math.abs(h); }
+  function miniSlug(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  const pad2 = (n) => String(n % 100).padStart(2, "0");
+  function enrich(a) {
+    const h = hash(a.nom);
+    a.cat = catOf(a.metier);
+    a.photo = photoUrl(a.cat, 640); a.thumb = photoUrl(a.cat, 320);
+    a.tel = `0${1 + (h % 5)} ${pad2(h)} ${pad2(h >> 3)} ${pad2(h >> 6)} ${pad2(h >> 9)}`;
+    a.cp = String(1000 + (h % 95000)).padStart(5, "0");
+    a.adresse = `${1 + (h % 78)} ${RUES[h % RUES.length]}, ${a.cp} ${a.ville}`;
+    a.site = `www.${miniSlug(a.nom)}.fr`;
+    a.horaires = HORAIRES[h % HORAIRES.length];
+    a.description = `${a.nom} — ${a.metier.toLowerCase()} à ${a.ville} (${a.region}). ${a.specialite}. Artisan ${a.agrement ? "au statut vérifié" : "en cours de vérification"}, ${(a.labels[0] || "savoir-faire maison").toLowerCase()}.`;
+    const n = 2 + (h % 2);
+    a.reviews = [];
+    for (let i = 0; i < n; i++) {
+      const hi = hash(a.nom + i);
+      const note = Math.min(5, Math.max(3.5, Math.round((a.note + ((hi % 3) - 1) * 0.5) * 2) / 2));
+      a.reviews.push({ auteur: AUTHORS[hi % AUTHORS.length], note, texte: AVIS_POOL[hi % AVIS_POOL.length] });
+    }
+  }
+  ARTISANS.forEach(enrich);
 
   const $ = (s, el) => (el || document).querySelector(s);
   const grid = $("#artisanGrid");
@@ -181,6 +264,7 @@
     const dist = a.dist === 0 ? "à domicile" : a.dist + " km";
     const petit = a.avis < 25 ? `<span class="seedling" title="Petit artisan à soutenir">🌱 À soutenir</span>` : "";
     return `<article class="a-card">
+      <div class="a-card__photo" role="button" tabindex="0" onclick="TD.goArtisan('${esc}')"><img src="${a.thumb}" alt="" loading="lazy"><span class="a-card__cat">${a.metier}</span></div>
       <div class="a-card__top">
         <div><div class="a-card__name">${a.nom} ${petit}</div><div class="a-card__job">${a.metier} · ${a.ville} (${a.region})</div></div>
         ${badge}
@@ -325,8 +409,11 @@
     const dist = a.dist === 0 ? "à domicile" : a.dist + " km";
     const esc = a.nom.replace(/'/g, "\\'");
     const tags = (arr, cls) => (arr.length ? arr.map((x) => `<span class="tag${cls || ""}">${x}</span>`).join("") : "—");
+    const reviewsHTML = (a.reviews || []).map((rv) =>
+      `<div class="rev"><div class="rev__head"><b>${rv.auteur}</b><span class="rev__stars">${stars(rv.note)}</span></div><p>${rv.texte}</p></div>`).join("");
     page.innerHTML = `<div class="wrap">
       <button class="ap-back" onclick="TD.goAnnuaire()">← Retour à l'annuaire</button>
+      <div class="ap-cover"><img src="${a.photo}" alt="${a.metier}"><span class="ap-cover__cap">Photo d'illustration</span></div>
       <div class="ap-head">
         <div>
           <h1 class="ap-title">${a.nom}</h1>
@@ -336,25 +423,41 @@
         </div>
         <span class="badge ${a.agrement ? "badge--ok" : "badge--wait"}">${a.agrement ? "✓ Vérifié" : "Vérif. en cours"}</span>
       </div>
+      <p class="ap-desc">${a.description}</p>
       <div class="ap-grid">
         <div class="ap-panel">
           <h3>Passeport de Confiance</h3>
           <ul class="ap-rows">
             <li><span>Agrément sanitaire</span><b>${a.agrement ? "Vérifié ✓" : "En cours"}</b></li>
             <li><span>Score Terroir</span><b>${a.score}/100</b></li>
-            <li><span>Localisation</span><b>${a.ville} · ${dist}</b></li>
+            <li><span>Note clients</span><b>${a.note.toFixed(1)}/5 · ${a.avis} avis</b></li>
           </ul>
           <h3 style="margin-top:18px">Labels</h3><div class="ap-tags">${tags(a.labels)}</div>
           <h3 style="margin-top:18px">Régimes proposés</h3><div class="ap-tags">${tags(a.regimes, " tag--diet")}</div>
           <h3 style="margin-top:18px">Services</h3><div class="ap-tags">${tags(a.services)}</div>
           <div class="ap-cta"><button class="btn" onclick="TD.openRdv('${esc}')">📅 Prendre rendez-vous</button></div>
         </div>
-        <div class="ap-panel">
-          <h3>Où le trouver</h3>
-          <div id="miniMap"></div>
-          <p class="modal__note" style="margin-top:10px">Adresse exacte communiquée après prise de rendez-vous (démonstration).</p>
+        <div class="ap-side">
+          <div class="ap-panel">
+            <h3>Contact &amp; infos</h3>
+            <ul class="ap-rows">
+              <li><span>Adresse</span><b>${a.adresse}</b></li>
+              <li><span>Téléphone</span><b>${a.tel}</b></li>
+              <li><span>Site</span><b>${a.site}</b></li>
+              <li><span>Horaires</span><b>${a.horaires}</b></li>
+            </ul>
+          </div>
+          <div class="ap-panel">
+            <h3>Où le trouver</h3>
+            <div id="miniMap"></div>
+          </div>
         </div>
       </div>
+      <div class="ap-panel ap-avis">
+        <h3>Avis clients <span class="muted" style="font-weight:400">(démonstration)</span></h3>
+        ${reviewsHTML || '<p class="modal__note">Pas encore d\'avis.</p>'}
+      </div>
+      <p class="modal__note" style="margin-top:14px">Coordonnées, photos et avis fictifs — données de démonstration.</p>
     </div>`;
     // mini-carte
     if (miniMap) { miniMap.remove(); miniMap = null; }
