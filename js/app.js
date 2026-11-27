@@ -5,6 +5,22 @@
   const REGIMES = ["Bio", "Sans gluten", "Végétarien", "Végan", "Halal", "Casher"];
   const SERVICES = ["Livraison", "Click & collect", "Sur place", "À domicile", "Événementiel", "Accessible PMR"];
 
+  // Coordonnées (approx.) des villes utilisées, pour la carte.
+  const CITY_COORDS = {
+    "Beauvais": [49.43, 2.08], "Creil": [49.26, 2.48], "Paris": [48.86, 2.35], "Lyon": [45.76, 4.84],
+    "Compiègne": [49.42, 2.82], "Clermont": [49.38, 2.41], "Lille": [50.63, 3.06], "Senlis": [49.21, 2.59],
+    "Grenoble": [45.19, 5.72], "Bordeaux": [44.84, -0.58], "Marseille": [43.30, 5.37], "Nice": [43.70, 7.27],
+    "Rennes": [48.11, -1.68], "Strasbourg": [48.57, 7.75], "Toulouse": [43.60, 1.44], "Versailles": [48.80, 2.13],
+    "Nantes": [47.22, -1.55], "Angers": [47.47, -0.55], "Dijon": [47.32, 5.04], "Lorient": [47.75, -3.37],
+    "Avignon": [43.95, 4.81], "Aix-en-Provence": [43.53, 5.45], "Besançon": [47.24, 6.02], "Dunkerque": [51.03, 2.38],
+    "Quimper": [47.996, -4.10], "Montélimar": [44.56, 4.75], "Amiens": [49.89, 2.30], "Tours": [47.39, 0.69],
+    "Cognac": [45.70, -0.33], "Lisieux": [49.15, 0.23], "Clermont-Ferrand": [45.78, 3.08], "Montpellier": [43.61, 3.88],
+    "Perpignan": [42.70, 2.90], "Reims": [49.26, 4.03], "Bayonne": [43.49, -1.48], "Pau": [43.30, -0.37],
+    "Colmar": [48.08, 7.36], "Le Havre": [49.49, 0.11], "Annecy": [45.90, 6.13], "Le Mans": [48.00, 0.20],
+    "Nîmes": [43.84, 4.36], "Saint-Étienne": [45.44, 4.39], "Limoges": [45.83, 1.26], "Orléans": [47.90, 1.90],
+    "Troyes": [48.30, 4.08], "Caen": [49.18, -0.37], "Brest": [48.39, -4.49], "La Rochelle": [46.16, -1.15], "Metz": [49.12, 6.18]
+  };
+
   // Artisans fictifs, répartis en France, avec "Passeport de Confiance".
   const ARTISANS = [
     { nom: "Maison Lefèvre", metier: "Boulanger-pâtissier", ville: "Beauvais", region: "Hauts-de-France", labels: ["Bio", "Label Rouge"], regimes: ["Bio", "Sans gluten"], services: ["Sur place", "Click & collect"], occasions: ["Au quotidien"], agrement: true, score: 92, note: 4.7, avis: 214, dist: 2, specialite: "Pain au levain, viennoiseries" },
@@ -48,7 +64,25 @@
     { nom: "Cidrerie du Pays d'Auge", metier: "Cidrier", ville: "Lisieux", region: "Normandie", labels: ["AOP", "Vergers locaux"], regimes: ["Végan", "Sans gluten"], services: ["Livraison", "Click & collect", "Sur place"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 76, note: 4.5, avis: 21, dist: 8, specialite: "Cidres fermiers et pommeau" },
     { nom: "Épicerie des Producteurs", metier: "Épicerie fine artisanale", ville: "Clermont-Ferrand", region: "Auvergne-Rhône-Alpes", labels: ["Circuit court", "Local"], regimes: ["Bio", "Végétarien", "Sans gluten"], services: ["Click & collect", "Livraison", "Accessible PMR"], occasions: ["Cadeau", "Au quotidien"], agrement: false, score: 69, note: 4.4, avis: 12, dist: 4, specialite: "Produits fermiers en circuit court" },
     { nom: "Le Sans-Gluten de Camille", metier: "Pâtissier sans gluten", ville: "Montpellier", region: "Occitanie", labels: ["Sans gluten", "Fait maison"], regimes: ["Sans gluten", "Végétarien", "Végan"], services: ["Click & collect", "Livraison"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 73, note: 4.8, avis: 19, dist: 5, specialite: "Pâtisseries 100 % sans gluten" },
-    { nom: "Saveurs du Potager", metier: "Conserverie artisanale", ville: "Perpignan", region: "Occitanie", labels: ["Bio", "Légumes locaux"], regimes: ["Bio", "Végan", "Sans gluten"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 70, note: 4.5, avis: 9, dist: 6, specialite: "Conserves de légumes et tapenades bio" }
+    { nom: "Saveurs du Potager", metier: "Conserverie artisanale", ville: "Perpignan", region: "Occitanie", labels: ["Bio", "Légumes locaux"], regimes: ["Bio", "Végan", "Sans gluten"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 70, note: 4.5, avis: 9, dist: 6, specialite: "Conserves de légumes et tapenades bio" },
+
+    /* --- Extension : nouvelles villes & métiers de la transfo artisanale --- */
+    { nom: "Aux Biscuits Roses", metier: "Macaronnier-biscuitier", ville: "Reims", region: "Grand Est", labels: ["Spécialité locale", "Fait maison"], regimes: ["Végétarien"], services: ["Click & collect", "Livraison"], occasions: ["Cadeau"], agrement: true, score: 71, note: 4.6, avis: 16, dist: 5, specialite: "Biscuits roses et macarons" },
+    { nom: "Salaisons Etxea", metier: "Charcutier-salaisons", ville: "Bayonne", region: "Nouvelle-Aquitaine", labels: ["IGP", "Séchage traditionnel"], regimes: [], services: ["Livraison", "Sur place"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 79, note: 4.7, avis: 28, dist: 7, specialite: "Jambon de Bayonne et chorizo" },
+    { nom: "Conserverie du Béarn", metier: "Conserverie fermière", ville: "Pau", region: "Nouvelle-Aquitaine", labels: ["Fermier", "Fait maison"], regimes: ["Sans gluten"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau"], agrement: true, score: 73, note: 4.6, avis: 13, dist: 9, specialite: "Conserves du Sud-Ouest, garbure" },
+    { nom: "Brasserie des Cigognes", metier: "Brasseur artisanal", ville: "Colmar", region: "Grand Est", labels: ["Artisanal", "Houblon d'Alsace"], regimes: ["Végan"], services: ["Sur place", "Livraison"], occasions: ["Cadeau", "Événementiel"], agrement: true, score: 75, note: 4.5, avis: 23, dist: 6, specialite: "Bières d'Alsace artisanales" },
+    { nom: "Torréfaction de l'Estuaire", metier: "Torréfacteur", ville: "Le Havre", region: "Normandie", labels: ["Commerce équitable", "Bio"], regimes: ["Bio", "Végan"], services: ["Livraison", "Click & collect", "Sur place"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 74, note: 4.6, avis: 17, dist: 4, specialite: "Cafés torréfiés sur le port" },
+    { nom: "Fromagerie du Lac", metier: "Affineur-fromager", ville: "Annecy", region: "Auvergne-Rhône-Alpes", labels: ["AOP", "Alpage"], regimes: ["Végétarien"], services: ["Sur place", "Click & collect"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 82, note: 4.8, avis: 30, dist: 5, specialite: "Reblochon et tommes de Savoie" },
+    { nom: "Les Rillettes du Mans", metier: "Charcutier-traiteur", ville: "Le Mans", region: "Pays de la Loire", labels: ["Recette traditionnelle", "Fait maison"], regimes: [], services: ["Sur place", "Click & collect"], occasions: ["Au quotidien"], agrement: true, score: 76, note: 4.4, avis: 21, dist: 6, specialite: "Rillettes du Mans maison" },
+    { nom: "Spiruline du Gard", metier: "Producteur-transformateur (spiruline)", ville: "Nîmes", region: "Occitanie", labels: ["Bio", "Local"], regimes: ["Bio", "Végan", "Sans gluten", "Végétarien"], services: ["Livraison", "Click & collect"], occasions: ["Au quotidien"], agrement: true, score: 68, note: 4.5, avis: 8, dist: 8, specialite: "Spiruline artisanale séchée" },
+    { nom: "Kombucha des Monts", metier: "Boissons fermentées artisanales", ville: "Saint-Étienne", region: "Auvergne-Rhône-Alpes", labels: ["Bio", "Artisanal"], regimes: ["Bio", "Végan", "Sans gluten"], services: ["Livraison", "Click & collect"], occasions: ["Au quotidien"], agrement: true, score: 67, note: 4.4, avis: 7, dist: 5, specialite: "Kombucha et kéfir bio" },
+    { nom: "Atelier Tofu Vivant", metier: "Transformateur végétal (tofu)", ville: "Limoges", region: "Nouvelle-Aquitaine", labels: ["Bio", "Soja français"], regimes: ["Bio", "Végan", "Végétarien", "Sans gluten"], services: ["Livraison", "Click & collect"], occasions: ["Au quotidien"], agrement: true, score: 69, note: 4.5, avis: 10, dist: 4, specialite: "Tofu et tempeh artisanaux" },
+    { nom: "Le Safran d'Orléans", metier: "Producteur-transformateur (safran)", ville: "Orléans", region: "Centre-Val de Loire", labels: ["Local", "Récolte à la main"], regimes: ["Bio", "Végan", "Sans gluten", "Végétarien"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau"], agrement: true, score: 70, note: 4.7, avis: 9, dist: 10, specialite: "Safran et confits au safran" },
+    { nom: "Miellerie de l'Aube", metier: "Apiculteur-transformateur", ville: "Troyes", region: "Grand Est", labels: ["Local", "Récolte à la main"], regimes: ["Bio", "Sans gluten", "Végétarien"], services: ["Livraison", "Sur place"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 72, note: 4.7, avis: 12, dist: 7, specialite: "Miels de Champagne, hydromel" },
+    { nom: "Cidrerie du Bessin", metier: "Cidrier", ville: "Caen", region: "Normandie", labels: ["AOP", "Vergers locaux"], regimes: ["Végan", "Sans gluten"], services: ["Livraison", "Click & collect", "Sur place"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 75, note: 4.5, avis: 19, dist: 8, specialite: "Cidre, pommeau et calvados" },
+    { nom: "Chocolats Itsas", metier: "Chocolatier-confiseur", ville: "Brest", region: "Bretagne", labels: ["Bean to bar", "Fait maison"], regimes: ["Végétarien", "Sans gluten"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau"], agrement: true, score: 73, note: 4.6, avis: 14, dist: 6, specialite: "Chocolats et caramels au beurre salé" },
+    { nom: "La Conserverie Rochelaise", metier: "Conserverie artisanale", ville: "La Rochelle", region: "Nouvelle-Aquitaine", labels: ["Pêche durable", "Fait maison"], regimes: ["Sans gluten"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau"], agrement: true, score: 74, note: 4.6, avis: 15, dist: 5, specialite: "Conserves de la mer, soupes de poisson" },
+    { nom: "Boulange & Levain", metier: "Boulanger-pâtissier", ville: "Metz", region: "Grand Est", labels: ["Bio", "Levain naturel"], regimes: ["Bio", "Végan"], services: ["Sur place", "Click & collect", "Accessible PMR"], occasions: ["Au quotidien"], agrement: true, score: 80, note: 4.6, avis: 24, dist: 3, specialite: "Pains au levain et viennoiseries bio" }
   ];
 
   const $ = (s, el) => (el || document).querySelector(s);
@@ -105,6 +139,36 @@
     return s;
   }
 
+  // --- Carte (Leaflet) ---
+  let map = null, markersLayer = null;
+  function initMap() {
+    if (typeof L === "undefined" || !document.getElementById("map")) return; // CDN indispo → pas de carte
+    map = L.map("map", { scrollWheelZoom: false }).setView([46.6, 2.3], 5);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "© OpenStreetMap", maxZoom: 18
+    }).addTo(map);
+    markersLayer = L.layerGroup().addTo(map);
+  }
+  function popupHTML(a) {
+    const esc = a.nom.replace(/'/g, "\\'");
+    return `<b>${a.nom}</b><div class="map-pop__job">${a.metier} · ${a.ville}</div>
+      <div class="map-pop__btns">
+        <button class="map-pop__rdv" onclick="TD.openRdv('${esc}')">📅 RDV</button>
+        <button class="map-pop__prof" onclick="TD.openProfil('${esc}')">Profil</button>
+      </div>`;
+  }
+  function updateMap(list) {
+    if (!map || !markersLayer) return;
+    markersLayer.clearLayers();
+    const seen = {};
+    list.forEach((a) => {
+      const c = CITY_COORDS[a.ville]; if (!c) return;
+      const k = (seen[a.ville] = (seen[a.ville] || 0) + 1);
+      const off = (k - 1) * 0.035;
+      L.marker([c[0] + off, c[1] + off]).bindPopup(popupHTML(a)).addTo(markersLayer);
+    });
+  }
+
   // --- Rendu ---
   function stars(n) { const full = Math.round(n); return "★".repeat(full) + "☆".repeat(5 - full); }
   function cardHTML(a) {
@@ -143,6 +207,7 @@
     grid.innerHTML = list.length
       ? list.map(cardHTML).join("")
       : `<p class="noresult">Aucun artisan ne correspond à ces critères (démonstration). Essayez d'élargir la recherche.</p>`;
+    updateMap(list);
   }
 
   // --- Événements filtres ---
@@ -229,5 +294,6 @@
   }
 
   window.TD = { openRdv, openProfil, openClaim, submitRdv, closeModal, search };
+  initMap();
   render();
 })();
