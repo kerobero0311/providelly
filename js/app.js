@@ -154,7 +154,7 @@
     return `<b>${a.nom}</b><div class="map-pop__job">${a.metier} · ${a.ville}</div>
       <div class="map-pop__btns">
         <button class="map-pop__rdv" onclick="TD.openRdv('${esc}')">📅 RDV</button>
-        <button class="map-pop__prof" onclick="TD.openProfil('${esc}')">Profil</button>
+        <button class="map-pop__prof" onclick="TD.goArtisan('${esc}')">Profil</button>
       </div>`;
   }
   function updateMap(list) {
@@ -197,7 +197,7 @@
       </div>
       <div class="a-card__actions">
         <button class="btn" onclick="TD.openRdv('${esc}')">📅 Rendez-vous</button>
-        <button class="btn btn--ghost" onclick="TD.openProfil('${esc}')">Profil</button>
+        <button class="btn btn--ghost" onclick="TD.goArtisan('${esc}')">Profil</button>
       </div>
     </article>`;
   }
@@ -293,7 +293,72 @@
     return false;
   }
 
-  window.TD = { openRdv, openProfil, openClaim, submitRdv, closeModal, search };
+  // --- Page profil dédiée (routage par hash) ---
+  const page = document.getElementById("artisanPage");
+  let miniMap = null;
+  function slug(nom) { return nom.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function bySlug(s) { return ARTISANS.find((a) => slug(a.nom) === s); }
+  function goArtisan(nom) { location.hash = "artisan/" + slug(nom); }
+  function goAnnuaire() { location.hash = "annuaire"; }
+
+  function renderArtisanPage(a) {
+    const dist = a.dist === 0 ? "à domicile" : a.dist + " km";
+    const esc = a.nom.replace(/'/g, "\\'");
+    const tags = (arr, cls) => (arr.length ? arr.map((x) => `<span class="tag${cls || ""}">${x}</span>`).join("") : "—");
+    page.innerHTML = `<div class="wrap">
+      <button class="ap-back" onclick="TD.goAnnuaire()">← Retour à l'annuaire</button>
+      <div class="ap-head">
+        <div>
+          <h1 class="ap-title">${a.nom}</h1>
+          <div class="ap-job">${a.metier} · ${a.ville} (${a.region})</div>
+          <p class="ap-spec">${a.specialite}</p>
+          <div class="ap-rate"><b>${stars(a.note)}</b> ${a.note.toFixed(1)}/5 · ${a.avis} avis</div>
+        </div>
+        <span class="badge ${a.agrement ? "badge--ok" : "badge--wait"}">${a.agrement ? "✓ Vérifié" : "Vérif. en cours"}</span>
+      </div>
+      <div class="ap-grid">
+        <div class="ap-panel">
+          <h3>Passeport de Confiance</h3>
+          <ul class="ap-rows">
+            <li><span>Agrément sanitaire</span><b>${a.agrement ? "Vérifié ✓" : "En cours"}</b></li>
+            <li><span>Score Terroir</span><b>${a.score}/100</b></li>
+            <li><span>Localisation</span><b>${a.ville} · ${dist}</b></li>
+          </ul>
+          <h3 style="margin-top:18px">Labels</h3><div class="ap-tags">${tags(a.labels)}</div>
+          <h3 style="margin-top:18px">Régimes proposés</h3><div class="ap-tags">${tags(a.regimes, " tag--diet")}</div>
+          <h3 style="margin-top:18px">Services</h3><div class="ap-tags">${tags(a.services)}</div>
+          <div class="ap-cta"><button class="btn" onclick="TD.openRdv('${esc}')">📅 Prendre rendez-vous</button></div>
+        </div>
+        <div class="ap-panel">
+          <h3>Où le trouver</h3>
+          <div id="miniMap"></div>
+          <p class="modal__note" style="margin-top:10px">Adresse exacte communiquée après prise de rendez-vous (démonstration).</p>
+        </div>
+      </div>
+    </div>`;
+    // mini-carte
+    if (miniMap) { miniMap.remove(); miniMap = null; }
+    const c = CITY_COORDS[a.ville];
+    if (typeof L !== "undefined" && c) {
+      miniMap = L.map("miniMap", { scrollWheelZoom: false, zoomControl: true }).setView(c, 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap", maxZoom: 18 }).addTo(miniMap);
+      L.marker(c).addTo(miniMap).bindPopup(a.nom);
+    }
+  }
+
+  function route() {
+    const h = location.hash;
+    if (h.indexOf("#artisan/") === 0) {
+      const a = bySlug(h.slice("#artisan/".length));
+      if (a) { renderArtisanPage(a); page.hidden = false; document.body.classList.add("detail-open"); window.scrollTo(0, 0); return; }
+    }
+    page.hidden = true; document.body.classList.remove("detail-open");
+    if (miniMap) { miniMap.remove(); miniMap = null; }
+  }
+  window.addEventListener("hashchange", route);
+
+  window.TD = { openRdv, openProfil, openClaim, submitRdv, closeModal, search, goArtisan, goAnnuaire };
   initMap();
   render();
+  route();
 })();

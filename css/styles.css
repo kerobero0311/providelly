@@ -130,6 +130,30 @@ em{font-style:italic;color:var(--ochre)}
 .map-pop__rdv{background:var(--green);color:#fff}
 .map-pop__prof{background:#eef2ea;color:var(--green)}
 
+/* page profil dédiée */
+.artisan-page{padding:40px 0 72px}
+body.detail-open .nav{position:static}
+body.detail-open main>section:not(.artisan-page){display:none}
+body.detail-open .foot{display:block}
+.ap-back{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-weight:600;background:transparent;border:0;cursor:pointer;font-size:15px;margin-bottom:18px}
+.ap-back:hover{text-decoration:underline}
+.ap-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.ap-title{font-size:clamp(28px,4vw,42px);color:var(--green-d)}
+.ap-job{color:var(--muted);font-size:17px;margin-top:4px}
+.ap-spec{font-size:18px;color:#3b463a;margin:8px 0 0;max-width:640px}
+.ap-rate{margin-top:10px;color:var(--muted)}
+.ap-rate b{color:var(--ochre-d);letter-spacing:1px;font-size:18px}
+.ap-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;margin-top:28px;align-items:start}
+.ap-panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.ap-panel h3{font-size:19px;color:var(--green);margin-bottom:12px}
+.ap-rows{list-style:none;display:grid;gap:11px}
+.ap-rows li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:10px;font-size:15px}
+.ap-rows span{color:var(--muted)}
+.ap-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#miniMap{height:260px;border-radius:12px;border:1px solid var(--line);margin-top:14px;z-index:1}
+.ap-cta{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:860px){.ap-grid{grid-template-columns:1fr}}
+
 /* annuaire (ancien, conservé) */
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0}
 .chip{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:9px 16px;font:600 14px 'Inter',sans-serif;cursor:pointer;transition:.15s}
