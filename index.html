@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terroir Direct — Les artisans de bouche vérifiés, près de chez vous</title>
+<meta name="description" content="Terroir Direct relie les particuliers aux artisans de bouche vérifiés : découvrir, réserver un rendez-vous et commander en circuit court, en toute confiance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="nav" id="top">
+  <div class="wrap nav__inner">
+    <a class="brand" href="#top" aria-label="Terroir Direct — accueil">
+      <span class="brand__mark" aria-hidden="true">◗</span>
+      <span class="brand__name">Terroir&nbsp;Direct</span>
+    </a>
+    <nav class="nav__links" aria-label="Navigation principale">
+      <a href="#concept">Le concept</a>
+      <a href="#passeport">Passeport de confiance</a>
+      <a href="#annuaire">Annuaire</a>
+      <a href="#artisans">Pour les artisans</a>
+    </nav>
+    <a href="#annuaire" class="btn btn--sm">Trouver un artisan</a>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero__inner">
+      <p class="eyebrow">Circuit court · Confiance vérifiée · Rendez-vous</p>
+      <h1 class="hero__title">Les artisans de bouche <em>vérifiés</em>,<br>près de chez vous.</h1>
+      <p class="hero__lead">Trouvez un boulanger, un boucher, un charcutier-traiteur ou un chef — <strong>vérifié par des données officielles</strong> — puis réservez un créneau ou commandez en circuit court. Un seul endroit, en toute confiance.</p>
+      <form class="search" id="searchBar" onsubmit="return TD.search(event)">
+        <div class="search__field">
+          <label for="q-metier">Métier</label>
+          <select id="q-metier">
+            <option value="">Tous les métiers</option>
+            <option>Boulanger-pâtissier</option>
+            <option>Boucher-charcutier</option>
+            <option>Charcutier-traiteur</option>
+            <option>Fromager</option>
+            <option>Chef à domicile</option>
+            <option>Primeur</option>
+          </select>
+        </div>
+        <div class="search__field">
+          <label for="q-ville">Où ?</label>
+          <input id="q-ville" type="text" placeholder="Ville ou code postal" autocomplete="off">
+        </div>
+        <button class="btn" type="submit">Rechercher</button>
+      </form>
+      <ul class="hero__proof">
+        <li><strong>100 %</strong> des artisans au statut vérifié</li>
+        <li><strong>Agrément sanitaire</strong> &amp; labels affichés</li>
+        <li><strong>0 €</strong> pour les particuliers</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CONCEPT / 3 USAGES -->
+  <section class="section" id="concept">
+    <div class="wrap">
+      <h2 class="section__title">Un seul endroit, trois usages</h2>
+      <p class="section__sub">Là où les autres font <em>soit</em> de la vente, <em>soit</em> de l'événementiel, Terroir Direct réunit tout autour de la confiance.</p>
+      <div class="cards3">
+        <article class="use">
+          <div class="use__ico" aria-hidden="true">🔎</div>
+          <h3>Découvrir</h3>
+          <p>Un annuaire d'artisans de bouche près de chez vous, chacun doté d'un <strong>Passeport de Confiance</strong> vérifié.</p>
+        </article>
+        <article class="use">
+          <div class="use__ico" aria-hidden="true">📅</div>
+          <h3>Réserver</h3>
+          <p>Prenez <strong>rendez-vous</strong> : commande sur-mesure, dégustation, pièce montée, chef ou traiteur pour un événement.</p>
+        </article>
+        <article class="use">
+          <div class="use__ico" aria-hidden="true">🧺</div>
+          <h3>Commander</h3>
+          <p>Achetez en <strong>circuit court</strong> directement auprès de l'artisan, avec l'origine et la distance affichées.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PASSEPORT DE CONFIANCE (innovation) -->
+  <section class="section section--dark" id="passeport">
+    <div class="wrap passeport">
+      <div class="passeport__text">
+        <p class="eyebrow eyebrow--light">L'innovation Terroir Direct</p>
+        <h2 class="section__title section__title--light">Le Passeport de Confiance</h2>
+        <p class="passeport__lead">Chaque artisan est <strong>vérifié par des données officielles</strong>, pas par de simples avis. Nous rassemblons et affichons ce que personne ne centralise aujourd'hui :</p>
+        <ul class="checklist">
+          <li><strong>Agrément sanitaire CE</strong> — numéro vérifié pour la transformation alimentaire.</li>
+          <li><strong>Labels de qualité</strong> — Bio, Label Rouge, AOP/AOC, MOF, Collège Culinaire.</li>
+          <li><strong>Statut d'entreprise</strong> — existence &amp; santé via les registres (Infogreffe / INSEE).</li>
+          <li><strong>Score Terroir</strong> — part de circuit court et distance à l'assiette.</li>
+        </ul>
+        <p class="passeport__note">Résultat : la confiance devient <strong>vérifiable</strong>, pas déclarative.</p>
+      </div>
+      <aside class="passport-card" aria-label="Exemple de passeport de confiance">
+        <div class="passport-card__head">
+          <div>
+            <p class="passport-card__name">Maison Lefèvre</p>
+            <p class="passport-card__job">Boulanger-pâtissier · Beauvais (60)</p>
+          </div>
+          <span class="verified" title="Artisan vérifié">✓ Vérifié</span>
+        </div>
+        <ul class="passport-card__rows">
+          <li><span>Agrément sanitaire CE</span><b>FR 60 057 001 CE</b></li>
+          <li><span>Labels</span><b>Bio · Label Rouge</b></li>
+          <li><span>Statut Infogreffe</span><b>Actif — 2008</b></li>
+          <li><span>Score Terroir</span><b class="score">92 / 100</b></li>
+        </ul>
+        <button class="btn btn--block" onclick="TD.openRdv('Maison Lefèvre')">📅 Prendre rendez-vous</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- COMMENT CA MARCHE -->
+  <section class="section" id="comment">
+    <div class="wrap">
+      <h2 class="section__title">Comment ça marche</h2>
+      <ol class="steps">
+        <li><span class="steps__n">1</span><h3>Cherchez</h3><p>Choisissez un métier et une ville. L'annuaire n'affiche que des artisans au statut vérifié.</p></li>
+        <li><span class="steps__n">2</span><h3>Vérifiez</h3><p>Consultez le Passeport de Confiance : agrément, labels, statut, score terroir.</p></li>
+        <li><span class="steps__n">3</span><h3>Réservez ou commandez</h3><p>Prenez un rendez-vous ou passez commande en circuit court, directement avec l'artisan.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ANNUAIRE DEMO -->
+  <section class="section section--soft" id="annuaire">
+    <div class="wrap">
+      <h2 class="section__title">L'annuaire vérifié</h2>
+      <p class="section__sub">Exemple de résultats — données de démonstration.</p>
+      <div class="filters" role="tablist" aria-label="Filtrer par métier">
+        <button class="chip is-active" data-metier="" role="tab">Tous</button>
+        <button class="chip" data-metier="Boulanger-pâtissier" role="tab">Boulangers-pâtissiers</button>
+        <button class="chip" data-metier="Boucher-charcutier" role="tab">Bouchers-charcutiers</button>
+        <button class="chip" data-metier="Charcutier-traiteur" role="tab">Charcutiers-traiteurs</button>
+        <button class="chip" data-metier="Fromager" role="tab">Fromagers</button>
+        <button class="chip" data-metier="Chef à domicile" role="tab">Chefs à domicile</button>
+      </div>
+      <div class="grid-artisans" id="artisanGrid"><!-- JS --></div>
+    </div>
+  </section>
+
+  <!-- POUR LES ARTISANS -->
+  <section class="section section--pro" id="artisans">
+    <div class="wrap pro">
+      <div class="pro__text">
+        <h2 class="section__title">Vous êtes artisan de bouche&nbsp;?</h2>
+        <p>Dans un marché sous tension (près de 70 000 défaillances d'entreprises en France en 2025), sécuriser et renouveler sa clientèle est vital. Terroir Direct vous donne un canal direct vers les particuliers — <strong>sans intermédiaire opaque</strong>.</p>
+        <ul class="checklist checklist--dark">
+          <li>Un profil au Passeport de Confiance qui vous distingue.</li>
+          <li>Des rendez-vous et commandes en circuit court.</li>
+          <li>Mise en avant locale et transparence d'origine.</li>
+        </ul>
+        <a href="#" class="btn" onclick="TD.openClaim();return false;">Inscrire mon établissement</a>
+      </div>
+      <div class="pro__stat">
+        <div class="stat"><b>≈ 38 000</b><span>entreprises artisanales de l'alimentaire en France</span></div>
+        <div class="stat"><b>10–13 %</b><span>de l'artisanat relève de l'alimentation</span></div>
+        <div class="stat"><b>+11,8 %</b><span>de prix alimentaires en 2023 : marges sous pression</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div>
+      <span class="brand brand--foot"><span class="brand__mark" aria-hidden="true">◗</span> Terroir&nbsp;Direct</span>
+      <p class="foot__tag">Les artisans de bouche vérifiés, près de chez vous.</p>
+    </div>
+    <p class="foot__legal">Projet étudiant — Groupe 3, FISA4 Alimentation &amp; Santé, UniLaSalle Beauvais. Données d'artisans de démonstration. Fondé sur la veille marché (filière alimentaire).</p>
+  </div>
+</footer>
+
+<!-- MODALE -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal__close" onclick="TD.closeModal()" aria-label="Fermer">×</button>
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
