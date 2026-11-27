@@ -97,7 +97,31 @@ em{font-style:italic;color:var(--ochre)}
 .steps h3{font-size:20px;margin-bottom:6px}
 .steps p{color:var(--muted)}
 
-/* annuaire */
+/* annuaire — barre de filtres */
+.filterbar{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 14px}
+.filterbar__search{flex:2 1 260px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.filterbar__search input{border:0;outline:0;padding:12px 0;width:100%;font:500 15px 'Inter',sans-serif;background:transparent;color:var(--ink)}
+.filterbar select{flex:1 1 150px;border:1px solid var(--line);border-radius:12px;padding:12px;font:500 14.5px 'Inter',sans-serif;background:#fff;color:var(--ink);cursor:pointer}
+.facets{display:flex;flex-wrap:wrap;gap:20px 34px;margin-bottom:16px}
+.facet{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.facet__label{font-weight:700;font-size:13.5px;color:var(--muted)}
+.facet__chips{display:flex;flex-wrap:wrap;gap:8px}
+.fchip{border:1px solid var(--line);background:#fff;color:#4a5347;border-radius:999px;padding:7px 14px;font:600 13px 'Inter',sans-serif;cursor:pointer;transition:.14s}
+.fchip:hover{border-color:var(--ochre)}
+.fchip.is-on{background:var(--ochre);color:#fff;border-color:var(--ochre)}
+.results-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.results-count{font-weight:700;color:var(--green)}
+.linkbtn{border:0;background:transparent;color:var(--muted);font:600 14px 'Inter',sans-serif;cursor:pointer;text-decoration:underline}
+.linkbtn:hover{color:var(--green)}
+.noresult{color:var(--muted);grid-column:1/-1;background:#fff;border:1px dashed var(--line);border-radius:var(--radius);padding:26px;text-align:center}
+.a-card__spec{color:#4a5347;font-size:14px;margin:-2px 0 2px}
+.a-card__rate{color:var(--muted)}
+.a-card__rate b{color:var(--ochre-d);letter-spacing:1px}
+.a-card__svc{color:var(--muted);font-size:12.5px;text-align:right}
+.tag--diet{background:#eaf2ec;border-color:#cfe3d4;color:var(--green)}
+.badge--wait{background:#fff4e6;color:#a9652b}
+
+/* annuaire (ancien, conservé) */
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0}
 .chip{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:9px 16px;font:600 14px 'Inter',sans-serif;cursor:pointer;transition:.15s}
 .chip:hover{border-color:var(--green);color:var(--green)}
