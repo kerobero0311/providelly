@@ -26,7 +26,29 @@
     { nom: "Les Délices d'Alsace", metier: "Traiteur événementiel", ville: "Strasbourg", region: "Grand Est", labels: ["Fait maison"], regimes: ["Halal", "Végétarien"], services: ["Livraison", "Événementiel", "Accessible PMR"], occasions: ["Événementiel"], agrement: true, score: 87, note: 4.6, avis: 190, dist: 4, specialite: "Réceptions, mariages" },
     { nom: "Toulouse Réception", metier: "Traiteur événementiel", ville: "Toulouse", region: "Occitanie", labels: ["Circuit court"], regimes: ["Sans gluten", "Végétarien"], services: ["Livraison", "Événementiel"], occasions: ["Événementiel"], agrement: true, score: 84, note: 4.3, avis: 121, dist: 9, specialite: "Traiteur sud-ouest" },
     { nom: "Cave Saint-Georges", metier: "Caviste", ville: "Versailles", region: "Île-de-France", labels: ["Bio", "Nature"], regimes: ["Bio", "Végan"], services: ["Livraison", "Click & collect", "Sur place"], occasions: ["Cadeau"], agrement: false, score: 80, note: 4.5, avis: 140, dist: 4, specialite: "Vins bio & nature" },
-    { nom: "Fournil de la Croix-Rousse", metier: "Boulanger-pâtissier", ville: "Lyon", region: "Auvergne-Rhône-Alpes", labels: ["Bio"], regimes: ["Bio", "Végan"], services: ["Sur place", "Click & collect", "Accessible PMR"], occasions: ["Au quotidien"], agrement: true, score: 90, note: 4.7, avis: 233, dist: 3, specialite: "Pains bio au levain" }
+    { nom: "Fournil de la Croix-Rousse", metier: "Boulanger-pâtissier", ville: "Lyon", region: "Auvergne-Rhône-Alpes", labels: ["Bio"], regimes: ["Bio", "Végan"], services: ["Sur place", "Click & collect", "Accessible PMR"], occasions: ["Au quotidien"], agrement: true, score: 90, note: 4.7, avis: 233, dist: 3, specialite: "Pains bio au levain" },
+
+    /* --- Petits acteurs de la transformation agroalimentaire (cible : besoin de visibilité) --- */
+    { nom: "Cacao Brut", metier: "Chocolatier-confiseur", ville: "Nantes", region: "Pays de la Loire", labels: ["Bean to bar", "Bio"], regimes: ["Bio", "Végan", "Sans gluten"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau"], agrement: true, score: 78, note: 4.6, avis: 18, dist: 5, specialite: "Chocolat bean-to-bar artisanal" },
+    { nom: "Les Glaces de Margaux", metier: "Glacier artisanal", ville: "Angers", region: "Pays de la Loire", labels: ["Fait maison", "Local"], regimes: ["Végétarien", "Sans gluten"], services: ["Sur place", "Click & collect"], occasions: ["Au quotidien", "Événementiel"], agrement: true, score: 74, note: 4.5, avis: 22, dist: 4, specialite: "Glaces au lait de ferme" },
+    { nom: "Brûlerie du Vieux Moulin", metier: "Torréfacteur", ville: "Rennes", region: "Bretagne", labels: ["Commerce équitable", "Bio"], regimes: ["Bio", "Végan"], services: ["Livraison", "Click & collect", "Sur place"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 80, note: 4.7, avis: 31, dist: 6, specialite: "Cafés de spécialité torréfiés sur place" },
+    { nom: "Brasserie de la Vallée", metier: "Brasseur artisanal", ville: "Grenoble", region: "Auvergne-Rhône-Alpes", labels: ["Artisanal", "Local"], regimes: ["Végan"], services: ["Livraison", "Sur place"], occasions: ["Cadeau", "Événementiel"], agrement: true, score: 76, note: 4.4, avis: 27, dist: 8, specialite: "Bières artisanales houblonnées" },
+    { nom: "Rucher des Tilleuls", metier: "Apiculteur-transformateur", ville: "Dijon", region: "Bourgogne-Franche-Comté", labels: ["Local", "Récolte à la main"], regimes: ["Bio", "Sans gluten", "Végétarien"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 72, note: 4.8, avis: 14, dist: 10, specialite: "Miels, pain d'épices, nougat" },
+    { nom: "Conserverie de la Côte", metier: "Conserverie artisanale", ville: "Lorient", region: "Bretagne", labels: ["Pêche durable", "Fait maison"], regimes: ["Sans gluten"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau"], agrement: true, score: 79, note: 4.6, avis: 24, dist: 7, specialite: "Rillettes et soupes de poisson" },
+    { nom: "Les Confitures d'Adèle", metier: "Confiturier", ville: "Avignon", region: "Provence-Alpes-Côte d'Azur", labels: ["Fait maison", "Fruits locaux"], regimes: ["Bio", "Végan", "Sans gluten"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau"], agrement: true, score: 70, note: 4.7, avis: 11, dist: 6, specialite: "Confitures de fruits de saison" },
+    { nom: "Moulin à Huile Saint-Roch", metier: "Moulin à huile", ville: "Aix-en-Provence", region: "Provence-Alpes-Côte d'Azur", labels: ["AOP", "Première pression à froid"], regimes: ["Bio", "Végan", "Sans gluten"], services: ["Sur place", "Livraison"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 82, note: 4.6, avis: 33, dist: 9, specialite: "Huile d'olive AOP de Provence" },
+    { nom: "L'Affineur des Caves", metier: "Affineur-fromager", ville: "Besançon", region: "Bourgogne-Franche-Comté", labels: ["AOP", "Affinage maison"], regimes: ["Végétarien"], services: ["Sur place", "Click & collect"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 81, note: 4.7, avis: 29, dist: 5, specialite: "Comté et fromages affinés en cave" },
+    { nom: "Fumaison du Nord", metier: "Saleur-fumaison", ville: "Dunkerque", region: "Hauts-de-France", labels: ["Fumage maison", "Pêche durable"], regimes: ["Sans gluten"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau", "Événementiel"], agrement: true, score: 75, note: 4.5, avis: 16, dist: 8, specialite: "Saumon et truite fumés au bois" },
+    { nom: "Pasta Fresca", metier: "Pastier", ville: "Nice", region: "Provence-Alpes-Côte d'Azur", labels: ["Fait maison"], regimes: ["Végétarien", "Sans gluten"], services: ["Sur place", "Click & collect"], occasions: ["Au quotidien"], agrement: true, score: 73, note: 4.5, avis: 20, dist: 4, specialite: "Pâtes fraîches et raviolis maison" },
+    { nom: "Biscuiterie des Dunes", metier: "Biscuitier", ville: "Quimper", region: "Bretagne", labels: ["Beurre AOP", "Fait maison"], regimes: ["Végétarien"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau"], agrement: true, score: 71, note: 4.6, avis: 13, dist: 7, specialite: "Galettes et palets bretons" },
+    { nom: "Maison du Nougat", metier: "Nougatier", ville: "Montélimar", region: "Auvergne-Rhône-Alpes", labels: ["Recette traditionnelle", "Miel local"], regimes: ["Sans gluten", "Végétarien"], services: ["Livraison", "Click & collect", "Sur place"], occasions: ["Cadeau"], agrement: true, score: 77, note: 4.7, avis: 26, dist: 9, specialite: "Nougat de Montélimar artisanal" },
+    { nom: "Le Rôtisseur du Coin", metier: "Rôtisseur-volailler", ville: "Amiens", region: "Hauts-de-France", labels: ["Label Rouge", "Fermier"], regimes: ["Halal"], services: ["Sur place", "Click & collect", "Livraison"], occasions: ["Au quotidien", "Événementiel"], agrement: true, score: 78, note: 4.4, avis: 34, dist: 3, specialite: "Volailles fermières rôties" },
+    { nom: "Crémerie Fontaine", metier: "Crémier", ville: "Tours", region: "Centre-Val de Loire", labels: ["Fermier", "Local"], regimes: ["Végétarien", "Bio"], services: ["Sur place", "Click & collect"], occasions: ["Au quotidien"], agrement: true, score: 72, note: 4.5, avis: 17, dist: 5, specialite: "Produits laitiers fermiers, beurre baratté" },
+    { nom: "Distillerie des Coteaux", metier: "Distillateur-liquoriste", ville: "Cognac", region: "Nouvelle-Aquitaine", labels: ["Artisanal", "Local"], regimes: ["Végan", "Sans gluten"], services: ["Livraison", "Sur place"], occasions: ["Cadeau"], agrement: true, score: 74, note: 4.6, avis: 15, dist: 11, specialite: "Liqueurs et eaux-de-vie artisanales" },
+    { nom: "Cidrerie du Pays d'Auge", metier: "Cidrier", ville: "Lisieux", region: "Normandie", labels: ["AOP", "Vergers locaux"], regimes: ["Végan", "Sans gluten"], services: ["Livraison", "Click & collect", "Sur place"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 76, note: 4.5, avis: 21, dist: 8, specialite: "Cidres fermiers et pommeau" },
+    { nom: "Épicerie des Producteurs", metier: "Épicerie fine artisanale", ville: "Clermont-Ferrand", region: "Auvergne-Rhône-Alpes", labels: ["Circuit court", "Local"], regimes: ["Bio", "Végétarien", "Sans gluten"], services: ["Click & collect", "Livraison", "Accessible PMR"], occasions: ["Cadeau", "Au quotidien"], agrement: false, score: 69, note: 4.4, avis: 12, dist: 4, specialite: "Produits fermiers en circuit court" },
+    { nom: "Le Sans-Gluten de Camille", metier: "Pâtissier sans gluten", ville: "Montpellier", region: "Occitanie", labels: ["Sans gluten", "Fait maison"], regimes: ["Sans gluten", "Végétarien", "Végan"], services: ["Click & collect", "Livraison"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 73, note: 4.8, avis: 19, dist: 5, specialite: "Pâtisseries 100 % sans gluten" },
+    { nom: "Saveurs du Potager", metier: "Conserverie artisanale", ville: "Perpignan", region: "Occitanie", labels: ["Bio", "Légumes locaux"], regimes: ["Bio", "Végan", "Sans gluten"], services: ["Livraison", "Click & collect"], occasions: ["Cadeau", "Au quotidien"], agrement: true, score: 70, note: 4.5, avis: 9, dist: 6, specialite: "Conserves de légumes et tapenades bio" }
   ];
 
   const $ = (s, el) => (el || document).querySelector(s);
@@ -39,6 +61,7 @@
   function fillSelect(sel, values) { values.forEach((v) => { const o = document.createElement("option"); o.value = v; o.textContent = v; sel.appendChild(o); }); }
   fillSelect($("#f-metier"), uniqSorted("metier"));
   fillSelect($("#f-region"), uniqSorted("region"));
+  if ($("#q-metier")) fillSelect($("#q-metier"), uniqSorted("metier")); // hero
 
   function buildFacet(containerId, vocab, set) {
     const c = $("#" + containerId);
@@ -77,6 +100,7 @@
     const s = list.slice();
     if (by === "score") s.sort((a, b) => b.score - a.score);
     else if (by === "note") s.sort((a, b) => b.note - a.note || b.avis - a.avis);
+    else if (by === "nouveaux") s.sort((a, b) => a.avis - b.avis); // petits acteurs d'abord
     else if (by === "distance") s.sort((a, b) => a.dist - b.dist);
     return s;
   }
@@ -91,9 +115,10 @@
       : `<span class="badge badge--wait" title="Vérification en cours">Vérif. en cours</span>`;
     const esc = a.nom.replace(/'/g, "\\'");
     const dist = a.dist === 0 ? "à domicile" : a.dist + " km";
+    const petit = a.avis < 25 ? `<span class="seedling" title="Petit artisan à soutenir">🌱 À soutenir</span>` : "";
     return `<article class="a-card">
       <div class="a-card__top">
-        <div><div class="a-card__name">${a.nom}</div><div class="a-card__job">${a.metier} · ${a.ville} (${a.region})</div></div>
+        <div><div class="a-card__name">${a.nom} ${petit}</div><div class="a-card__job">${a.metier} · ${a.ville} (${a.region})</div></div>
         ${badge}
       </div>
       <p class="a-card__spec">${a.specialite}</p>
