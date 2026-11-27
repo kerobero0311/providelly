@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terroir Direct — Administration</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  .admin{max-width:1120px;margin:0 auto;padding:32px 24px 72px}
+  .admin h1{font-family:'Fraunces',serif;color:var(--green-d);font-size:30px}
+  .admin__sub{color:var(--muted);margin:4px 0 24px}
+  .login{max-width:380px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow)}
+  .login .field{margin-top:0}
+  .kpis{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .kpi-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 24px;box-shadow:var(--shadow)}
+  .kpi-box b{font-family:'Fraunces',serif;font-size:30px;color:var(--green);display:block}
+  .kpi-box span{color:var(--muted);font-size:14px}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 18px;font:600 14px 'Inter',sans-serif;cursor:pointer;color:var(--muted)}
+  .tab.is-active{background:var(--green);color:#fff;border-color:var(--green)}
+  table.data{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  table.data th{background:var(--green);color:#fff;text-align:left;padding:10px 12px;font-size:13px}
+  table.data td{border-top:1px solid var(--line);padding:10px 12px;font-size:13.5px;vertical-align:top}
+  .muted{color:var(--muted)}
+  .err{color:#a9652b;margin-top:10px;font-size:14px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .logout{border:0;background:transparent;color:var(--muted);text-decoration:underline;cursor:pointer;font:600 14px 'Inter',sans-serif}
+</style>
+</head>
+<body>
+<div class="admin">
+  <div class="topbar">
+    <div>
+      <h1>◗ Terroir Direct — Administration</h1>
+      <p class="admin__sub">Demandes de rendez-vous &amp; inscriptions d'artisans.</p>
+    </div>
+    <button class="logout" id="logout" hidden onclick="ADMIN.logout()">Se déconnecter</button>
+  </div>
+
+  <div id="loginView" class="login">
+    <div class="field"><label for="token">Jeton d'administration</label>
+      <input id="token" type="password" placeholder="Collez votre jeton" autocomplete="off"></div>
+    <button class="btn btn--block" onclick="ADMIN.login()">Se connecter</button>
+    <p class="err" id="loginErr"></p>
+  </div>
+
+  <div id="dashView" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="tabs">
+      <button class="tab is-active" data-tab="demandes" onclick="ADMIN.tab('demandes')">Demandes de RDV</button>
+      <button class="tab" data-tab="inscriptions" onclick="ADMIN.tab('inscriptions')">Inscriptions</button>
+    </div>
+    <div id="tableWrap"></div>
+  </div>
+</div>
+<script src="js/admin.js"></script>
+</body>
+</html>

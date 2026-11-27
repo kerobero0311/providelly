@@ -54,6 +54,23 @@ export default {
           return json({ ok: true, demandes_rdv: rdv.n, inscriptions: insc.n });
         }
 
+        // --- Routes admin (protégées par jeton) ---
+        if (path.startsWith("/api/admin/")) {
+          const token = request.headers.get("x-admin-token") || "";
+          if (!env.ADMIN_TOKEN || token !== env.ADMIN_TOKEN) {
+            return json({ ok: false, error: "Non autorisé." }, 401);
+          }
+          if (path === "/api/admin/demandes") {
+            const r = await env.DB.prepare("SELECT * FROM demandes_rdv ORDER BY id DESC LIMIT 200").all();
+            return json({ ok: true, items: r.results });
+          }
+          if (path === "/api/admin/inscriptions") {
+            const r = await env.DB.prepare("SELECT * FROM inscriptions ORDER BY id DESC LIMIT 200").all();
+            return json({ ok: true, items: r.results });
+          }
+          return json({ ok: false, error: "Route admin inconnue." }, 404);
+        }
+
         return json({ ok: false, error: "Route inconnue." }, 404);
       } catch (e) {
         return json({ ok: false, error: "Erreur serveur." }, 500);
