@@ -156,6 +156,8 @@
     a.cp = String(1000 + (h % 95000)).padStart(5, "0");
     a.adresse = `${1 + (h % 78)} ${RUES[h % RUES.length]}, ${a.cp} ${a.ville}`;
     a.site = `www.${miniSlug(a.nom)}.fr`;
+    a.email = `contact@${miniSlug(a.nom)}.fr`;
+    a.instagram = `@${miniSlug(a.nom).replace(/-/g, "")}`;
     a.horaires = HORAIRES[h % HORAIRES.length];
     a.description = `${a.nom} — ${a.metier.toLowerCase()} à ${a.ville} (${a.region}). ${a.specialite}. Artisan ${a.agrement ? "au statut vérifié" : "en cours de vérification"}, ${(a.labels[0] || "savoir-faire maison").toLowerCase()}.`;
     const n = 2 + (h % 2);
@@ -166,12 +168,75 @@
       a.reviews.push({ auteur: AUTHORS[hi % AUTHORS.length], note, texte: AVIS_POOL[hi % AVIS_POOL.length] });
     }
   }
-  ARTISANS.forEach(enrich);
+  function ensureEnriched(a) { if (!a._enr) { enrich(a); a._enr = true; } return a; }
+
+  // --- Génération d'un grand annuaire (données de démonstration) ---
+  const CITIES = [
+    ["Beauvais", "Hauts-de-France"], ["Creil", "Hauts-de-France"], ["Compiègne", "Hauts-de-France"], ["Clermont", "Hauts-de-France"], ["Lille", "Hauts-de-France"], ["Senlis", "Hauts-de-France"], ["Dunkerque", "Hauts-de-France"], ["Amiens", "Hauts-de-France"], ["Arras", "Hauts-de-France"],
+    ["Paris", "Île-de-France"], ["Versailles", "Île-de-France"],
+    ["Lyon", "Auvergne-Rhône-Alpes"], ["Grenoble", "Auvergne-Rhône-Alpes"], ["Montélimar", "Auvergne-Rhône-Alpes"], ["Clermont-Ferrand", "Auvergne-Rhône-Alpes"], ["Annecy", "Auvergne-Rhône-Alpes"], ["Saint-Étienne", "Auvergne-Rhône-Alpes"], ["Chambéry", "Auvergne-Rhône-Alpes"], ["Valence", "Auvergne-Rhône-Alpes"],
+    ["Bordeaux", "Nouvelle-Aquitaine"], ["Cognac", "Nouvelle-Aquitaine"], ["Bayonne", "Nouvelle-Aquitaine"], ["Pau", "Nouvelle-Aquitaine"], ["Limoges", "Nouvelle-Aquitaine"], ["La Rochelle", "Nouvelle-Aquitaine"], ["Poitiers", "Nouvelle-Aquitaine"], ["Niort", "Nouvelle-Aquitaine"],
+    ["Marseille", "Provence-Alpes-Côte d'Azur"], ["Nice", "Provence-Alpes-Côte d'Azur"], ["Avignon", "Provence-Alpes-Côte d'Azur"], ["Aix-en-Provence", "Provence-Alpes-Côte d'Azur"],
+    ["Rennes", "Bretagne"], ["Lorient", "Bretagne"], ["Quimper", "Bretagne"], ["Brest", "Bretagne"], ["Vannes", "Bretagne"], ["Saint-Malo", "Bretagne"],
+    ["Strasbourg", "Grand Est"], ["Reims", "Grand Est"], ["Colmar", "Grand Est"], ["Metz", "Grand Est"], ["Nancy", "Grand Est"], ["Mulhouse", "Grand Est"], ["Épernay", "Grand Est"], ["Troyes", "Grand Est"],
+    ["Toulouse", "Occitanie"], ["Montpellier", "Occitanie"], ["Perpignan", "Occitanie"], ["Nîmes", "Occitanie"], ["Albi", "Occitanie"], ["Béziers", "Occitanie"], ["Tarbes", "Occitanie"],
+    ["Nantes", "Pays de la Loire"], ["Angers", "Pays de la Loire"], ["Le Mans", "Pays de la Loire"],
+    ["Dijon", "Bourgogne-Franche-Comté"], ["Besançon", "Bourgogne-Franche-Comté"],
+    ["Tours", "Centre-Val de Loire"], ["Orléans", "Centre-Val de Loire"], ["Chartres", "Centre-Val de Loire"], ["Bourges", "Centre-Val de Loire"],
+    ["Lisieux", "Normandie"], ["Le Havre", "Normandie"], ["Caen", "Normandie"]
+  ];
+  const SURNAMES = ["Martin", "Bernard", "Dubois", "Durand", "Petit", "Garnier", "Faure", "Rousseau", "Girard", "Lefèvre", "Moreau", "Lambert", "Fontaine", "Rolland", "Chevalier", "Gauthier", "Perrin", "Morin", "Nicolas", "Henry", "Roussel", "Mathieu", "Clément", "Gaillard", "Dumas", "Marchand", "Noël", "Lemaire", "Renaud", "Bertrand", "Colin", "Vidal", "Caron", "Picard", "Fabre", "Aubert", "Leroy", "Masson", "Benoît", "Giraud"];
+  const PREFIX = {
+    bread: ["Boulangerie", "Le Fournil", "La Mie", "Au Bon Pain"], pastry: ["Pâtisserie", "La Gourmandise", "Au Péché Mignon", "Sucré"],
+    chocolate: ["Chocolaterie", "La Fève", "Cacao & Co"], meat: ["Boucherie", "Aux Bons Morceaux", "La Table du Boucher"],
+    cheese: ["Fromagerie", "La Cave à Fromages", "Au Bon Lait"], fish: ["Poissonnerie", "La Marée", "Pleine Mer"],
+    veg: ["Primeur", "Le Panier", "Au Jardin"], chef: ["Les Petits Plats de", "La Table de", "Chez"],
+    coffee: ["Brûlerie", "Torréfaction", "Comptoir du Café"], beer: ["Brasserie", "La Houblonnière", "Micro-Brasserie"],
+    honey: ["Rucher", "Miellerie", "Les Abeilles de"], jam: ["Confiturerie", "Les Confitures de", "Le Verger de"],
+    oil: ["Moulin", "Huilerie"], icecream: ["Glacier", "Les Glaces de", "Artisan Glacier"],
+    wine: ["Cave", "Le Chai", "Caves"], market: ["Épicerie Fine", "Le Comptoir", "La Maison"]
+  };
+  const METIERS = [
+    { m: "Boulanger-pâtissier", cat: "bread", spec: "Pains, baguettes de tradition et viennoiseries" },
+    { m: "Pâtissier-chocolatier", cat: "pastry", spec: "Entremets, tartes et gâteaux maison" },
+    { m: "Chocolatier-confiseur", cat: "chocolate", spec: "Chocolats, bonbons et confiseries" },
+    { m: "Boucher-charcutier", cat: "meat", spec: "Viandes, charcuterie et plats préparés" },
+    { m: "Fromager", cat: "cheese", spec: "Fromages affinés et produits laitiers fermiers" },
+    { m: "Poissonnier", cat: "fish", spec: "Poissons et fruits de mer frais" },
+    { m: "Primeur", cat: "veg", spec: "Fruits et légumes de saison, circuit court" },
+    { m: "Chef à domicile", cat: "chef", spec: "Menus sur-mesure et prestations à domicile" },
+    { m: "Torréfacteur", cat: "coffee", spec: "Cafés de spécialité torréfiés sur place" },
+    { m: "Brasseur artisanal", cat: "beer", spec: "Bières artisanales brassées sur place" },
+    { m: "Apiculteur-transformateur", cat: "honey", spec: "Miels, pains d'épices et produits de la ruche" },
+    { m: "Confiturier", cat: "jam", spec: "Confitures et pâtes de fruits artisanales" },
+    { m: "Moulin à huile", cat: "oil", spec: "Huiles pressées à froid" },
+    { m: "Glacier artisanal", cat: "icecream", spec: "Glaces et sorbets maison" },
+    { m: "Caviste", cat: "wine", spec: "Vins de vignerons et spiritueux" },
+    { m: "Épicerie fine artisanale", cat: "market", spec: "Produits fermiers et épicerie en circuit court" }
+  ];
+  const LAB = ["Bio", "Label Rouge", "AOP", "Fait maison", "Local", "Fermier", "Circuit court", "Tradition française", "Artisanal"];
+  const OCC = ["Au quotidien", "Événementiel", "À domicile", "Cadeau"];
+  function rnd(seed) { let t = (seed + 0x6D2B79F5) >>> 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  const pick = (arr, r) => arr[Math.floor(r * arr.length) % arr.length];
+  function gen(i) {
+    const r = (k) => rnd(i * 101 + k);
+    const met = pick(METIERS, r(1)), city = pick(CITIES, r(2)), pfx = pick(PREFIX[met.cat] || ["La Maison"], r(3));
+    const nom = r(4) < 0.5 ? `${pfx} ${pick(SURNAMES, r(5))}` : `${pfx} de ${city[0]}`;
+    const regimes = []; for (let k = 0; k < 1 + Math.floor(r(6) * 3); k++) { const g = pick(REGIMES, r(7 + k)); if (!regimes.includes(g)) regimes.push(g); }
+    const services = []; for (let k = 0; k < 1 + Math.floor(r(11) * 3); k++) { const s = pick(SERVICES, r(12 + k)); if (!services.includes(s)) services.push(s); }
+    const labels = [pick(LAB, r(16))]; if (r(17) < 0.4) { const l2 = pick(LAB, r(18)); if (!labels.includes(l2)) labels.push(l2); }
+    return { id: 0, nom, metier: met.m, ville: city[0], region: city[1], labels, regimes, services, occasions: [pick(OCC, r(19))], agrement: r(20) < 0.85, score: 60 + Math.floor(r(21) * 40), note: Math.round((3.6 + r(22) * 1.4) * 10) / 10, avis: 3 + Math.floor(r(23) * 400), dist: Math.floor(r(24) * 12), specialite: met.spec };
+  }
+  const TARGET = 10000;
+  for (let i = ARTISANS.length; i < TARGET; i++) ARTISANS.push(gen(i));
+  ARTISANS.forEach((a, idx) => { a.id = idx; });
+  const byId = (id) => ARTISANS[id] && ARTISANS[id].id === id ? ARTISANS[id] : ARTISANS.find((x) => x.id === id);
 
   const $ = (s, el) => (el || document).querySelector(s);
   const grid = $("#artisanGrid");
 
-  const state = { q: "", metier: "", region: "", occasion: "", sort: "pertinence", regimes: new Set(), services: new Set() };
+  const PAGE = 24;
+  const state = { q: "", metier: "", region: "", occasion: "", sort: "pertinence", regimes: new Set(), services: new Set(), shown: PAGE };
 
   // --- Remplissage dynamique des sélecteurs & facettes ---
   function uniqSorted(key) { return [...new Set(ARTISANS.map((a) => a[key]))].sort((a, b) => a.localeCompare(b, "fr")); }
@@ -188,7 +253,7 @@
       b.addEventListener("click", () => {
         if (set.has(v)) { set.delete(v); b.classList.remove("is-on"); }
         else { set.add(v); b.classList.add("is-on"); }
-        render();
+        rerender();
       });
       c.appendChild(b);
     });
@@ -233,28 +298,32 @@
     markersLayer = L.layerGroup().addTo(map);
   }
   function popupHTML(a) {
-    const esc = a.nom.replace(/'/g, "\\'");
     return `<b>${a.nom}</b><div class="map-pop__job">${a.metier} · ${a.ville}</div>
       <div class="map-pop__btns">
-        <button class="map-pop__rdv" onclick="TD.openRdv('${esc}')">📅 RDV</button>
-        <button class="map-pop__prof" onclick="TD.goArtisan('${esc}')">Profil</button>
+        <button class="map-pop__rdv" onclick="TD.openRdv(${a.id})">📅 RDV</button>
+        <button class="map-pop__prof" onclick="TD.goArtisan(${a.id})">Profil</button>
       </div>`;
   }
   function updateMap(list) {
     if (!map || !markersLayer) return;
     markersLayer.clearLayers();
+    const MAXM = 300;
+    const show = list.slice(0, MAXM);
     const seen = {};
-    list.forEach((a) => {
+    show.forEach((a) => {
       const c = CITY_COORDS[a.ville]; if (!c) return;
       const k = (seen[a.ville] = (seen[a.ville] || 0) + 1);
-      const off = (k - 1) * 0.035;
+      const off = ((k - 1) % 8) * 0.02;
       L.marker([c[0] + off, c[1] + off]).bindPopup(popupHTML(a)).addTo(markersLayer);
     });
+    const note = $("#mapNote");
+    if (note) note.textContent = list.length > MAXM ? `Carte : ${MAXM} premiers résultats affichés (sur ${list.length}). Affinez les filtres pour cibler une zone.` : "";
   }
 
   // --- Rendu ---
   function stars(n) { const full = Math.round(n); return "★".repeat(full) + "☆".repeat(5 - full); }
   function cardHTML(a) {
+    ensureEnriched(a);
     const labels = a.labels.map((l) => `<span class="tag">${l}</span>`).join("");
     const regimes = a.regimes.map((r) => `<span class="tag tag--diet">${r}</span>`).join("");
     const badge = a.agrement
@@ -264,7 +333,7 @@
     const dist = a.dist === 0 ? "à domicile" : a.dist + " km";
     const petit = a.avis < 25 ? `<span class="seedling" title="Petit artisan à soutenir">🌱 À soutenir</span>` : "";
     return `<article class="a-card">
-      <div class="a-card__photo" role="button" tabindex="0" onclick="TD.goArtisan('${esc}')"><img src="${a.thumb}" alt="" loading="lazy"><span class="a-card__cat">${a.metier}</span></div>
+      <div class="a-card__photo" role="button" tabindex="0" onclick="TD.goArtisan(${a.id})"><img src="${a.thumb}" alt="" loading="lazy"><span class="a-card__cat">${a.metier}</span></div>
       <div class="a-card__top">
         <div><div class="a-card__name">${a.nom} ${petit}</div><div class="a-card__job">${a.metier} · ${a.ville} (${a.region})</div></div>
         ${badge}
@@ -280,32 +349,41 @@
         <span class="a-card__svc">${a.services.slice(0, 2).join(" · ")}</span>
       </div>
       <div class="a-card__actions">
-        <button class="btn" onclick="TD.openRdv('${esc}')">📅 Rendez-vous</button>
-        <button class="btn btn--ghost" onclick="TD.goArtisan('${esc}')">Profil</button>
+        <button class="btn" onclick="TD.openRdv(${a.id})">📅 Rendez-vous</button>
+        <button class="btn btn--ghost" onclick="TD.goArtisan(${a.id})">Profil</button>
       </div>
     </article>`;
   }
+  let lastList = [];
   function render() {
     const list = sortList(ARTISANS.filter(match));
-    $("#resCount").textContent = list.length + (list.length > 1 ? " artisans vérifiés" : " artisan vérifié");
-    grid.innerHTML = list.length
-      ? list.map(cardHTML).join("")
+    lastList = list;
+    const total = list.length;
+    const slice = list.slice(0, state.shown);
+    const base = total + (total > 1 ? " artisans vérifiés" : " artisan vérifié");
+    $("#resCount").textContent = total > slice.length ? `${base} · ${slice.length} affichés` : base;
+    grid.innerHTML = slice.length
+      ? slice.map(cardHTML).join("")
       : `<p class="noresult">Aucun artisan ne correspond à ces critères (démonstration). Essayez d'élargir la recherche.</p>`;
+    const lm = $("#loadMore");
+    if (lm) lm.style.display = state.shown < total ? "inline-flex" : "none";
     updateMap(list);
   }
+  function rerender() { state.shown = PAGE; render(); }
+  function loadMore() { state.shown += PAGE; render(); }
 
   // --- Événements filtres ---
-  $("#f-search").addEventListener("input", (e) => { state.q = e.target.value; render(); });
-  $("#f-metier").addEventListener("change", (e) => { state.metier = e.target.value; render(); });
-  $("#f-region").addEventListener("change", (e) => { state.region = e.target.value; render(); });
-  $("#f-occasion").addEventListener("change", (e) => { state.occasion = e.target.value; render(); });
-  $("#f-sort").addEventListener("change", (e) => { state.sort = e.target.value; render(); });
+  $("#f-search").addEventListener("input", (e) => { state.q = e.target.value; rerender(); });
+  $("#f-metier").addEventListener("change", (e) => { state.metier = e.target.value; rerender(); });
+  $("#f-region").addEventListener("change", (e) => { state.region = e.target.value; rerender(); });
+  $("#f-occasion").addEventListener("change", (e) => { state.occasion = e.target.value; rerender(); });
+  $("#f-sort").addEventListener("change", (e) => { state.sort = e.target.value; rerender(); });
   $("#f-reset").addEventListener("click", () => {
     state.q = ""; state.metier = ""; state.region = ""; state.occasion = ""; state.sort = "pertinence";
     state.regimes.clear(); state.services.clear();
     $("#f-search").value = ""; $("#f-metier").value = ""; $("#f-region").value = ""; $("#f-occasion").value = ""; $("#f-sort").value = "pertinence";
     document.querySelectorAll(".fchip.is-on").forEach((c) => c.classList.remove("is-on"));
-    render();
+    rerender();
   });
 
   // --- Modale ---
@@ -315,7 +393,9 @@
   modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 
-  function openRdv(nom) {
+  function openRdv(x) {
+    const a = (typeof x === "number") ? byId(x) : null;
+    const nom = a ? a.nom : String(x);
     open("Prendre rendez-vous", `
       <p class="modal__note">Avec <strong>${nom}</strong> — artisan au Passeport de Confiance vérifié.</p>
       <form onsubmit="return TD.sendForm(event,'rdv','${nom.replace(/'/g, "\\'")}')">
@@ -392,7 +472,7 @@
     state.metier = $("#q-metier").value || "";
     state.q = $("#q-ville").value || "";
     $("#f-metier").value = state.metier; $("#f-search").value = state.q;
-    render();
+    rerender();
     document.querySelector("#annuaire").scrollIntoView({ behavior: "smooth" });
     return false;
   }
@@ -400,10 +480,14 @@
   // --- Page profil dédiée (routage par hash) ---
   const page = document.getElementById("artisanPage");
   let miniMap = null;
-  function slug(nom) { return nom.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
-  function bySlug(s) { return ARTISANS.find((a) => slug(a.nom) === s); }
-  function goArtisan(nom) { location.hash = "artisan/" + slug(nom); }
+  function goArtisan(id) { location.hash = "artisan/" + id; }
   function goAnnuaire() { location.hash = "annuaire"; }
+  function share(id) {
+    const url = location.origin + location.pathname + "#artisan/" + id;
+    if (navigator.share) { navigator.share({ title: "Terroir Direct", url }).catch(() => {}); }
+    else if (navigator.clipboard) { navigator.clipboard.writeText(url).then(() => alert("Lien copié : " + url)); }
+    else { prompt("Lien à copier :", url); }
+  }
 
   function renderArtisanPage(a) {
     const dist = a.dist === 0 ? "à domicile" : a.dist + " km";
@@ -435,17 +519,24 @@
           <h3 style="margin-top:18px">Labels</h3><div class="ap-tags">${tags(a.labels)}</div>
           <h3 style="margin-top:18px">Régimes proposés</h3><div class="ap-tags">${tags(a.regimes, " tag--diet")}</div>
           <h3 style="margin-top:18px">Services</h3><div class="ap-tags">${tags(a.services)}</div>
-          <div class="ap-cta"><button class="btn" onclick="TD.openRdv('${esc}')">📅 Prendre rendez-vous</button></div>
+          <div class="ap-cta"><button class="btn" onclick="TD.openRdv(${a.id})">📅 Prendre rendez-vous</button></div>
         </div>
         <div class="ap-side">
           <div class="ap-panel">
             <h3>Contact &amp; infos</h3>
             <ul class="ap-rows">
               <li><span>Adresse</span><b>${a.adresse}</b></li>
-              <li><span>Téléphone</span><b>${a.tel}</b></li>
-              <li><span>Site</span><b>${a.site}</b></li>
+              <li><span>Téléphone</span><b><a href="tel:${a.tel.replace(/\s/g, "")}">${a.tel}</a></b></li>
+              <li><span>Email</span><b><a href="mailto:${a.email}">${a.email}</a></b></li>
+              <li><span>Site</span><b><a href="https://${a.site}" target="_blank" rel="noopener">${a.site}</a></b></li>
+              <li><span>Instagram</span><b>${a.instagram}</b></li>
               <li><span>Horaires</span><b>${a.horaires}</b></li>
             </ul>
+            <div class="ap-cta">
+              <a class="btn" href="tel:${a.tel.replace(/\s/g, "")}">📞 Appeler</a>
+              <a class="btn btn--ghost" href="mailto:${a.email}">✉ Email</a>
+              <button class="btn btn--ghost" onclick="TD.share(${a.id})">🔗 Partager</button>
+            </div>
           </div>
           <div class="ap-panel">
             <h3>Où le trouver</h3>
@@ -472,15 +563,15 @@
   function route() {
     const h = location.hash;
     if (h.indexOf("#artisan/") === 0) {
-      const a = bySlug(h.slice("#artisan/".length));
-      if (a) { renderArtisanPage(a); page.hidden = false; document.body.classList.add("detail-open"); window.scrollTo(0, 0); return; }
+      const a = byId(parseInt(h.slice("#artisan/".length), 10));
+      if (a) { ensureEnriched(a); renderArtisanPage(a); page.hidden = false; document.body.classList.add("detail-open"); window.scrollTo(0, 0); return; }
     }
     page.hidden = true; document.body.classList.remove("detail-open");
     if (miniMap) { miniMap.remove(); miniMap = null; }
   }
   window.addEventListener("hashchange", route);
 
-  window.TD = { openRdv, openProfil, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire };
+  window.TD = { openRdv, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire, loadMore, share };
   initMap();
   render();
   route();
