@@ -120,6 +120,7 @@ em{font-style:italic;color:var(--ochre)}
 .a-card__svc{color:var(--muted);font-size:12.5px;text-align:right}
 .tag--diet{background:#eaf2ec;border-color:#cfe3d4;color:var(--green)}
 .badge--wait{background:#fff4e6;color:#a9652b}
+.seedling{display:inline-block;font-size:11px;font-weight:700;color:var(--ochre-d);background:#fbf0e3;border:1px solid #f0d9bf;border-radius:999px;padding:2px 8px;vertical-align:middle;white-space:nowrap}
 
 /* annuaire (ancien, conservé) */
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0}
