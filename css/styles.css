@@ -121,6 +121,14 @@ em{font-style:italic;color:var(--ochre)}
 .tag--diet{background:#eaf2ec;border-color:#cfe3d4;color:var(--green)}
 .badge--wait{background:#fff4e6;color:#a9652b}
 .seedling{display:inline-block;font-size:11px;font-weight:700;color:var(--ochre-d);background:#fbf0e3;border:1px solid #f0d9bf;border-radius:999px;padding:2px 8px;vertical-align:middle;white-space:nowrap}
+.map{height:420px;border-radius:var(--radius);border:1px solid var(--line);margin-bottom:24px;box-shadow:var(--shadow);z-index:1}
+.leaflet-popup-content{font-family:'Inter',sans-serif;margin:12px 14px}
+.leaflet-popup-content b{font-family:'Fraunces',serif}
+.map-pop__job{color:var(--muted);font-size:12.5px;margin:2px 0 8px}
+.map-pop__btns{display:flex;gap:6px}
+.map-pop__btns button{border:0;border-radius:999px;padding:6px 12px;font:600 12px 'Inter',sans-serif;cursor:pointer}
+.map-pop__rdv{background:var(--green);color:#fff}
+.map-pop__prof{background:#eef2ea;color:var(--green)}
 
 /* annuaire (ancien, conservé) */
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0}
