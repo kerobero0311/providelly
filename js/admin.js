@@ -4,7 +4,7 @@
   const $ = (s) => document.querySelector(s);
   const KEY = "td_admin_token";
   let current = "demandes";
-  let cache = { demandes: [], inscriptions: [] };
+  let cache = { demandes: [], inscriptions: [], modifications: [] };
 
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -32,12 +32,15 @@
   function logout() { sessionStorage.removeItem(KEY); location.reload(); }
 
   async function loadAll() {
-    const [d, i, s] = await Promise.all([api("/api/admin/demandes"), api("/api/admin/inscriptions"), api("/api/stats")]);
+    const [d, i, m, s] = await Promise.all([api("/api/admin/demandes"), api("/api/admin/inscriptions"), api("/api/admin/modifications"), api("/api/stats")]);
     cache.demandes = d.items || [];
     cache.inscriptions = i.items || [];
+    cache.modifications = m.items || [];
+    const modPending = cache.modifications.filter((x) => x.statut === "en_attente").length;
     $("#kpis").innerHTML =
       `<div class="kpi-box"><b>${s.demandes_rdv ?? cache.demandes.length}</b><span>demandes de rendez-vous</span></div>
-       <div class="kpi-box"><b>${s.inscriptions ?? cache.inscriptions.length}</b><span>inscriptions d'artisans</span></div>`;
+       <div class="kpi-box"><b>${s.inscriptions ?? cache.inscriptions.length}</b><span>inscriptions d'artisans</span></div>
+       <div class="kpi-box"><b>${modPending}</b><span>modifications à valider</span></div>`;
     renderTable();
   }
 
@@ -51,6 +54,19 @@
     return `<button class="act" onclick="ADMIN.setStatut(${r.id},'${toggle}')">${lbl}</button>` +
       `<button class="act act--del" onclick="ADMIN.remove(${r.id})">🗑 Suppr.</button>`;
   }
+  function modBadge(s) {
+    const map = { approuvee: ["traitee", "Approuvée"], refusee: ["nouvelle", "Refusée"], en_attente: ["nouvelle", "En attente"] };
+    const m = map[s] || map.en_attente;
+    return `<span class="st st--${m[0]}">${m[1]}</span>`;
+  }
+  function champsPreview(json) {
+    let o = {}; try { o = JSON.parse(json) || {}; } catch { o = {}; }
+    return Object.keys(o).map((k) => `<div><b>${k}</b> : ${esc(String(o[k]).slice(0, 80))}</div>`).join("") || "—";
+  }
+  function modActions(r) {
+    if (r.statut !== "en_attente") return "<span class='muted'>—</span>";
+    return `<button class="act" onclick="ADMIN.approveMod(${r.id})">✓ Approuver</button><button class="act act--del" onclick="ADMIN.rejectMod(${r.id})">✕ Refuser</button>`;
+  }
   function renderTable() {
     const wrap = $("#tableWrap");
     const rows = cache[current];
@@ -61,10 +77,15 @@
       rows.forEach((r) => {
         html += `<tr><td>${r.id}</td><td>${stBadge(r.statut)}</td><td>${esc(r.artisan)}</td><td>${esc(r.type)}</td><td>${esc(r.regime)}</td><td>${esc(r.date_souhaitee)}</td><td>${esc(r.email)}</td><td>${esc(r.besoin)}</td><td class="muted">${esc(r.cree_le)}</td><td>${actions(r)}</td></tr>`;
       });
-    } else {
+    } else if (current === "inscriptions") {
       html += "<th>#</th><th>Statut</th><th>Établissement</th><th>Métier</th><th>Agrément</th><th>Email</th><th>Reçu le</th><th>Actions</th></tr></thead><tbody>";
       rows.forEach((r) => {
         html += `<tr><td>${r.id}</td><td>${stBadge(r.statut)}</td><td>${esc(r.etablissement)}</td><td>${esc(r.metier)}</td><td>${esc(r.agrement)}</td><td>${esc(r.email)}</td><td class="muted">${esc(r.cree_le)}</td><td>${actions(r)}</td></tr>`;
+      });
+    } else {
+      html += "<th>#</th><th>Statut</th><th>Artisan (id)</th><th>Champs proposés</th><th>Email</th><th>Reçu le</th><th>Actions</th></tr></thead><tbody>";
+      rows.forEach((r) => {
+        html += `<tr><td>${r.id}</td><td>${modBadge(r.statut)}</td><td>#${r.artisan_id} ${esc(r.artisan_nom)}</td><td>${champsPreview(r.champs)}</td><td>${esc(r.email)}</td><td class="muted">${esc(r.cree_le)}</td><td>${modActions(r)}</td></tr>`;
       });
     }
     html += "</tbody></table>";
@@ -80,6 +101,8 @@
   async function setStatut(id, statut) { await post(base() + "/update", { id, statut }); await loadAll(); }
   async function remove(id) { if (!confirm("Supprimer définitivement l'entrée #" + id + " ?")) return; await post(base() + "/delete", { id }); await loadAll(); }
   async function refresh() { await loadAll(); }
+  async function approveMod(id) { await post("/api/admin/modifications/approve", { id }); await loadAll(); }
+  async function rejectMod(id) { if (!confirm("Refuser la modification #" + id + " ?")) return; await post("/api/admin/modifications/reject", { id }); await loadAll(); }
 
   function exportCsv() {
     const rows = cache[current];
@@ -100,7 +123,7 @@
     renderTable();
   }
 
-  window.ADMIN = { login, logout, tab, setStatut, remove, refresh, exportCsv };
+  window.ADMIN = { login, logout, tab, setStatut, remove, refresh, exportCsv, approveMod, rejectMod };
   // reconnexion automatique si un jeton est déjà en session
   if (sessionStorage.getItem(KEY)) {
     loadAll().then(() => { $("#loginView").hidden = true; $("#dashView").hidden = false; $("#logout").hidden = false; })

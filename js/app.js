@@ -112,14 +112,23 @@
 
   // --- Photos (Unsplash, illustratives) par catégorie ---
   const PHOTO_IDS = {
-    bread: "1509440159596-0249088772ff", pastry: "1486427944299-d1955d23e34d", chocolate: "1511381939415-e44015466834",
-    meat: "1529692236671-f1f6cf9683ba", cheese: "1452195100486-9cc805987862", fish: "1510130387422-82bed34b37e9",
-    veg: "1488459716781-31db52582fe9", chef: "1556910103-1c02745aae4d", coffee: "1442512595331-e89e73853f31",
-    beer: "1535958636474-b021ee887b13", honey: "1587049352846-4a222e784d38", jam: "1472476443507-c7a5948772fc",
-    oil: "1474979266404-7eaacbcd87c5", icecream: "1501443762994-82bd5dace89a", wine: "1510812431401-41d2bd2722f3",
-    market: "1486297678162-eb2a19b0a32d"
+    bread: ["1509440159596-0249088772ff", "1549931319-a545dcf3bc73"], pastry: ["1486427944299-d1955d23e34d", "1464195244916-405fa0a82545"],
+    chocolate: ["1511381939415-e44015466834", "1481391319762-47dff72954d9"], meat: ["1529692236671-f1f6cf9683ba", "1607623814075-e51df1bdc82f"],
+    cheese: ["1452195100486-9cc805987862", "1486297678162-eb2a19b0a32d"], fish: ["1510130387422-82bed34b37e9", "1519708227418-c8fd9a32b7a2"],
+    veg: ["1488459716781-31db52582fe9", "1542838132-92c53300491e"], chef: ["1556910103-1c02745aae4d", "1414235077428-338989a2e8c0"],
+    coffee: ["1442512595331-e89e73853f31", "1497935586351-b67a49e012bf"], beer: ["1535958636474-b021ee887b13", "1436076863939-06870fe779c2"],
+    honey: ["1587049352846-4a222e784d38", "1558642452-9d2a7deb7f62"], jam: ["1472476443507-c7a5948772fc", "1606923829579-0cb981a83e2e"],
+    oil: ["1474979266404-7eaacbcd87c5"], icecream: ["1501443762994-82bd5dace89a", "1497034825429-c343d7c6a68f"],
+    wine: ["1510812431401-41d2bd2722f3", "1506377247377-2a5b3b417ebb"], market: ["1486297678162-eb2a19b0a32d", "1534723452862-4c874018d66d"]
   };
-  const photoUrl = (cat, w) => `https://images.unsplash.com/photo-${PHOTO_IDS[cat] || PHOTO_IDS.market}?w=${w}&q=65&auto=format&fit=crop`;
+  const photoUrl = (cat, w, seed) => { const a = PHOTO_IDS[cat] || PHOTO_IDS.market; return `https://images.unsplash.com/photo-${a[seed % a.length]}?w=${w}&q=65&auto=format&fit=crop`; };
+  let OVERRIDES = {};
+  function applyOverride(a) {
+    const o = OVERRIDES[a.id]; if (!o) return;
+    if (o.photo) { a.photo = o.photo; a.thumb = o.photo; }
+    ["description", "tel", "email", "site", "horaires", "adresse", "specialite"].forEach((k) => { if (o[k]) a[k] = o[k]; });
+    a._edited = true;
+  }
   function catOf(m) {
     m = m.toLowerCase();
     if (m.includes("boulang")) return "bread";
@@ -151,7 +160,8 @@
   function enrich(a) {
     const h = hash(a.nom);
     a.cat = catOf(a.metier);
-    a.photo = photoUrl(a.cat, 640); a.thumb = photoUrl(a.cat, 320);
+    const ps = Math.floor(h / 7);
+    a.photo = photoUrl(a.cat, 640, ps); a.thumb = photoUrl(a.cat, 320, ps);
     a.tel = `0${1 + (h % 5)} ${pad2(h)} ${pad2(h >> 3)} ${pad2(h >> 6)} ${pad2(h >> 9)}`;
     a.cp = String(1000 + (h % 95000)).padStart(5, "0");
     a.adresse = `${1 + (h % 78)} ${RUES[h % RUES.length]}, ${a.cp} ${a.ville}`;
@@ -168,7 +178,7 @@
       a.reviews.push({ auteur: AUTHORS[hi % AUTHORS.length], note, texte: AVIS_POOL[hi % AVIS_POOL.length] });
     }
   }
-  function ensureEnriched(a) { if (!a._enr) { enrich(a); a._enr = true; } return a; }
+  function ensureEnriched(a) { if (!a._enr) { enrich(a); applyOverride(a); a._enr = true; } return a; }
 
   // --- Génération d'un grand annuaire (données de démonstration) ---
   const CITIES = [
@@ -466,6 +476,41 @@
     return false;
   }
 
+  function openEdit(id) {
+    const a = byId(id); if (!a) return; ensureEnriched(a);
+    open("Proposer une modification", `
+      <p class="modal__note">Pour <strong>${a.nom}</strong>. Renseignez seulement ce que vous souhaitez modifier. Un administrateur validera avant publication.</p>
+      <form onsubmit="return TD.sendModif(event, ${id})">
+        <div class="field"><label>Photo — URL de votre site / réseau</label><input name="photo" type="url" placeholder="https://votre-site.fr/photo.jpg"></div>
+        <div class="field"><label>Description</label><textarea name="description" rows="2" placeholder="${a.specialite}"></textarea></div>
+        <div class="field"><label>Téléphone</label><input name="tel" placeholder="${a.tel}"></div>
+        <div class="field"><label>Site web</label><input name="site" placeholder="${a.site}"></div>
+        <div class="field"><label>Horaires</label><input name="horaires" placeholder="${a.horaires}"></div>
+        <div class="field"><label>Adresse</label><input name="adresse" placeholder="${a.adresse}"></div>
+        <div class="field"><label>Votre email (pour vous recontacter)</label><input name="contact_email" type="email" required placeholder="vous@etablissement.fr"></div>
+        <button class="btn" type="submit">Envoyer la demande</button>
+      </form>`);
+  }
+  async function sendModif(e, id) {
+    e.preventDefault();
+    const form = e.target, btn = form.querySelector("button[type=submit]");
+    if (btn) { btn.disabled = true; btn.textContent = "Envoi…"; }
+    const a = byId(id), champs = {};
+    ["photo", "description", "tel", "site", "horaires", "adresse"].forEach((k) => { const el = form.querySelector(`[name=${k}]`); if (el && el.value.trim()) champs[k] = el.value.trim(); });
+    const email = form.querySelector("[name=contact_email]").value.trim();
+    if (!Object.keys(champs).length) { mBody.querySelector("button[type=submit]").disabled = false; alert("Renseignez au moins un champ à modifier."); return false; }
+    try {
+      const res = await fetch("/api/modification", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ artisan_id: id, artisan_nom: a ? a.nom : "", email, champs }) });
+      const out = await res.json().catch(() => ({}));
+      if (res.ok && out.ok) {
+        mBody.innerHTML = `<div class="modal__ok">✓ Demande de modification envoyée (n°${out.id}).<br>Elle sera publiée après validation d'un administrateur.</div><button class="btn" onclick="TD.closeModal()">Fermer</button>`;
+      } else throw new Error(out.error || "Erreur");
+    } catch (err) {
+      mBody.innerHTML = `<div class="modal__ok" style="background:#fff4e6;color:#8a5a00">⚠ Envoi impossible (${String(err.message || err)}).</div><button class="btn" onclick="TD.closeModal()">Fermer</button>`;
+    }
+    return false;
+  }
+
   // --- Recherche du hero ---
   function search(e) {
     e.preventDefault();
@@ -537,6 +582,7 @@
               <a class="btn btn--ghost" href="mailto:${a.email}">✉ Email</a>
               <button class="btn btn--ghost" onclick="TD.share(${a.id})">🔗 Partager</button>
             </div>
+            <p class="ap-editline">Vous gérez cet établissement&nbsp;? <button class="linklike" onclick="TD.openEdit(${a.id})">✏️ Proposer une modification</button> (validée par un administrateur)</p>
           </div>
           <div class="ap-panel">
             <h3>Où le trouver</h3>
@@ -571,8 +617,18 @@
   }
   window.addEventListener("hashchange", route);
 
-  window.TD = { openRdv, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire, loadMore, share };
+  window.TD = { openRdv, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire, loadMore, share, openEdit, sendModif };
   initMap();
   render();
   route();
+
+  // Charger les modifications validées par l'admin et les appliquer.
+  fetch("/api/overrides").then((r) => r.json()).then((d) => {
+    if (d && d.ok && d.items && Object.keys(d.items).length) {
+      OVERRIDES = d.items;
+      Object.keys(OVERRIDES).forEach((id) => { const a = byId(+id); if (a) a._enr = false; });
+      render();
+      if (location.hash.indexOf("#artisan/") === 0) route();
+    }
+  }).catch(() => {});
 })();

@@ -5,6 +5,20 @@ const json = (data, status = 200) =>
 const isEmail = (s) => typeof s === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) && s.length <= 160;
 const clean = (s, max = 400) => (typeof s === "string" ? s.trim().slice(0, max) : "");
 
+const CHAMPS_ALLOWED = ["photo", "description", "tel", "site", "horaires", "adresse", "specialite"];
+function sanitizeChamps(obj) {
+  if (!obj || typeof obj !== "object") return null;
+  const out = {};
+  for (const k of CHAMPS_ALLOWED) {
+    if (obj[k] == null) continue;
+    const v = clean(String(obj[k]), k === "description" ? 600 : k === "photo" ? 400 : 200);
+    if (!v) continue;
+    if (k === "photo" && !/^https?:\/\//i.test(v)) continue; // URL http(s) uniquement
+    out[k] = v;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 async function readJson(request) {
   try {
     const ct = request.headers.get("content-type") || "";
@@ -62,6 +76,27 @@ export default {
           return json({ ok: true, id: r.meta.last_row_id });
         }
 
+        if (path === "/api/modification" && request.method === "POST") {
+          const b = await readJson(request);
+          if (!b) return json({ ok: false, error: "Requête invalide." }, 400);
+          const aid = Number(b.artisan_id);
+          if (!Number.isInteger(aid)) return json({ ok: false, error: "Artisan invalide." }, 400);
+          const champs = sanitizeChamps(b.champs);
+          if (!champs) return json({ ok: false, error: "Aucun champ valide à modifier." }, 400);
+          const email = clean(b.email, 160), nom = clean(b.artisan_nom, 120);
+          const r = await env.DB.prepare("INSERT INTO modifications (artisan_id, artisan_nom, email, champs) VALUES (?,?,?,?)")
+            .bind(aid, nom, email, JSON.stringify(champs)).run();
+          await notify(env, "Demande de modification — " + nom, `Artisan #${aid} : ${nom}\nDe : ${email}\nChamps proposés : ${Object.keys(champs).join(", ")}`);
+          return json({ ok: true, id: r.meta.last_row_id });
+        }
+
+        if (path === "/api/overrides" && request.method === "GET") {
+          const r = await env.DB.prepare("SELECT artisan_id, champs FROM overrides").all();
+          const items = {};
+          for (const row of r.results) { try { items[row.artisan_id] = JSON.parse(row.champs); } catch { /* ignore */ } }
+          return json({ ok: true, items });
+        }
+
         if (path === "/api/stats") {
           const rdv = await env.DB.prepare("SELECT COUNT(*) AS n FROM demandes_rdv").first();
           const insc = await env.DB.prepare("SELECT COUNT(*) AS n FROM inscriptions").first();
@@ -82,8 +117,31 @@ export default {
             const r = await env.DB.prepare("SELECT * FROM inscriptions ORDER BY id DESC LIMIT 200").all();
             return json({ ok: true, items: r.results });
           }
+          if (path === "/api/admin/modifications" && request.method === "GET") {
+            const r = await env.DB.prepare("SELECT * FROM modifications ORDER BY id DESC LIMIT 200").all();
+            return json({ ok: true, items: r.results });
+          }
           // Actions (POST) : update statut / suppression
           if (request.method === "POST") {
+            // Modération des demandes de modification
+            if (path === "/api/admin/modifications/approve" || path === "/api/admin/modifications/reject") {
+              const b = await readJson(request); const id = b && Number(b.id);
+              if (!id) return json({ ok: false, error: "id invalide." }, 400);
+              const mod = await env.DB.prepare("SELECT * FROM modifications WHERE id=?").bind(id).first();
+              if (!mod) return json({ ok: false, error: "Introuvable." }, 404);
+              if (path.endsWith("/reject")) {
+                await env.DB.prepare("UPDATE modifications SET statut='refusee' WHERE id=?").bind(id).run();
+                return json({ ok: true });
+              }
+              let champs = {}; try { champs = JSON.parse(mod.champs) || {}; } catch { champs = {}; }
+              const existing = await env.DB.prepare("SELECT champs FROM overrides WHERE artisan_id=?").bind(mod.artisan_id).first();
+              let merged = {}; if (existing) { try { merged = JSON.parse(existing.champs) || {}; } catch { merged = {}; } }
+              merged = Object.assign(merged, champs);
+              await env.DB.prepare("INSERT INTO overrides (artisan_id, champs, maj_le) VALUES (?,?,datetime('now')) ON CONFLICT(artisan_id) DO UPDATE SET champs=excluded.champs, maj_le=excluded.maj_le")
+                .bind(mod.artisan_id, JSON.stringify(merged)).run();
+              await env.DB.prepare("UPDATE modifications SET statut='approuvee' WHERE id=?").bind(id).run();
+              return json({ ok: true });
+            }
             const table = path.startsWith("/api/admin/demandes") ? "demandes_rdv"
               : path.startsWith("/api/admin/inscriptions") ? "inscriptions" : null;
             if (!table) return json({ ok: false, error: "Route admin inconnue." }, 404);

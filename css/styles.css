@@ -175,6 +175,8 @@ body.detail-open .foot{display:block}
 .map-note{color:var(--muted);font-size:13px;margin:8px 2px 4px}
 .ap-rows a{color:var(--green);text-decoration:none}
 .ap-rows a:hover{text-decoration:underline}
+.ap-editline{margin-top:14px;font-size:13.5px;color:var(--muted)}
+.linklike{border:0;background:transparent;color:var(--green);font:600 13.5px 'Inter',sans-serif;cursor:pointer;text-decoration:underline;padding:0}
 
 /* annuaire (ancien, conservé) */
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0}
