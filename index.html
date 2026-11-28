@@ -230,7 +230,20 @@
   </div>
 </div>
 
+<!-- CHAT -->
+<button id="chatBtn" class="chat-btn" onclick="CHAT.toggle()" aria-label="Aide et contact">💬</button>
+<div id="chatPanel" class="chat-panel" hidden>
+  <div class="chat-head"><span>💬 Aide &amp; contact</span><button class="chat-x" onclick="CHAT.toggle()" aria-label="Fermer">×</button></div>
+  <div id="chatMsgs" class="chat-msgs"></div>
+  <form class="chat-form" onsubmit="return CHAT.send(event)">
+    <input id="chatInput" placeholder="Votre message…" autocomplete="off" required>
+    <button class="btn btn--sm" type="submit">Envoyer</button>
+  </form>
+  <p class="chat-note">Une question ? L'équipe Terroir Direct vous répond ici.</p>
+</div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="js/app.js"></script>
+<script src="js/chat.js"></script>
 </body>
 </html>

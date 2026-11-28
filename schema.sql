@@ -39,6 +39,28 @@ CREATE TABLE IF NOT EXISTS overrides (
   maj_le TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Messagerie (chat visiteur <-> admin, fil identifié par un jeton)
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  thread TEXT NOT NULL,
+  expediteur TEXT NOT NULL,          -- 'visiteur' | 'admin'
+  email TEXT,
+  texte TEXT NOT NULL,
+  lu INTEGER NOT NULL DEFAULT 0,
+  cree_le TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_msg_thread ON messages (thread);
+
+-- Entreprises réelles (import open data SIRENE)
+CREATE TABLE IF NOT EXISTS artisans_reels (
+  siren TEXT PRIMARY KEY, nom TEXT NOT NULL, metier TEXT, naf TEXT,
+  adresse TEXT, cp TEXT, ville TEXT, departement TEXT, region TEXT,
+  lat REAL, lon REAL, effectif TEXT, bio INTEGER DEFAULT 0, actif INTEGER DEFAULT 1,
+  date_creation TEXT, maj_le TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_reel_dep ON artisans_reels (departement);
+CREATE INDEX IF NOT EXISTS idx_reel_metier ON artisans_reels (metier);
+
 CREATE INDEX IF NOT EXISTS idx_rdv_date ON demandes_rdv (cree_le);
 CREATE INDEX IF NOT EXISTS idx_insc_date ON inscriptions (cree_le);
 CREATE INDEX IF NOT EXISTS idx_modif_statut ON modifications (statut);

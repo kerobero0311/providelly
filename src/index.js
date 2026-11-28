@@ -90,6 +90,25 @@ export default {
           return json({ ok: true, id: r.meta.last_row_id });
         }
 
+        if (path === "/api/chat" && request.method === "POST") {
+          const b = await readJson(request);
+          if (!b) return json({ ok: false, error: "Requête invalide." }, 400);
+          const thread = clean(b.thread, 64);
+          if (!/^[a-z0-9-]{6,64}$/.test(thread)) return json({ ok: false, error: "Thread invalide." }, 400);
+          const texte = clean(b.texte, 1000);
+          if (!texte) return json({ ok: false, error: "Message vide." }, 400);
+          const email = clean(b.email, 160);
+          const r = await env.DB.prepare("INSERT INTO messages (thread, expediteur, email, texte) VALUES (?,?,?,?)").bind(thread, "visiteur", email, texte).run();
+          await notify(env, "Nouveau message (chat)", `Thread ${thread}\n${email ? ("De : " + email + "\n") : ""}${texte}`);
+          return json({ ok: true, id: r.meta.last_row_id });
+        }
+        if (path === "/api/chat" && request.method === "GET") {
+          const thread = clean(url.searchParams.get("thread") || "", 64);
+          if (!/^[a-z0-9-]{6,64}$/.test(thread)) return json({ ok: false, error: "Thread invalide." }, 400);
+          const r = await env.DB.prepare("SELECT expediteur, texte, cree_le FROM messages WHERE thread=? ORDER BY id LIMIT 200").bind(thread).all();
+          return json({ ok: true, items: r.results });
+        }
+
         if (path === "/api/artisans" && request.method === "GET") {
           const u = url.searchParams;
           const per = Math.min(1000, Math.max(1, Number(u.get("per_page")) || 500));
@@ -159,6 +178,21 @@ export default {
             const r = await env.DB.prepare("SELECT * FROM modifications ORDER BY id DESC LIMIT 200").all();
             return json({ ok: true, items: r.results });
           }
+          if (path === "/api/admin/chats" && request.method === "GET") {
+            const r = await env.DB.prepare(
+              "SELECT thread, COUNT(*) AS n, MAX(cree_le) AS dernier, " +
+              "SUM(CASE WHEN expediteur='visiteur' AND lu=0 THEN 1 ELSE 0 END) AS non_lus, " +
+              "(SELECT texte FROM messages m2 WHERE m2.thread=messages.thread ORDER BY id DESC LIMIT 1) AS dernier_texte, " +
+              "(SELECT email FROM messages m3 WHERE m3.thread=messages.thread AND email IS NOT NULL AND email<>'' ORDER BY id LIMIT 1) AS email " +
+              "FROM messages GROUP BY thread ORDER BY dernier DESC LIMIT 200").all();
+            return json({ ok: true, items: r.results });
+          }
+          if (path === "/api/admin/chat" && request.method === "GET") {
+            const thread = clean(url.searchParams.get("thread") || "", 64);
+            const r = await env.DB.prepare("SELECT expediteur, email, texte, cree_le FROM messages WHERE thread=? ORDER BY id").bind(thread).all();
+            await env.DB.prepare("UPDATE messages SET lu=1 WHERE thread=? AND expediteur='visiteur'").bind(thread).run();
+            return json({ ok: true, items: r.results });
+          }
           // Actions (POST) : update statut / suppression
           if (request.method === "POST") {
             // Modération des demandes de modification
@@ -179,6 +213,13 @@ export default {
                 .bind(mod.artisan_id, JSON.stringify(merged)).run();
               await env.DB.prepare("UPDATE modifications SET statut='approuvee' WHERE id=?").bind(id).run();
               return json({ ok: true });
+            }
+            if (path === "/api/admin/chat/reply") {
+              const b = await readJson(request);
+              const thread = clean(b && b.thread, 64), texte = clean(b && b.texte, 1000);
+              if (!thread || !texte) return json({ ok: false, error: "thread/texte requis." }, 400);
+              const r = await env.DB.prepare("INSERT INTO messages (thread, expediteur, texte) VALUES (?,?,?)").bind(thread, "admin", texte).run();
+              return json({ ok: true, id: r.meta.last_row_id });
             }
             const table = path.startsWith("/api/admin/demandes") ? "demandes_rdv"
               : path.startsWith("/api/admin/inscriptions") ? "inscriptions" : null;

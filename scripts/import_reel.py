@@ -20,8 +20,17 @@ NAF_METIER = {
 DEP_REGION = {
     "60": "Hauts-de-France", "02": "Hauts-de-France", "59": "Hauts-de-France", "62": "Hauts-de-France", "80": "Hauts-de-France",
     "75": "Île-de-France", "77": "Île-de-France", "78": "Île-de-France", "91": "Île-de-France", "92": "Île-de-France", "93": "Île-de-France", "94": "Île-de-France", "95": "Île-de-France",
-    "69": "Auvergne-Rhône-Alpes", "33": "Nouvelle-Aquitaine", "13": "Provence-Alpes-Côte d'Azur", "35": "Bretagne",
-    "67": "Grand Est", "31": "Occitanie", "44": "Pays de la Loire", "21": "Bourgogne-Franche-Comté", "37": "Centre-Val de Loire", "14": "Normandie",
+    "69": "Auvergne-Rhône-Alpes", "38": "Auvergne-Rhône-Alpes", "42": "Auvergne-Rhône-Alpes", "63": "Auvergne-Rhône-Alpes", "73": "Auvergne-Rhône-Alpes", "74": "Auvergne-Rhône-Alpes", "01": "Auvergne-Rhône-Alpes", "26": "Auvergne-Rhône-Alpes", "07": "Auvergne-Rhône-Alpes", "43": "Auvergne-Rhône-Alpes", "15": "Auvergne-Rhône-Alpes", "03": "Auvergne-Rhône-Alpes",
+    "33": "Nouvelle-Aquitaine", "64": "Nouvelle-Aquitaine", "87": "Nouvelle-Aquitaine", "86": "Nouvelle-Aquitaine", "17": "Nouvelle-Aquitaine", "16": "Nouvelle-Aquitaine", "24": "Nouvelle-Aquitaine", "40": "Nouvelle-Aquitaine", "47": "Nouvelle-Aquitaine", "19": "Nouvelle-Aquitaine", "23": "Nouvelle-Aquitaine", "79": "Nouvelle-Aquitaine",
+    "13": "Provence-Alpes-Côte d'Azur", "06": "Provence-Alpes-Côte d'Azur", "83": "Provence-Alpes-Côte d'Azur", "84": "Provence-Alpes-Côte d'Azur", "04": "Provence-Alpes-Côte d'Azur", "05": "Provence-Alpes-Côte d'Azur",
+    "35": "Bretagne", "29": "Bretagne", "56": "Bretagne", "22": "Bretagne",
+    "67": "Grand Est", "68": "Grand Est", "54": "Grand Est", "57": "Grand Est", "51": "Grand Est", "88": "Grand Est", "55": "Grand Est", "10": "Grand Est", "52": "Grand Est", "08": "Grand Est",
+    "31": "Occitanie", "34": "Occitanie", "66": "Occitanie", "11": "Occitanie", "30": "Occitanie", "81": "Occitanie", "82": "Occitanie", "65": "Occitanie", "09": "Occitanie", "12": "Occitanie", "46": "Occitanie", "32": "Occitanie", "48": "Occitanie",
+    "44": "Pays de la Loire", "49": "Pays de la Loire", "72": "Pays de la Loire", "85": "Pays de la Loire", "53": "Pays de la Loire",
+    "21": "Bourgogne-Franche-Comté", "25": "Bourgogne-Franche-Comté", "71": "Bourgogne-Franche-Comté", "58": "Bourgogne-Franche-Comté", "89": "Bourgogne-Franche-Comté", "39": "Bourgogne-Franche-Comté", "70": "Bourgogne-Franche-Comté", "90": "Bourgogne-Franche-Comté",
+    "37": "Centre-Val de Loire", "45": "Centre-Val de Loire", "18": "Centre-Val de Loire", "28": "Centre-Val de Loire", "36": "Centre-Val de Loire", "41": "Centre-Val de Loire",
+    "14": "Normandie", "76": "Normandie", "50": "Normandie", "27": "Normandie", "61": "Normandie",
+    "2A": "Corse", "2B": "Corse",
 }
 
 def fetch(naf, dep, page):
@@ -34,42 +43,45 @@ def esc(s):
     return (s or "").replace("'", "''")
 
 def main():
-    dep = sys.argv[1] if len(sys.argv) > 1 else "60"
+    arg = sys.argv[1] if len(sys.argv) > 1 else "60"
     out = sys.argv[2] if len(sys.argv) > 2 else "scripts/import_reel.sql"
-    region = DEP_REGION.get(dep, "")
+    deps = [d for d in arg.replace(",", " ").split() if d]
     seen = {}
-    for naf, metier in NAF_METIER.items():
-        for page in range(1, 41):
-            try:
-                d = fetch(naf, dep, page)
-            except Exception as e:
-                print("warn", naf, page, e, file=sys.stderr); break
-            res = d.get("results", [])
-            if not res:
-                break
-            for r in res:
-                s = r.get("siege") or {}
-                cp = (s.get("code_postal") or "")
-                if cp[:2] != dep:
-                    continue
-                if (s.get("etat_administratif") or r.get("etat_administratif")) != "A":
-                    continue
-                siren = r.get("siren")
-                if not siren or siren in seen:
-                    continue
-                name = s.get("nom_commercial") or (s.get("liste_enseignes") or [None])[0] or r.get("nom_complet") or ""
-                bio = 1 if (s.get("liste_id_bio")) else 0
-                seen[siren] = {
-                    "siren": siren, "nom": name.title() if name.isupper() else name, "metier": metier,
-                    "naf": s.get("activite_principale") or naf, "adresse": s.get("geo_adresse") or s.get("adresse") or "",
-                    "cp": cp, "ville": (s.get("libelle_commune") or "").title(), "departement": dep, "region": region,
-                    "lat": s.get("latitude"), "lon": s.get("longitude"),
-                    "effectif": r.get("tranche_effectif_salarie") or "", "bio": bio,
-                    "date_creation": s.get("date_creation") or r.get("date_creation") or "",
-                }
-            if len(res) < 25:
-                break
-            time.sleep(0.12)
+    for dep in deps:
+        region = DEP_REGION.get(dep, "")
+        for naf, metier in NAF_METIER.items():
+            for page in range(1, 41):
+                try:
+                    d = fetch(naf, dep, page)
+                except Exception as e:
+                    print("warn", dep, naf, page, e, file=sys.stderr); break
+                res = d.get("results", [])
+                if not res:
+                    break
+                for r in res:
+                    s = r.get("siege") or {}
+                    cp = (s.get("code_postal") or "")
+                    if cp[:2] != dep:
+                        continue
+                    if (s.get("etat_administratif") or r.get("etat_administratif")) != "A":
+                        continue
+                    siren = r.get("siren")
+                    if not siren or siren in seen:
+                        continue
+                    name = s.get("nom_commercial") or (s.get("liste_enseignes") or [None])[0] or r.get("nom_complet") or ""
+                    bio = 1 if (s.get("liste_id_bio")) else 0
+                    seen[siren] = {
+                        "siren": siren, "nom": name.title() if name.isupper() else name, "metier": metier,
+                        "naf": s.get("activite_principale") or naf, "adresse": s.get("geo_adresse") or s.get("adresse") or "",
+                        "cp": cp, "ville": (s.get("libelle_commune") or "").title(), "departement": dep, "region": region,
+                        "lat": s.get("latitude"), "lon": s.get("longitude"),
+                        "effectif": r.get("tranche_effectif_salarie") or "", "bio": bio,
+                        "date_creation": s.get("date_creation") or r.get("date_creation") or "",
+                    }
+                if len(res) < 25:
+                    break
+                time.sleep(0.12)
+        print("  dept %s -> cumul %d" % (dep, len(seen)), file=sys.stderr)
     rows = list(seen.values())
     with open(out, "w", encoding="utf-8") as f:
         f.write("-- Import réel dept %s : %d entreprises\n" % (dep, len(rows)))

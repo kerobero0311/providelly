@@ -1,0 +1,48 @@
+/* Terroir Direct — chat visiteur ↔ admin (fil identifié par un jeton en localStorage, sans compte). */
+(function () {
+  "use strict";
+  const KEY = "td_chat_thread";
+  const $ = (s) => document.querySelector(s);
+  let timer = null, open = false;
+
+  function thread() {
+    let t = localStorage.getItem(KEY);
+    if (!t) { t = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem(KEY, t); }
+    return t;
+  }
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+  async function load() {
+    try {
+      const r = await fetch("/api/chat?thread=" + encodeURIComponent(thread()));
+      const d = await r.json();
+      render((d && d.items) || []);
+    } catch (e) { /* ignore */ }
+  }
+  function render(items) {
+    const box = $("#chatMsgs"); if (!box) return;
+    box.innerHTML = items.length
+      ? items.map((m) => `<div class="cm cm--${m.expediteur === "admin" ? "admin" : "me"}">${esc(m.texte)}</div>`).join("")
+      : `<p class="chat-empty">Posez votre question — nous vous répondons rapidement.</p>`;
+    box.scrollTop = box.scrollHeight;
+  }
+  function toggle() {
+    open = !open;
+    $("#chatPanel").hidden = !open;
+    $("#chatBtn").classList.toggle("is-open", open);
+    if (open) { load(); timer = setInterval(load, 8000); $("#chatInput").focus(); }
+    else { clearInterval(timer); }
+  }
+  async function send(e) {
+    e.preventDefault();
+    const inp = $("#chatInput"), texte = inp.value.trim();
+    if (!texte) return false;
+    inp.value = "";
+    try {
+      await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ thread: thread(), texte }) });
+      load();
+    } catch (err) { /* ignore */ }
+    return false;
+  }
+  window.CHAT = { toggle, send };
+})();
