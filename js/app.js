@@ -157,11 +157,21 @@
   function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return Math.abs(h); }
   function miniSlug(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   const pad2 = (n) => String(n % 100).padStart(2, "0");
+  const EFF = { "NN": "", "00": "0 salarié", "01": "1–2 salariés", "02": "3–5 salariés", "03": "6–9 salariés", "11": "10–19 salariés", "12": "20–49 salariés", "21": "50–99 salariés", "22": "100–199 salariés", "31": "200–249 salariés", "32": "250–499 salariés" };
+  const effLabel = (c) => EFF[c] != null ? EFF[c] : "";
   function enrich(a) {
-    const h = hash(a.nom);
+    const h = hash(a.nom + (a.siren || ""));
     a.cat = catOf(a.metier);
     const ps = Math.floor(h / 7);
     a.photo = photoUrl(a.cat, 640, ps); a.thumb = photoUrl(a.cat, 320, ps);
+    if (a.real) {
+      a.effEtiq = effLabel(a.effectif);
+      a.specialite = a.specialite || (a.metier + (a.ville ? " · " + a.ville : ""));
+      a.description = `${a.nom} — ${a.metier.toLowerCase()}${a.ville ? (" à " + a.ville) : ""}. Entreprise vérifiée (SIREN ${a.siren})${a.bio ? ", certifiée Bio (Agence Bio)" : ""}${a.date_creation ? (", créée en " + String(a.date_creation).slice(0, 4)) : ""}.`;
+      a.tel = a.tel || ""; a.email = a.email || ""; a.site = a.site || ""; a.horaires = a.horaires || "";
+      a.reviews = [];
+      return;
+    }
     a.tel = `0${1 + (h % 5)} ${pad2(h)} ${pad2(h >> 3)} ${pad2(h >> 6)} ${pad2(h >> 9)}`;
     a.cp = String(1000 + (h % 95000)).padStart(5, "0");
     a.adresse = `${1 + (h % 78)} ${RUES[h % RUES.length]}, ${a.cp} ${a.ville}`;
@@ -237,10 +247,40 @@
     const labels = [pick(LAB, r(16))]; if (r(17) < 0.4) { const l2 = pick(LAB, r(18)); if (!labels.includes(l2)) labels.push(l2); }
     return { id: 0, nom, metier: met.m, ville: city[0], region: city[1], labels, regimes, services, occasions: [pick(OCC, r(19))], agrement: r(20) < 0.85, score: 60 + Math.floor(r(21) * 40), note: Math.round((3.6 + r(22) * 1.4) * 10) / 10, avis: 3 + Math.floor(r(23) * 400), dist: Math.floor(r(24) * 12), specialite: met.spec };
   }
-  const TARGET = 10000;
-  for (let i = ARTISANS.length; i < TARGET; i++) ARTISANS.push(gen(i));
+  // La démo ci-dessus ne sert que de secours ; les VRAIES entreprises sont chargées depuis l'API.
   ARTISANS.forEach((a, idx) => { a.id = idx; });
-  const byId = (id) => ARTISANS[id] && ARTISANS[id].id === id ? ARTISANS[id] : ARTISANS.find((x) => x.id === id);
+  const byId = (id) => ARTISANS.find((x) => x.id === id);
+  function mapReal(r) {
+    return {
+      id: Number(r.siren), real: true, siren: r.siren, naf: r.naf,
+      nom: r.nom || "Établissement", metier: r.metier || "Artisan",
+      ville: r.ville || "", region: r.region || "", adresse: r.adresse || "",
+      cp: r.cp || "", departement: r.departement || "",
+      lat: r.lat, lon: r.lon, effectif: r.effectif || "", bio: !!r.bio, date_creation: r.date_creation || "",
+      labels: (r.bio ? ["Bio (Agence Bio)"] : []).concat(["SIREN vérifié"]),
+      regimes: [], services: [], occasions: [],
+      agrement: false, score: null, note: null, avis: 0, dist: 0, specialite: ""
+    };
+  }
+  async function loadReal() {
+    try {
+      let page = 1, all = [];
+      for (;;) {
+        const res = await fetch(`/api/artisans?per_page=1000&page=${page}`);
+        const d = await res.json();
+        if (!d || !d.ok || !d.items || !d.items.length) break;
+        all = all.concat(d.items);
+        if (all.length >= d.total || d.items.length < d.per_page) break;
+        page++;
+        if (page > 60) break;
+      }
+      if (all.length) {
+        ARTISANS.length = 0;
+        all.forEach((r) => ARTISANS.push(mapReal(r)));
+        refreshSelects();
+      }
+    } catch (e) { /* on garde la démo de secours */ }
+  }
 
   const $ = (s, el) => (el || document).querySelector(s);
   const grid = $("#artisanGrid");
@@ -251,9 +291,14 @@
   // --- Remplissage dynamique des sélecteurs & facettes ---
   function uniqSorted(key) { return [...new Set(ARTISANS.map((a) => a[key]))].sort((a, b) => a.localeCompare(b, "fr")); }
   function fillSelect(sel, values) { values.forEach((v) => { const o = document.createElement("option"); o.value = v; o.textContent = v; sel.appendChild(o); }); }
-  fillSelect($("#f-metier"), uniqSorted("metier"));
-  fillSelect($("#f-region"), uniqSorted("region"));
-  if ($("#q-metier")) fillSelect($("#q-metier"), uniqSorted("metier")); // hero
+  function refreshSelects() {
+    [["#f-metier", "metier"], ["#f-region", "region"], ["#q-metier", "metier"]].forEach(([sel, key]) => {
+      const el = $(sel); if (!el) return;
+      while (el.options.length > 1) el.remove(1);
+      fillSelect(el, uniqSorted(key));
+    });
+  }
+  refreshSelects();
 
   function buildFacet(containerId, vocab, set) {
     const c = $("#" + containerId);
@@ -321,9 +366,9 @@
     const show = list.slice(0, MAXM);
     const seen = {};
     show.forEach((a) => {
-      const c = CITY_COORDS[a.ville]; if (!c) return;
+      const c = (a.lat && a.lon) ? [a.lat, a.lon] : CITY_COORDS[a.ville]; if (!c) return;
       const k = (seen[a.ville] = (seen[a.ville] || 0) + 1);
-      const off = ((k - 1) % 8) * 0.02;
+      const off = (a.lat && a.lon) ? 0 : ((k - 1) % 8) * 0.02;
       L.marker([c[0] + off, c[1] + off]).bindPopup(popupHTML(a)).addTo(markersLayer);
     });
     const note = $("#mapNote");
@@ -336,12 +381,18 @@
     ensureEnriched(a);
     const labels = a.labels.map((l) => `<span class="tag">${l}</span>`).join("");
     const regimes = a.regimes.map((r) => `<span class="tag tag--diet">${r}</span>`).join("");
-    const badge = a.agrement
-      ? `<span class="badge badge--ok" title="Agrément sanitaire vérifié">✓ Vérifié</span>`
-      : `<span class="badge badge--wait" title="Vérification en cours">Vérif. en cours</span>`;
+    const badge = a.real
+      ? `<span class="badge badge--ok" title="Entreprise vérifiée (SIREN actif)">✓ Vérifiée</span>`
+      : (a.agrement
+        ? `<span class="badge badge--ok" title="Agrément sanitaire vérifié">✓ Vérifié</span>`
+        : `<span class="badge badge--wait" title="Vérification en cours">Vérif. en cours</span>`);
     const esc = a.nom.replace(/'/g, "\\'");
     const dist = a.dist === 0 ? "à domicile" : a.dist + " km";
-    const petit = a.avis < 25 ? `<span class="seedling" title="Petit artisan à soutenir">🌱 À soutenir</span>` : "";
+    const petit = (!a.real && a.avis < 25) ? `<span class="seedling" title="Petit artisan à soutenir">🌱 À soutenir</span>` : "";
+    const rateHTML = a.note ? `<b>${stars(a.note)}</b> ${a.note.toFixed(1)} · ${a.avis} avis` : `<span class="muted">Avis à venir</span>`;
+    const locHTML = a.real ? `📍 ${a.ville}` : `📍 ${dist}`;
+    const line2L = a.real ? `${a.bio ? "🌱 Bio · " : ""}SIREN vérifié${a.effEtiq ? " · " + a.effEtiq : ""}` : `Score Terroir <b>${a.score}/100</b>`;
+    const line2R = a.real ? `Dépt ${a.departement}` : a.services.slice(0, 2).join(" · ");
     return `<article class="a-card">
       <div class="a-card__photo" role="button" tabindex="0" onclick="TD.goArtisan(${a.id})"><img src="${a.thumb}" alt="" loading="lazy"><span class="a-card__cat">${a.metier}</span></div>
       <div class="a-card__top">
@@ -351,12 +402,12 @@
       <p class="a-card__spec">${a.specialite}</p>
       <div class="a-card__labels">${labels}${regimes}</div>
       <div class="a-card__meta">
-        <span class="a-card__rate" title="${a.note}/5 — ${a.avis} avis"><b>${stars(a.note)}</b> ${a.note.toFixed(1)} · ${a.avis} avis</span>
-        <span>📍 ${dist}</span>
+        <span class="a-card__rate">${rateHTML}</span>
+        <span>${locHTML}</span>
       </div>
       <div class="a-card__meta">
-        <span class="a-card__score">Score Terroir <b>${a.score}/100</b></span>
-        <span class="a-card__svc">${a.services.slice(0, 2).join(" · ")}</span>
+        <span class="a-card__score">${line2L}</span>
+        <span class="a-card__svc">${line2R}</span>
       </div>
       <div class="a-card__actions">
         <button class="btn" onclick="TD.openRdv(${a.id})">📅 Rendez-vous</button>
@@ -540,49 +591,61 @@
     const tags = (arr, cls) => (arr.length ? arr.map((x) => `<span class="tag${cls || ""}">${x}</span>`).join("") : "—");
     const reviewsHTML = (a.reviews || []).map((rv) =>
       `<div class="rev"><div class="rev__head"><b>${rv.auteur}</b><span class="rev__stars">${stars(rv.note)}</span></div><p>${rv.texte}</p></div>`).join("");
+    const todo = `<span class="muted">À compléter par l'établissement</span>`;
+    const rateLine = a.note ? `<b>${stars(a.note)}</b> ${a.note.toFixed(1)}/5 · ${a.avis} avis` : `<span class="muted">Pas encore d'avis</span>`;
+    const badgeHead = a.real
+      ? `<span class="badge badge--ok">✓ Entreprise vérifiée</span>`
+      : `<span class="badge ${a.agrement ? "badge--ok" : "badge--wait"}">${a.agrement ? "✓ Vérifié" : "Vérif. en cours"}</span>`;
+    const passRows = a.real
+      ? `<li><span>SIREN (INSEE)</span><b>${a.siren}</b></li>
+         <li><span>Activité (NAF)</span><b>${a.naf || "—"}</b></li>
+         <li><span>Taille</span><b>${a.effEtiq || "non renseignée"}</b></li>
+         ${a.date_creation ? `<li><span>Créée en</span><b>${String(a.date_creation).slice(0, 4)}</b></li>` : ""}
+         <li><span>Bio (Agence Bio)</span><b>${a.bio ? "Oui ✓" : "—"}</b></li>`
+      : `<li><span>Agrément sanitaire</span><b>${a.agrement ? "Vérifié ✓" : "En cours"}</b></li>
+         <li><span>Score Terroir</span><b>${a.score}/100</b></li>
+         <li><span>Note clients</span><b>${a.note.toFixed(1)}/5 · ${a.avis} avis</b></li>`;
+    const telB = a.tel ? `<a href="tel:${a.tel.replace(/\s/g, "")}">${a.tel}</a>` : todo;
+    const mailB = a.email ? `<a href="mailto:${a.email}">${a.email}</a>` : todo;
+    const siteB = a.site ? `<a href="https://${a.site.replace(/^https?:\/\//, "")}" target="_blank" rel="noopener">${a.site}</a>` : todo;
     page.innerHTML = `<div class="wrap">
       <button class="ap-back" onclick="TD.goAnnuaire()">← Retour à l'annuaire</button>
       <div class="ap-cover"><img src="${a.photo}" alt="${a.metier}"><span class="ap-cover__cap">Photo d'illustration</span></div>
       <div class="ap-head">
         <div>
           <h1 class="ap-title">${a.nom}</h1>
-          <div class="ap-job">${a.metier} · ${a.ville} (${a.region})</div>
+          <div class="ap-job">${a.metier}${a.ville ? " · " + a.ville : ""}${a.region ? " (" + a.region + ")" : ""}</div>
           <p class="ap-spec">${a.specialite}</p>
-          <div class="ap-rate"><b>${stars(a.note)}</b> ${a.note.toFixed(1)}/5 · ${a.avis} avis</div>
+          <div class="ap-rate">${rateLine}</div>
         </div>
-        <span class="badge ${a.agrement ? "badge--ok" : "badge--wait"}">${a.agrement ? "✓ Vérifié" : "Vérif. en cours"}</span>
+        ${badgeHead}
       </div>
       <p class="ap-desc">${a.description}</p>
       <div class="ap-grid">
         <div class="ap-panel">
-          <h3>Passeport de Confiance</h3>
-          <ul class="ap-rows">
-            <li><span>Agrément sanitaire</span><b>${a.agrement ? "Vérifié ✓" : "En cours"}</b></li>
-            <li><span>Score Terroir</span><b>${a.score}/100</b></li>
-            <li><span>Note clients</span><b>${a.note.toFixed(1)}/5 · ${a.avis} avis</b></li>
-          </ul>
+          <h3>${a.real ? "Informations vérifiées" : "Passeport de Confiance"}</h3>
+          <ul class="ap-rows">${passRows}</ul>
           <h3 style="margin-top:18px">Labels</h3><div class="ap-tags">${tags(a.labels)}</div>
-          <h3 style="margin-top:18px">Régimes proposés</h3><div class="ap-tags">${tags(a.regimes, " tag--diet")}</div>
-          <h3 style="margin-top:18px">Services</h3><div class="ap-tags">${tags(a.services)}</div>
+          <h3 style="margin-top:18px">Régimes proposés</h3><div class="ap-tags">${a.regimes.length ? tags(a.regimes, " tag--diet") : todo}</div>
+          <h3 style="margin-top:18px">Services</h3><div class="ap-tags">${a.services.length ? tags(a.services) : todo}</div>
           <div class="ap-cta"><button class="btn" onclick="TD.openRdv(${a.id})">📅 Prendre rendez-vous</button></div>
         </div>
         <div class="ap-side">
           <div class="ap-panel">
             <h3>Contact &amp; infos</h3>
             <ul class="ap-rows">
-              <li><span>Adresse</span><b>${a.adresse}</b></li>
-              <li><span>Téléphone</span><b><a href="tel:${a.tel.replace(/\s/g, "")}">${a.tel}</a></b></li>
-              <li><span>Email</span><b><a href="mailto:${a.email}">${a.email}</a></b></li>
-              <li><span>Site</span><b><a href="https://${a.site}" target="_blank" rel="noopener">${a.site}</a></b></li>
-              <li><span>Instagram</span><b>${a.instagram}</b></li>
-              <li><span>Horaires</span><b>${a.horaires}</b></li>
+              <li><span>Adresse</span><b>${a.adresse || todo}</b></li>
+              <li><span>Téléphone</span><b>${telB}</b></li>
+              <li><span>Email</span><b>${mailB}</b></li>
+              <li><span>Site</span><b>${siteB}</b></li>
+              <li><span>Horaires</span><b>${a.horaires || todo}</b></li>
             </ul>
             <div class="ap-cta">
-              <a class="btn" href="tel:${a.tel.replace(/\s/g, "")}">📞 Appeler</a>
-              <a class="btn btn--ghost" href="mailto:${a.email}">✉ Email</a>
+              ${a.tel ? `<a class="btn" href="tel:${a.tel.replace(/\s/g, "")}">📞 Appeler</a>` : ""}
+              ${a.email ? `<a class="btn btn--ghost" href="mailto:${a.email}">✉ Email</a>` : ""}
               <button class="btn btn--ghost" onclick="TD.share(${a.id})">🔗 Partager</button>
             </div>
-            <p class="ap-editline">Vous gérez cet établissement&nbsp;? <button class="linklike" onclick="TD.openEdit(${a.id})">✏️ Proposer une modification</button> (validée par un administrateur)</p>
+            <p class="ap-editline">Vous gérez cet établissement&nbsp;? <button class="linklike" onclick="TD.openEdit(${a.id})">✏️ Compléter / modifier les infos</button> (validé par un administrateur)</p>
           </div>
           <div class="ap-panel">
             <h3>Où le trouver</h3>
@@ -591,14 +654,14 @@
         </div>
       </div>
       <div class="ap-panel ap-avis">
-        <h3>Avis clients <span class="muted" style="font-weight:400">(démonstration)</span></h3>
-        ${reviewsHTML || '<p class="modal__note">Pas encore d\'avis.</p>'}
+        <h3>Avis clients</h3>
+        ${reviewsHTML || '<p class="modal__note">Pas encore d\'avis — soyez le premier à en laisser un.</p>'}
       </div>
-      <p class="modal__note" style="margin-top:14px">Coordonnées, photos et avis fictifs — données de démonstration.</p>
+      ${a.real ? '<p class="modal__note" style="margin-top:14px">Données officielles (INSEE/SIRENE). Photo d\'illustration. Contacts, horaires et spécialités à compléter par l\'établissement.</p>' : '<p class="modal__note" style="margin-top:14px">Coordonnées, photos et avis fictifs — données de démonstration.</p>'}
     </div>`;
     // mini-carte
     if (miniMap) { miniMap.remove(); miniMap = null; }
-    const c = CITY_COORDS[a.ville];
+    const c = (a.lat && a.lon) ? [a.lat, a.lon] : CITY_COORDS[a.ville];
     if (typeof L !== "undefined" && c) {
       miniMap = L.map("miniMap", { scrollWheelZoom: false, zoomControl: true }).setView(c, 12);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap", maxZoom: 18 }).addTo(miniMap);
@@ -622,8 +685,12 @@
   render();
   route();
 
-  // Charger les modifications validées par l'admin et les appliquer.
-  fetch("/api/overrides").then((r) => r.json()).then((d) => {
+  // Charger les VRAIES entreprises, puis les modifications validées par l'admin.
+  loadReal().then(() => {
+    render();
+    if (location.hash.indexOf("#artisan/") === 0) route();
+    return fetch("/api/overrides");
+  }).then((r) => r && r.json()).then((d) => {
     if (d && d.ok && d.items && Object.keys(d.items).length) {
       OVERRIDES = d.items;
       Object.keys(OVERRIDES).forEach((id) => { const a = byId(+id); if (a) a._enr = false; });
