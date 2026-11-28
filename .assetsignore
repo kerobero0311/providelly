@@ -4,6 +4,11 @@ wrangler.jsonc
 .gitignore
 .assetsignore
 README.md
+SETUP.md
 .wrangler
 src
+scripts
+docs
+deploy.bat
+import.bat
 schema.sql

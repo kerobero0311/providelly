@@ -105,6 +105,29 @@ export default {
           return json({ ok: true, total: tot.n, page, per_page: per, items: r.results });
         }
 
+        if (path === "/api/places" && request.method === "GET") {
+          // Avis & notes RÉELS via Google Places (nécessite le secret GOOGLE_API_KEY). Affichage en direct, sans stockage (CGU Google).
+          if (!env.GOOGLE_API_KEY) return json({ ok: false, error: "Google Places non configuré (secret GOOGLE_API_KEY manquant)." }, 501);
+          const q = clean(url.searchParams.get("q") || "", 140);
+          if (!q) return json({ ok: false, error: "Paramètre q requis." }, 400);
+          try {
+            const g = await fetch("https://places.googleapis.com/v1/places:searchText", {
+              method: "POST",
+              headers: { "content-type": "application/json", "X-Goog-Api-Key": env.GOOGLE_API_KEY, "X-Goog-FieldMask": "places.displayName,places.rating,places.userRatingCount,places.formattedAddress,places.googleMapsUri,places.reviews,places.currentOpeningHours,places.nationalPhoneNumber,places.websiteUri" },
+              body: JSON.stringify({ textQuery: q, languageCode: "fr", maxResultCount: 1 })
+            });
+            const d = await g.json();
+            const p = (d.places || [])[0];
+            if (!p) return json({ ok: true, found: false });
+            return json({
+              ok: true, found: true, nom: p.displayName && p.displayName.text, note: p.rating, avis: p.userRatingCount,
+              adresse: p.formattedAddress, tel: p.nationalPhoneNumber, site: p.websiteUri, maps: p.googleMapsUri,
+              horaires: p.currentOpeningHours && p.currentOpeningHours.weekdayDescriptions,
+              reviews: (p.reviews || []).slice(0, 5).map((rv) => ({ auteur: rv.authorAttribution && rv.authorAttribution.displayName, note: rv.rating, texte: rv.text && rv.text.text }))
+            });
+          } catch (e) { return json({ ok: false, error: "Erreur Google Places." }, 502); }
+        }
+
         if (path === "/api/overrides" && request.method === "GET") {
           const r = await env.DB.prepare("SELECT artisan_id, champs FROM overrides").all();
           const items = {};

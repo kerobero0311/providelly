@@ -1,0 +1,65 @@
+# Terroir Direct — configuration & exploitation
+
+Plateforme de mise en relation entre **artisans de l'alimentaire vérifiés** et particuliers.
+Hébergement : **Cloudflare Workers** (statique + API) + **D1** (base SQLite). C'est l'hébergeur le plus adapté : gratuit à cette échelle, base intégrée, réseau mondial, déploiement en une commande.
+
+- Site : https://terroir-direct.erroir-irect.workers.dev
+- Admin : https://terroir-direct.erroir-irect.workers.dev/admin
+- Dépôt : https://github.com/kerobero0311/terroir-direct
+
+## 1. Données RÉELLES et vérifiées
+
+| Donnée | Source | Statut |
+|---|---|---|
+| Nom, adresse, SIREN, activité (NAF), **taille (effectifs)**, date de création, actif | API Recherche d'entreprises / SIRENE (data.gouv.fr) | ✅ importé, vérifié |
+| **Bio** | Agence Bio (via l'API entreprises) | ✅ affiché |
+| Géolocalisation (carte) | SIRENE | ✅ réel |
+| Téléphone, email, site, horaires, régimes, réseaux, photos | **l'établissement** (formulaire « Compléter / modifier » → validation admin) | ⏳ se remplit |
+| Avis & notes | **clients** (natifs) ou **Google Places** (option, voir §4) | ⏳ |
+
+### Importer un département (vraies entreprises)
+```
+import.bat 60        REM Oise (déjà fait : 948 entreprises)
+import.bat 75        REM Paris
+import.bat 59        REM Nord
+```
+ou directement :
+```
+py scripts\import_reel.py 60 scripts\import_reel.sql
+wrangler d1 execute terroir-direct --remote --file=scripts\import_reel.sql
+```
+L'import est **cumulatif** (INSERT OR REPLACE sur le SIREN) : relancer sur d'autres départements agrandit la base.
+
+## 2. Déploiement
+```
+deploy.bat           REM = wrangler deploy
+```
+
+## 3. Administration
+- Page `/admin`, connexion par **jeton** (secret Cloudflare `ADMIN_TOKEN`).
+- Onglets : **Demandes de RDV**, **Inscriptions**, **Modifications** (valider/refuser les infos proposées par les établissements → appliquées sur le site).
+- Changer le jeton : `wrangler secret put ADMIN_TOKEN`
+
+## 4. Notifications email (à activer)
+Le code envoie un email à chaque demande (RDV, inscription, modification) **si** ces secrets sont définis :
+```
+wrangler secret put RESEND_API_KEY     REM clé API Resend (resend.com)
+wrangler secret put NOTIFY_EMAIL       REM votre email de réception
+wrangler secret put NOTIFY_FROM        REM optionnel : "Terroir Direct <contact@votre-domaine.fr>"
+```
+Resend nécessite un **domaine vérifié** pour envoyer à des tiers (sinon envoi limité à votre propre adresse).
+
+## 5. Avis/notes/photos réels via Google Places (option)
+Route `GET /api/places?q=<nom ville>` — renvoie note, nombre d'avis, avis, horaires **en direct** (sans stockage, conforme aux CGU Google). À activer :
+```
+wrangler secret put GOOGLE_API_KEY     REM clé Google Cloud (API Places activée, facturation requise)
+```
+
+## 6. Base de données (D1)
+Schéma complet dans `schema.sql`. Tables : `artisans_reels`, `demandes_rdv`, `inscriptions`, `modifications`, `overrides`.
+```
+wrangler d1 execute terroir-direct --remote --file=schema.sql   REM (ré)initialiser le schéma
+```
+
+## 7. Dossier PPI
+Les livrables du cours (veille, cadrage, QQOQCP) sont dans `docs/ppi/` (non publiés sur le web).
