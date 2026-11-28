@@ -189,6 +189,9 @@ body.detail-open .foot{display:block}
 .loadmore{text-align:center;margin-top:26px}
 .map-note{color:var(--muted);font-size:13px;margin:8px 2px 4px}
 body.server-mode .facets,body.server-mode #f-occasion,body.server-mode #f-sort{display:none}
+#f-near{flex:0 0 auto;align-self:stretch}
+#f-near.is-active{background:var(--green);color:#fff;border-color:var(--green)}
+.grid-artisans{transition:opacity .15s}
 .ap-rows a{color:var(--green);text-decoration:none}
 .ap-rows a:hover{text-decoration:underline}
 .ap-editline{margin-top:14px;font-size:13.5px;color:var(--muted)}

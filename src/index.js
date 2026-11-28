@@ -41,6 +41,21 @@ async function notify(env, subject, text) {
   } catch { /* non bloquant */ }
 }
 
+// Anti-spam : limite par IP et par minute (non bloquant si la base est indisponible).
+async function rateLimited(env, request, bucket, limit) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const minute = Math.floor(Date.now() / 60000);
+  const key = bucket + ":" + ip + ":" + minute;
+  try {
+    const row = await env.DB.prepare("SELECT n FROM ratelimit WHERE k=?").bind(key).first();
+    if (row && row.n >= limit) return true;
+    await env.DB.prepare("INSERT INTO ratelimit (k,n,minute) VALUES (?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1").bind(key, minute).run();
+    if (Math.random() < 0.02) { try { await env.DB.prepare("DELETE FROM ratelimit WHERE minute < ?").bind(minute - 5).run(); } catch (e) { /* ignore */ } }
+    return false;
+  } catch (e) { return false; }
+}
+const tooMany = () => json({ ok: false, error: "Trop de requêtes — réessayez dans une minute." }, 429);
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -51,6 +66,7 @@ export default {
         if (path === "/api/health") return json({ ok: true, service: "terroir-direct" });
 
         if (path === "/api/rdv" && request.method === "POST") {
+          if (await rateLimited(env, request, "rdv", 10)) return tooMany();
           const b = await readJson(request);
           if (!b) return json({ ok: false, error: "Requête invalide." }, 400);
           const artisan = clean(b.artisan, 120), email = clean(b.email, 160);
@@ -64,6 +80,7 @@ export default {
         }
 
         if (path === "/api/inscription" && request.method === "POST") {
+          if (await rateLimited(env, request, "insc", 5)) return tooMany();
           const b = await readJson(request);
           if (!b) return json({ ok: false, error: "Requête invalide." }, 400);
           const etab = clean(b.etablissement, 160), email = clean(b.email, 160);
@@ -77,6 +94,7 @@ export default {
         }
 
         if (path === "/api/modification" && request.method === "POST") {
+          if (await rateLimited(env, request, "modif", 5)) return tooMany();
           const b = await readJson(request);
           if (!b) return json({ ok: false, error: "Requête invalide." }, 400);
           const aid = Number(b.artisan_id);
@@ -91,6 +109,7 @@ export default {
         }
 
         if (path === "/api/chat" && request.method === "POST") {
+          if (await rateLimited(env, request, "chat", 20)) return tooMany();
           const b = await readJson(request);
           if (!b) return json({ ok: false, error: "Requête invalide." }, 400);
           const thread = clean(b.thread, 64);
@@ -119,9 +138,16 @@ export default {
           if (metier) { where.push("metier=?"); binds.push(metier); }
           if (region) { where.push("region=?"); binds.push(region); }
           if (q) { where.push("(nom LIKE ? OR ville LIKE ?)"); binds.push("%" + q + "%", "%" + q + "%"); }
+          let orderBy = "nom", distBinds = [];
+          const nm = (clean(u.get("near") || "", 40)).match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/);
+          if (nm) {
+            where.push("lat IS NOT NULL AND lon IS NOT NULL");
+            orderBy = "((lat-?)*(lat-?)+(lon-?)*(lon-?))";
+            const la = parseFloat(nm[1]), lo = parseFloat(nm[2]); distBinds = [la, la, lo, lo];
+          }
           const w = where.length ? "WHERE " + where.join(" AND ") : "";
           const tot = await env.DB.prepare(`SELECT COUNT(*) AS n FROM artisans_reels ${w}`).bind(...binds).first();
-          const r = await env.DB.prepare(`SELECT * FROM artisans_reels ${w} ORDER BY nom LIMIT ? OFFSET ?`).bind(...binds, per, (page - 1) * per).all();
+          const r = await env.DB.prepare(`SELECT * FROM artisans_reels ${w} ORDER BY ${orderBy} LIMIT ? OFFSET ?`).bind(...binds, ...distBinds, per, (page - 1) * per).all();
           return json({ ok: true, total: tot.n, page, per_page: per, items: r.results });
         }
 
