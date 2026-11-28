@@ -249,7 +249,7 @@
   }
   // La démo ci-dessus ne sert que de secours ; les VRAIES entreprises sont chargées depuis l'API.
   ARTISANS.forEach((a, idx) => { a.id = idx; });
-  const byId = (id) => ARTISANS.find((x) => x.id === id);
+  const byId = (id) => LOADED[id] || ARTISANS.find((x) => x.id === id);
   function mapReal(r) {
     return {
       id: Number(r.siren), real: true, siren: r.siren, naf: r.naf,
@@ -262,24 +262,68 @@
       agrement: false, score: null, note: null, avis: 0, dist: 0, specialite: ""
     };
   }
-  async function loadReal() {
+  // --- Mode serveur (recherche/pagination cote serveur, scalable a toute la France) ---
+  let serverMode = false;
+  const SRV = { total: 0, rows: [], page: 0, loading: false, done: false };
+  const LOADED = {};
+  function fillSelectArr(sel, arr) {
+    const el = document.querySelector(sel); if (!el) return;
+    while (el.options.length > 1) el.remove(1);
+    arr.forEach((v) => { const o = document.createElement("option"); o.value = v; o.textContent = v; el.appendChild(o); });
+  }
+  function buildQuery() {
+    const p = new URLSearchParams();
+    if (state.q) p.set("q", state.q);
+    if (state.metier) p.set("metier", state.metier);
+    if (state.region) p.set("region", state.region);
+    return p.toString();
+  }
+  async function loadRealServer() {
+    let f;
+    try { f = await fetch("/api/facets").then((r) => r.json()); } catch (e) { return; }
+    if (!f || !f.ok || !f.total) return; // garde la demo de secours
+    serverMode = true;
+    document.body.classList.add("server-mode");
+    fillSelectArr("#f-metier", f.metiers); fillSelectArr("#q-metier", f.metiers); fillSelectArr("#f-region", f.regions);
+    await fetchPage(true);
+  }
+  async function fetchPage(reset) {
+    if (SRV.loading) return;
+    if (reset) { SRV.page = 0; SRV.rows = []; SRV.done = false; }
+    if (SRV.done) return;
+    SRV.loading = true; SRV.page++;
     try {
-      let page = 1, all = [];
-      for (;;) {
-        const res = await fetch(`/api/artisans?per_page=1000&page=${page}`);
-        const d = await res.json();
-        if (!d || !d.ok || !d.items || !d.items.length) break;
-        all = all.concat(d.items);
-        if (all.length >= d.total || d.items.length < d.per_page) break;
-        page++;
-        if (page > 60) break;
-      }
-      if (all.length) {
-        ARTISANS.length = 0;
-        all.forEach((r) => ARTISANS.push(mapReal(r)));
-        refreshSelects();
-      }
-    } catch (e) { /* on garde la démo de secours */ }
+      const d = await fetch(`/api/artisans?${buildQuery()}&per_page=24&page=${SRV.page}`).then((r) => r.json());
+      const items = ((d && d.items) || []).map(mapReal);
+      items.forEach((a) => { LOADED[a.id] = a; });
+      SRV.total = (d && d.total) || 0;
+      SRV.rows = SRV.rows.concat(items);
+      if (!items.length || SRV.rows.length >= SRV.total) SRV.done = true;
+    } catch (e) { SRV.page--; }
+    SRV.loading = false;
+    renderServer();
+    if (reset) fetchMarkers();
+  }
+  function renderServer() {
+    const total = SRV.total, rows = SRV.rows;
+    const base = total + (total > 1 ? " artisans vérifiés" : " artisan vérifié");
+    const rc = document.querySelector("#resCount"); if (rc) rc.textContent = total > rows.length ? `${base} · ${rows.length} affichés` : base;
+    grid.innerHTML = rows.length ? rows.map((a) => cardHTML(ensureEnriched(a))).join("") : `<p class="noresult">Aucun résultat pour ces critères.</p>`;
+    const lm = document.querySelector("#loadMore"); if (lm) lm.style.display = SRV.done ? "none" : "inline-flex";
+  }
+  async function fetchMarkers() {
+    try {
+      const d = await fetch(`/api/artisans?${buildQuery()}&per_page=300&page=1`).then((r) => r.json());
+      const items = ((d && d.items) || []).map(mapReal);
+      items.forEach((a) => { if (!LOADED[a.id]) LOADED[a.id] = a; });
+      updateMap(items);
+      const note = document.querySelector("#mapNote");
+      if (note) note.textContent = (SRV.total > items.length) ? `Carte : ${items.length} résultats affichés (sur ${SRV.total}). Affinez les filtres pour cibler une zone.` : "";
+    } catch (e) { /* ignore */ }
+  }
+  async function fetchOne(id) {
+    try { const d = await fetch(`/api/artisan?siren=${id}`).then((r) => r.json()); if (d && d.found) { const a = mapReal(d.item); LOADED[a.id] = a; return a; } } catch (e) { /* ignore */ }
+    return null;
   }
 
   const $ = (s, el) => (el || document).querySelector(s);
@@ -417,6 +461,7 @@
   }
   let lastList = [];
   function render() {
+    if (serverMode) { renderServer(); return; }
     const list = sortList(ARTISANS.filter(match));
     lastList = list;
     const total = list.length;
@@ -430,8 +475,8 @@
     if (lm) lm.style.display = state.shown < total ? "inline-flex" : "none";
     updateMap(list);
   }
-  function rerender() { state.shown = PAGE; render(); }
-  function loadMore() { state.shown += PAGE; render(); }
+  function rerender() { if (serverMode) { fetchPage(true); return; } state.shown = PAGE; render(); }
+  function loadMore() { if (serverMode) { fetchPage(false); return; } state.shown += PAGE; render(); }
 
   // --- Événements filtres ---
   $("#f-search").addEventListener("input", (e) => { state.q = e.target.value; rerender(); });
@@ -669,10 +714,12 @@
     }
   }
 
-  function route() {
+  async function route() {
     const h = location.hash;
     if (h.indexOf("#artisan/") === 0) {
-      const a = byId(parseInt(h.slice("#artisan/".length), 10));
+      const id = parseInt(h.slice("#artisan/".length), 10);
+      let a = byId(id);
+      if (!a && serverMode) a = await fetchOne(id);
       if (a) { ensureEnriched(a); renderArtisanPage(a); page.hidden = false; document.body.classList.add("detail-open"); window.scrollTo(0, 0); return; }
     }
     page.hidden = true; document.body.classList.remove("detail-open");
@@ -685,16 +732,15 @@
   render();
   route();
 
-  // Charger les VRAIES entreprises, puis les modifications validées par l'admin.
-  loadReal().then(() => {
-    render();
+  // Charger les VRAIES entreprises (mode serveur), puis les modifications validées par l'admin.
+  loadRealServer().then(() => {
     if (location.hash.indexOf("#artisan/") === 0) route();
     return fetch("/api/overrides");
   }).then((r) => r && r.json()).then((d) => {
     if (d && d.ok && d.items && Object.keys(d.items).length) {
       OVERRIDES = d.items;
       Object.keys(OVERRIDES).forEach((id) => { const a = byId(+id); if (a) a._enr = false; });
-      render();
+      if (serverMode) renderServer(); else render();
       if (location.hash.indexOf("#artisan/") === 0) route();
     }
   }).catch(() => {});
