@@ -19,3 +19,7 @@ dist/
 .dev.vars*
 !.dev.vars.example
 !.env.example
+
+# gros SQL generes & logs
+scripts/import_batch.sql
+*.log
