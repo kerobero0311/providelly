@@ -1,0 +1,3 @@
+# Départements déjà importés dans artisans_reels (un code par ligne).
+# La routine 2h lit ce fichier, importe le département suivant, puis l'ajoute ici.
+60
