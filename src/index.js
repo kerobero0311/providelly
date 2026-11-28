@@ -90,6 +90,21 @@ export default {
           return json({ ok: true, id: r.meta.last_row_id });
         }
 
+        if (path === "/api/artisans" && request.method === "GET") {
+          const u = url.searchParams;
+          const per = Math.min(1000, Math.max(1, Number(u.get("per_page")) || 500));
+          const page = Math.max(1, Number(u.get("page")) || 1);
+          const dep = clean(u.get("dep") || "", 3), metier = clean(u.get("metier") || "", 60), q = clean(u.get("q") || "", 80);
+          const where = [], binds = [];
+          if (dep) { where.push("departement=?"); binds.push(dep); }
+          if (metier) { where.push("metier=?"); binds.push(metier); }
+          if (q) { where.push("(nom LIKE ? OR ville LIKE ?)"); binds.push("%" + q + "%", "%" + q + "%"); }
+          const w = where.length ? "WHERE " + where.join(" AND ") : "";
+          const tot = await env.DB.prepare(`SELECT COUNT(*) AS n FROM artisans_reels ${w}`).bind(...binds).first();
+          const r = await env.DB.prepare(`SELECT * FROM artisans_reels ${w} ORDER BY nom LIMIT ? OFFSET ?`).bind(...binds, per, (page - 1) * per).all();
+          return json({ ok: true, total: tot.n, page, per_page: per, items: r.results });
+        }
+
         if (path === "/api/overrides" && request.method === "GET") {
           const r = await env.DB.prepare("SELECT artisan_id, champs FROM overrides").all();
           const items = {};
