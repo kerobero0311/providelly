@@ -51,6 +51,9 @@ CREATE TABLE IF NOT EXISTS messages (
 );
 CREATE INDEX IF NOT EXISTS idx_msg_thread ON messages (thread);
 
+-- Anti-spam (limite par IP et par minute)
+CREATE TABLE IF NOT EXISTS ratelimit (k TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0, minute INTEGER NOT NULL);
+
 -- Entreprises réelles (import open data SIRENE)
 CREATE TABLE IF NOT EXISTS artisans_reels (
   siren TEXT PRIMARY KEY, nom TEXT NOT NULL, metier TEXT, naf TEXT,

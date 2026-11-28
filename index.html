@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Terroir Direct — Les artisans de bouche vérifiés, près de chez vous</title>
 <meta name="description" content="Terroir Direct relie les particuliers aux artisans de bouche vérifiés : découvrir, réserver un rendez-vous et commander en circuit court, en toute confiance.">
+<meta name="theme-color" content="#2f5d3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5d3a'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23c6803f' font-family='Georgia,serif'%3E%E2%97%97%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Terroir Direct — Les artisans de bouche vérifiés, près de chez vous">
+<meta property="og:description" content="Trouvez un artisan de l'alimentaire vérifié (SIREN, labels), réservez un rendez-vous ou commandez en circuit court.">
+<meta property="og:site_name" content="Terroir Direct">
+<meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -141,6 +148,7 @@
           <span aria-hidden="true">🔎</span>
           <input id="f-search" type="search" placeholder="Rechercher : nom, spécialité, ville…" autocomplete="off" aria-label="Recherche libre">
         </div>
+        <button type="button" id="f-near" class="btn btn--ghost btn--sm" onclick="TD.near()" title="Trier par proximité">📍 Autour de moi</button>
         <select id="f-metier" aria-label="Métier">
           <option value="">Tous les métiers</option>
         </select>

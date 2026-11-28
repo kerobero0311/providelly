@@ -276,6 +276,7 @@
     if (state.q) p.set("q", state.q);
     if (state.metier) p.set("metier", state.metier);
     if (state.region) p.set("region", state.region);
+    if (state.near) p.set("near", state.near);
     return p.toString();
   }
   async function loadRealServer() {
@@ -292,6 +293,7 @@
     if (reset) { SRV.page = 0; SRV.rows = []; SRV.done = false; }
     if (SRV.done) return;
     SRV.loading = true; SRV.page++;
+    if (reset) { grid.style.opacity = ".5"; const rc = document.querySelector("#resCount"); if (rc) rc.textContent = "Recherche…"; }
     try {
       const d = await fetch(`/api/artisans?${buildQuery()}&per_page=24&page=${SRV.page}`).then((r) => r.json());
       const items = ((d && d.items) || []).map(mapReal);
@@ -304,7 +306,14 @@
     renderServer();
     if (reset) fetchMarkers();
   }
+  function distKm(a) {
+    if (!state.near || !a.lat || !a.lon) return null;
+    const p = state.near.split(",").map(Number), la = p[0], lo = p[1];
+    const dx = (a.lon - lo) * Math.cos((la + a.lat) / 2 * Math.PI / 180), dy = (a.lat - la);
+    return Math.round(Math.sqrt(dx * dx + dy * dy) * 111);
+  }
   function renderServer() {
+    grid.style.opacity = "";
     const total = SRV.total, rows = SRV.rows;
     const base = total + (total > 1 ? " artisans vérifiés" : " artisan vérifié");
     const rc = document.querySelector("#resCount"); if (rc) rc.textContent = total > rows.length ? `${base} · ${rows.length} affichés` : base;
@@ -330,7 +339,7 @@
   const grid = $("#artisanGrid");
 
   const PAGE = 24;
-  const state = { q: "", metier: "", region: "", occasion: "", sort: "pertinence", regimes: new Set(), services: new Set(), shown: PAGE };
+  const state = { q: "", metier: "", region: "", occasion: "", sort: "pertinence", near: "", regimes: new Set(), services: new Set(), shown: PAGE };
 
   // --- Remplissage dynamique des sélecteurs & facettes ---
   function uniqSorted(key) { return [...new Set(ARTISANS.map((a) => a[key]))].sort((a, b) => a.localeCompare(b, "fr")); }
@@ -434,7 +443,8 @@
     const dist = a.dist === 0 ? "à domicile" : a.dist + " km";
     const petit = (!a.real && a.avis < 25) ? `<span class="seedling" title="Petit artisan à soutenir">🌱 À soutenir</span>` : "";
     const rateHTML = a.note ? `<b>${stars(a.note)}</b> ${a.note.toFixed(1)} · ${a.avis} avis` : `<span class="muted">Avis à venir</span>`;
-    const locHTML = a.real ? `📍 ${a.ville}` : `📍 ${dist}`;
+    const km = a.real ? distKm(a) : null;
+    const locHTML = a.real ? (km != null ? `📍 ${km} km` : `📍 ${a.ville}`) : `📍 ${dist}`;
     const line2L = a.real ? `${a.bio ? "🌱 Bio · " : ""}SIREN vérifié${a.effEtiq ? " · " + a.effEtiq : ""}` : `Score Terroir <b>${a.score}/100</b>`;
     const line2R = a.real ? `Dépt ${a.departement}` : a.services.slice(0, 2).join(" · ");
     return `<article class="a-card">
@@ -479,7 +489,8 @@
   function loadMore() { if (serverMode) { fetchPage(false); return; } state.shown += PAGE; render(); }
 
   // --- Événements filtres ---
-  $("#f-search").addEventListener("input", (e) => { state.q = e.target.value; rerender(); });
+  let searchTimer = null;
+  $("#f-search").addEventListener("input", (e) => { state.q = e.target.value; clearTimeout(searchTimer); searchTimer = setTimeout(rerender, 300); });
   $("#f-metier").addEventListener("change", (e) => { state.metier = e.target.value; rerender(); });
   $("#f-region").addEventListener("change", (e) => { state.region = e.target.value; rerender(); });
   $("#f-occasion").addEventListener("change", (e) => { state.occasion = e.target.value; rerender(); });
@@ -621,6 +632,16 @@
   // --- Page profil dédiée (routage par hash) ---
   const page = document.getElementById("artisanPage");
   let miniMap = null;
+  function near() {
+    const btn = document.querySelector("#f-near");
+    if (state.near) { state.near = ""; btn.classList.remove("is-active"); btn.textContent = "📍 Autour de moi"; rerender(); return; }
+    if (!navigator.geolocation) { alert("Géolocalisation non disponible sur cet appareil."); return; }
+    btn.textContent = "📍 Localisation…";
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { state.near = pos.coords.latitude.toFixed(5) + "," + pos.coords.longitude.toFixed(5); btn.classList.add("is-active"); btn.textContent = "📍 Autour de moi ✓"; rerender(); },
+      () => { btn.textContent = "📍 Autour de moi"; alert("Localisation refusée ou indisponible."); }
+    );
+  }
   function goArtisan(id) { location.hash = "artisan/" + id; }
   function goAnnuaire() { location.hash = "annuaire"; }
   function share(id) {
@@ -727,7 +748,7 @@
   }
   window.addEventListener("hashchange", route);
 
-  window.TD = { openRdv, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire, loadMore, share, openEdit, sendModif };
+  window.TD = { openRdv, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire, loadMore, share, openEdit, sendModif, near };
   initMap();
   render();
   route();
