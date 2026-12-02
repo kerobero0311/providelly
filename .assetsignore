@@ -12,3 +12,7 @@ docs
 deploy.bat
 import.bat
 schema.sql
+package.json
+package-lock.json
+tests
+migrations

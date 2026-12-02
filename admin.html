@@ -27,6 +27,7 @@
   .st{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
   .st--nouvelle{background:#fff4e6;color:#a9652b}
   .st--traitee{background:#e7f3ea;color:var(--green)}
+  .st--refusee{background:#f6e3e2;color:#9c3b36}
   .act{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;font:600 12px 'Inter',sans-serif;cursor:pointer;margin-right:6px}
   .act:hover{border-color:var(--green);color:var(--green)}
   .act--del:hover{border-color:#c0504d;color:#c0504d}
@@ -48,7 +49,7 @@
   <div class="topbar">
     <div>
       <h1>◗ Terroir Direct — Administration</h1>
-      <p class="admin__sub">Demandes de rendez-vous &amp; inscriptions d'artisans.</p>
+      <p class="admin__sub">Demandes de rendez-vous, inscriptions et fiches d'artisans — indicateurs de l'objectif SMART (au 15/01/2027).</p>
     </div>
     <button class="logout" id="logout" hidden onclick="ADMIN.logout()">Se déconnecter</button>
   </div>
@@ -72,6 +73,7 @@
       <div>
         <button class="act" onclick="ADMIN.refresh()">↻ Rafraîchir</button>
         <button class="act" onclick="ADMIN.exportCsv()">⬇ Exporter CSV</button>
+        <button class="act act--del" onclick="ADMIN.purge()" title="Supprimer les demandes et messages de plus de 12 mois">RGPD : purger &gt; 12 mois</button>
       </div>
     </div>
     <div id="tableWrap"></div>

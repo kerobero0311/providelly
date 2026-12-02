@@ -1,8 +1,13 @@
-/* Terroir Direct — démo front (données fictives). Aucune donnée réelle, aucun back-end. */
+/* Terroir Direct — front : annuaire réel (API SIRENE), fiches, demande de RDV avec suivi, fiche complétée par l'établissement.
+   Les artisans fictifs ci-dessous ne servent que de secours si l'API est indisponible (aperçu local). */
 (function () {
   "use strict";
 
   const REGIMES = ["Bio", "Sans gluten", "Végétarien", "Végan", "Halal", "Casher"];
+  const CRENEAUX = ["Matin", "Midi", "Après-midi", "Soir", "Indifférent"];
+  const TYPES_RDV = ["Commande sur-mesure (gâteau, plateau, pièce montée…)", "Retrait d'une commande en boutique", "Dégustation / conseil", "Prestation traiteur ou chef à domicile", "Autre demande"];
+  // Échappement HTML de toute donnée issue de la base ou saisie par un tiers.
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const SERVICES = ["Livraison", "Click & collect", "Sur place", "À domicile", "Événementiel", "Accessible PMR"];
 
   // Coordonnées (approx.) des villes utilisées, pour la carte.
@@ -126,7 +131,9 @@
   function applyOverride(a) {
     const o = OVERRIDES[a.id]; if (!o) return;
     if (o.photo) { a.photo = o.photo; a.thumb = o.photo; }
-    ["description", "tel", "email", "site", "horaires", "adresse", "specialite"].forEach((k) => { if (o[k]) a[k] = o[k]; });
+    ["description", "tel", "email", "site", "horaires", "adresse", "specialite", "disponibilites"].forEach((k) => { if (o[k]) a[k] = o[k]; });
+    if (Array.isArray(o.services)) a.services = o.services;
+    if (Array.isArray(o.regimes)) a.regimes = o.regimes;
     a._edited = true;
   }
   function catOf(m) {
@@ -263,7 +270,10 @@
     };
   }
   // --- Mode serveur (recherche/pagination cote serveur, scalable a toute la France) ---
+  // Chiffres ronds pour les textes de présentation (les quantités évoluent) : 56 878 → « plus de 50 000 ».
+  const arrondi = (n) => { if (n < 10) return "quelques"; const p = Math.pow(10, Math.floor(Math.log10(n))); return "plus de " + (Math.floor(n / p) * p).toLocaleString("fr-FR"); };
   let serverMode = false;
+  let FACET_METIERS = [];
   const SRV = { total: 0, rows: [], page: 0, loading: false, done: false };
   const LOADED = {};
   function fillSelectArr(sel, arr) {
@@ -277,6 +287,7 @@
     if (state.metier) p.set("metier", state.metier);
     if (state.region) p.set("region", state.region);
     if (state.near) p.set("near", state.near);
+    if (state.dep) p.set("dep", state.dep);
     return p.toString();
   }
   async function loadRealServer() {
@@ -285,7 +296,10 @@
     if (!f || !f.ok || !f.total) return; // garde la demo de secours
     serverMode = true;
     document.body.classList.add("server-mode");
+    FACET_METIERS = f.metiers || [];
     fillSelectArr("#f-metier", f.metiers); fillSelectArr("#q-metier", f.metiers); fillSelectArr("#f-region", f.regions);
+    const sub = document.querySelector("#annuaireSub");
+    if (sub) sub.textContent = `${arrondi(f.total)} entreprises réelles des métiers de bouche, issues du répertoire SIRENE (INSEE). Filtrez par métier, région ou ville, puis demandez un rendez-vous.`;
     await fetchPage(true);
   }
   async function fetchPage(reset) {
@@ -315,7 +329,7 @@
   function renderServer() {
     grid.style.opacity = "";
     const total = SRV.total, rows = SRV.rows;
-    const base = total + (total > 1 ? " artisans vérifiés" : " artisan vérifié");
+    const base = total.toLocaleString("fr-FR") + (total > 1 ? " entreprises vérifiées (SIREN)" : " entreprise vérifiée (SIREN)") + (state.dep ? " · territoire pilote : Oise" : "");
     const rc = document.querySelector("#resCount"); if (rc) rc.textContent = total > rows.length ? `${base} · ${rows.length} affichés` : base;
     grid.innerHTML = rows.length ? rows.map((a) => cardHTML(ensureEnriched(a))).join("") : `<p class="noresult">Aucun résultat pour ces critères.</p>`;
     const lm = document.querySelector("#loadMore"); if (lm) lm.style.display = SRV.done ? "none" : "inline-flex";
@@ -339,7 +353,7 @@
   const grid = $("#artisanGrid");
 
   const PAGE = 24;
-  const state = { q: "", metier: "", region: "", occasion: "", sort: "pertinence", near: "", regimes: new Set(), services: new Set(), shown: PAGE };
+  const state = { q: "", metier: "", region: "", dep: "", occasion: "", sort: "pertinence", near: "", regimes: new Set(), services: new Set(), shown: PAGE };
 
   // --- Remplissage dynamique des sélecteurs & facettes ---
   function uniqSorted(key) { return [...new Set(ARTISANS.map((a) => a[key]))].sort((a, b) => a.localeCompare(b, "fr")); }
@@ -406,7 +420,7 @@
     markersLayer = L.layerGroup().addTo(map);
   }
   function popupHTML(a) {
-    return `<b>${a.nom}</b><div class="map-pop__job">${a.metier} · ${a.ville}</div>
+    return `<b>${esc(a.nom)}</b><div class="map-pop__job">${esc(a.metier)} · ${esc(a.ville)}</div>
       <div class="map-pop__btns">
         <button class="map-pop__rdv" onclick="TD.openRdv(${a.id})">📅 RDV</button>
         <button class="map-pop__prof" onclick="TD.goArtisan(${a.id})">Profil</button>
@@ -432,14 +446,13 @@
   function stars(n) { const full = Math.round(n); return "★".repeat(full) + "☆".repeat(5 - full); }
   function cardHTML(a) {
     ensureEnriched(a);
-    const labels = a.labels.map((l) => `<span class="tag">${l}</span>`).join("");
-    const regimes = a.regimes.map((r) => `<span class="tag tag--diet">${r}</span>`).join("");
+    const labels = a.labels.map((l) => `<span class="tag">${esc(l)}</span>`).join("") + (a._edited ? `<span class="tag tag--pro">Fiche complétée par l'établissement</span>` : "");
+    const regimes = a.regimes.map((r) => `<span class="tag tag--diet">${esc(r)}</span>`).join("");
     const badge = a.real
       ? `<span class="badge badge--ok" title="Entreprise vérifiée (SIREN actif)">✓ Vérifiée</span>`
       : (a.agrement
         ? `<span class="badge badge--ok" title="Agrément sanitaire vérifié">✓ Vérifié</span>`
         : `<span class="badge badge--wait" title="Vérification en cours">Vérif. en cours</span>`);
-    const esc = a.nom.replace(/'/g, "\\'");
     const dist = a.dist === 0 ? "à domicile" : a.dist + " km";
     const petit = (!a.real && a.avis < 25) ? `<span class="seedling" title="Petit artisan à soutenir">🌱 À soutenir</span>` : "";
     const rateHTML = a.note ? `<b>${stars(a.note)}</b> ${a.note.toFixed(1)} · ${a.avis} avis` : `<span class="muted">Avis à venir</span>`;
@@ -448,12 +461,12 @@
     const line2L = a.real ? `${a.bio ? "🌱 Bio · " : ""}SIREN vérifié${a.effEtiq ? " · " + a.effEtiq : ""}` : `Score Terroir <b>${a.score}/100</b>`;
     const line2R = a.real ? `Dépt ${a.departement}` : a.services.slice(0, 2).join(" · ");
     return `<article class="a-card">
-      <div class="a-card__photo" role="button" tabindex="0" onclick="TD.goArtisan(${a.id})"><img src="${a.thumb}" alt="" loading="lazy"><span class="a-card__cat">${a.metier}</span></div>
+      <div class="a-card__photo" role="button" tabindex="0" onclick="TD.goArtisan(${a.id})"><img src="${esc(a.thumb)}" alt="" loading="lazy"><span class="a-card__cat">${esc(a.metier)}</span></div>
       <div class="a-card__top">
-        <div><div class="a-card__name">${a.nom} ${petit}</div><div class="a-card__job">${a.metier} · ${a.ville} (${a.region})</div></div>
+        <div><div class="a-card__name">${esc(a.nom)} ${petit}</div><div class="a-card__job">${esc(a.metier)} · ${esc(a.ville)}${a.region ? " (" + esc(a.region) + ")" : ""}</div></div>
         ${badge}
       </div>
-      <p class="a-card__spec">${a.specialite}</p>
+      <p class="a-card__spec">${esc(a.specialite)}</p>
       <div class="a-card__labels">${labels}${regimes}</div>
       <div class="a-card__meta">
         <span class="a-card__rate">${rateHTML}</span>
@@ -461,7 +474,7 @@
       </div>
       <div class="a-card__meta">
         <span class="a-card__score">${line2L}</span>
-        <span class="a-card__svc">${line2R}</span>
+        <span class="a-card__svc">${esc(line2R)}</span>
       </div>
       <div class="a-card__actions">
         <button class="btn" onclick="TD.openRdv(${a.id})">📅 Rendez-vous</button>
@@ -496,7 +509,8 @@
   $("#f-occasion").addEventListener("change", (e) => { state.occasion = e.target.value; rerender(); });
   $("#f-sort").addEventListener("change", (e) => { state.sort = e.target.value; rerender(); });
   $("#f-reset").addEventListener("click", () => {
-    state.q = ""; state.metier = ""; state.region = ""; state.occasion = ""; state.sort = "pertinence";
+    state.q = ""; state.metier = ""; state.region = ""; state.dep = ""; state.occasion = ""; state.sort = "pertinence";
+    const pb = $("#f-pilote"); if (pb) pb.classList.remove("is-active");
     state.regimes.clear(); state.services.clear();
     $("#f-search").value = ""; $("#f-metier").value = ""; $("#f-region").value = ""; $("#f-occasion").value = ""; $("#f-sort").value = "pertinence";
     document.querySelectorAll(".fchip.is-on").forEach((c) => c.classList.remove("is-on"));
@@ -505,116 +519,179 @@
 
   // --- Modale ---
   const modal = $("#modal"), mTitle = $("#modalTitle"), mBody = $("#modalBody");
-  function open(title, html) { mTitle.textContent = title; mBody.innerHTML = html; modal.classList.add("is-open"); modal.setAttribute("aria-hidden", "false"); }
+  function open(title, html) {
+    mTitle.textContent = title; mBody.innerHTML = html; modal.classList.add("is-open"); modal.setAttribute("aria-hidden", "false");
+    const f = mBody.querySelector("input, select, textarea, button"); if (f) setTimeout(() => f.focus(), 30);
+  }
   function closeModal() { modal.classList.remove("is-open"); modal.setAttribute("aria-hidden", "true"); }
   modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 
-  function openRdv(x) {
-    const a = (typeof x === "number") ? byId(x) : null;
-    const nom = a ? a.nom : String(x);
-    open("Prendre rendez-vous", `
-      <p class="modal__note">Avec <strong>${nom}</strong> — artisan au Passeport de Confiance vérifié.</p>
-      <form onsubmit="return TD.sendForm(event,'rdv','${nom.replace(/'/g, "\\'")}')">
-        <div class="field"><label>Type de rendez-vous</label>
-          <select name="type" required><option>Commande sur-mesure</option><option>Dégustation</option><option>Pièce montée / événement</option><option>Chef / traiteur à domicile</option></select></div>
-        <div class="field"><label>Régime / condition particulière</label>
-          <select name="regime"><option value="">Aucun</option><option>Sans gluten</option><option>Végétarien</option><option>Végan</option><option>Halal</option><option>Casher</option><option>Sans allergène précisé</option></select></div>
-        <div class="field"><label>Date souhaitée</label><input name="date" type="date" required></div>
-        <div class="field"><label>Votre email</label><input name="email" type="email" placeholder="vous@exemple.fr" required></div>
-        <div class="field"><label>Précisez votre besoin</label><textarea name="besoin" rows="2" placeholder="Ex. : 30 parts, sans gluten…"></textarea></div>
+  const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const CONSENT = `<label class="consent"><input type="checkbox" name="consent" required> J'accepte que ces informations soient utilisées pour traiter ma demande et transmises à l'établissement concerné. <a href="#confidentialite" onclick="TD.openPrivacy();return false;">En savoir plus</a></label>`;
+  const opts = (arr, empty) => (empty ? `<option value="">${empty}</option>` : "") + arr.map((v) => `<option>${esc(v)}</option>`).join("");
+
+  // Demande de rendez-vous (besoin + créneau) adressée à UN établissement identifié.
+  function openRdv(id) {
+    const a = byId(id);
+    if (!a) { goAnnuaire(); return; }
+    open("Demander un rendez-vous", `
+      <p class="modal__note">Avec <strong>${esc(a.nom)}</strong> — ${esc(a.metier)}${a.ville ? " · " + esc(a.ville) : ""}${a.siren ? ` · SIREN ${esc(a.siren)}` : ""}.</p>
+      ${a.disponibilites ? `<p class="modal__note">🕑 Disponibilités indiquées : <b>${esc(a.disponibilites)}</b></p>` : ""}
+      <form onsubmit="return TD.sendForm(event,'rdv',${a.id})">
+        <div class="field"><label for="rdv-type">Objet de la demande</label><select id="rdv-type" name="type" required>${opts(TYPES_RDV)}</select></div>
+        <div class="field-row">
+          <div class="field"><label for="rdv-date">Date souhaitée</label><input id="rdv-date" name="date" type="date" min="${today()}" required></div>
+          <div class="field"><label for="rdv-creneau">Créneau</label><select id="rdv-creneau" name="creneau">${opts(CRENEAUX)}</select></div>
+        </div>
+        <div class="field"><label for="rdv-regime">Régime / allergie à signaler</label><select id="rdv-regime" name="regime"><option value="">Aucun</option>${opts(REGIMES.filter((r) => r !== "Bio").concat(["Allergie (précisée dans le besoin)"]))}</select></div>
+        <div class="field"><label for="rdv-besoin">Votre besoin</label><textarea id="rdv-besoin" name="besoin" rows="3" minlength="10" required placeholder="Ex. : entremets pour 12 personnes, sans gluten, à retirer samedi matin."></textarea></div>
+        <div class="field-row">
+          <div class="field"><label for="rdv-email">Votre email</label><input id="rdv-email" name="email" type="email" placeholder="vous@exemple.fr" required></div>
+          <div class="field"><label for="rdv-tel">Téléphone (facultatif)</label><input id="rdv-tel" name="tel" type="tel" placeholder="06 12 34 56 78"></div>
+        </div>
+        ${CONSENT}
         <button class="btn" type="submit">Envoyer la demande</button>
+        <p class="modal__note">Phase pilote : votre demande est transmise à l'établissement par l'équipe Terroir Direct. Vous recevez un <b>code de suivi</b> pour connaître sa réponse.</p>
       </form>`);
   }
-  function openProfil(nom) {
-    const a = ARTISANS.find((x) => x.nom === nom) || {};
-    const esc = nom.replace(/'/g, "\\'");
-    open(nom, `
-      <p class="modal__note">${a.metier || ""} · ${a.ville || ""} (${a.region || ""})</p>
-      <p style="margin:6px 0 2px">${a.specialite || ""}</p>
-      <div class="modal__ok" style="text-align:left;background:#f3efe4;color:var(--ink)">
-        <strong>Passeport de Confiance</strong>
-        <ul style="margin:8px 0 0 18px;font-size:14px;line-height:1.7">
-          <li>Agrément sanitaire : ${a.agrement ? "vérifié ✓" : "en cours"}</li>
-          <li>Labels : ${(a.labels || []).join(", ") || "—"}</li>
-          <li>Régimes : ${(a.regimes || []).join(", ") || "—"}</li>
-          <li>Services : ${(a.services || []).join(", ") || "—"}</li>
-          <li>Note : ${a.note ? a.note.toFixed(1) + "/5 (" + a.avis + " avis)" : "—"}</li>
-          <li>Score Terroir : ${a.score || "—"}/100 · ${a.dist === 0 ? "à domicile" : (a.dist + " km")}</li>
-        </ul>
-      </div>
-      <button class="btn" onclick="TD.openRdv('${esc}')">📅 Prendre rendez-vous</button>`);
-  }
   function openClaim() {
+    const metiers = (FACET_METIERS.length ? FACET_METIERS : [...new Set(ARTISANS.map((a) => a.metier))].sort());
     open("Inscrire mon établissement", `
-      <p class="modal__note">Rejoignez l'annuaire vérifié de Terroir Direct.</p>
-      <form onsubmit="return TD.sendForm(event,'inscription','')">
-        <div class="field"><label>Nom de l'établissement</label><input name="etablissement" required></div>
-        <div class="field"><label>Métier</label><select name="metier">${[...new Set(ARTISANS.map((a) => a.metier))].sort().map((m) => `<option>${m}</option>`).join("")}</select></div>
-        <div class="field"><label>N° d'agrément sanitaire (si applicable)</label><input name="agrement" placeholder="FR 00 000 000 CE"></div>
-        <div class="field"><label>Email professionnel</label><input name="email" type="email" required></div>
+      <p class="modal__note">Rejoignez l'annuaire vérifié de Terroir Direct. Nous rapprochons votre demande du répertoire SIRENE avant publication.</p>
+      <form onsubmit="return TD.sendForm(event,'inscription',null)">
+        <div class="field"><label for="ins-nom">Nom de l'établissement</label><input id="ins-nom" name="etablissement" required></div>
+        <div class="field-row">
+          <div class="field"><label for="ins-siren">SIREN (9 chiffres)</label><input id="ins-siren" name="siren" inputmode="numeric" pattern="[0-9 ]{9,11}" placeholder="123 456 789"></div>
+          <div class="field"><label for="ins-metier">Métier</label><select id="ins-metier" name="metier">${opts(metiers)}</select></div>
+        </div>
+        <div class="field"><label for="ins-agr">N° d'agrément sanitaire (si applicable)</label><input id="ins-agr" name="agrement" placeholder="FR 60 000 000 CE"></div>
+        <div class="field"><label for="ins-email">Email professionnel</label><input id="ins-email" name="email" type="email" required></div>
+        ${CONSENT}
         <button class="btn" type="submit">Demander mon référencement</button>
       </form>`);
   }
+  // Suivi d'une demande par son code (sans compte)
+  function openSuivi(code) {
+    open("Suivre ma demande", `
+      <p class="modal__note">Saisissez le code reçu après l'envoi de votre demande (format TD-XXXX-XXXX).</p>
+      <form onsubmit="return TD.checkSuivi(event)">
+        <div class="field"><label for="suivi-code">Code de suivi</label><input id="suivi-code" name="code" required pattern="[Tt][Dd]-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}" value="${esc(code || "")}" placeholder="TD-AB12-CD34" autocomplete="off"></div>
+        <button class="btn" type="submit">Voir l'état</button>
+      </form>
+      <div id="suiviOut" aria-live="polite"></div>`);
+    if (code) checkSuivi(null);
+  }
+  async function checkSuivi(e) {
+    if (e) e.preventDefault();
+    const out = $("#suiviOut"), code = ($("#suivi-code").value || "").trim().toUpperCase();
+    out.innerHTML = `<p class="modal__note">Recherche…</p>`;
+    try {
+      const d = await fetch("/api/rdv/suivi?code=" + encodeURIComponent(code)).then((r) => r.json());
+      if (!d.ok) throw new Error(d.error || "Erreur");
+      if (!d.found) { out.innerHTML = `<div class="modal__ok modal__ok--warn">Aucune demande ne correspond à ce code.</div>`; return false; }
+      const it = d.item;
+      out.innerHTML = `<div class="modal__ok ${it.statut === "refusee" ? "modal__ok--warn" : ""}" style="text-align:left">
+        <b>${esc(it.artisan)}</b> — ${esc(it.type || "demande")}<br>
+        Date souhaitée : ${esc(it.date_souhaitee || "—")}${it.creneau ? " (" + esc(it.creneau) + ")" : ""}<br>
+        État : <b>${esc(it.libelle)}</b>${it.reponse ? `<br>Message de l'artisan : « ${esc(it.reponse)} »` : ""}</div>`;
+    } catch (err) {
+      out.innerHTML = `<div class="modal__ok modal__ok--warn">⚠ ${esc(err.message || err)}</div>`;
+    }
+    return false;
+  }
+  function openPrivacy() {
+    open("Données personnelles & mentions", `
+      <div class="legal">
+        <p><b>Éditeur :</b> projet étudiant du Groupe 3 (FISA 4 Alimentation & Santé, UniLaSalle Beauvais), réalisé dans le cadre du concours Uni4Challenge 2026-2027. Site non commercial.</p>
+        <p><b>Données des entreprises :</b> nom, adresse, activité (NAF), taille, date de création et mention Bio proviennent du répertoire SIRENE de l'INSEE, via l'API publique « Recherche d'entreprises » (data.gouv.fr), sous Licence Ouverte. Les établissements ayant demandé la non-diffusion de leurs données ne sont pas affichés. Les compléments (téléphone, horaires, disponibilités, services) sont fournis par l'établissement et publiés après vérification.</p>
+        <p><b>Vos données :</b> lors d'une demande de rendez-vous, d'une inscription ou d'une modification, nous collectons uniquement ce que vous saisissez (email, téléphone facultatif, besoin) afin de traiter la demande et de la transmettre à l'établissement concerné (base : votre consentement). Elles ne sont ni revendues ni utilisées à des fins publicitaires, et sont supprimées au plus tard 12 mois après la demande.</p>
+        <p><b>Vos droits :</b> accès, rectification, effacement et retrait du consentement à tout moment via la messagerie du site (bouton 💬). Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
+        <p><b>Hébergement :</b> Cloudflare (Workers et base D1). Cartes © contributeurs OpenStreetMap. Photos d'illustration : Unsplash.</p>
+      </div>
+      <button class="btn" onclick="TD.closeModal()">Fermer</button>`);
+  }
+  function pilote() {
+    const b = $("#f-pilote");
+    state.dep = state.dep ? "" : "60";
+    if (b) b.classList.toggle("is-active", !!state.dep);
+    rerender();
+  }
 
   // Envoi réel vers l'API (D1). Repli propre si l'API est indisponible (ex. aperçu local).
-  async function sendForm(e, kind, artisan) {
+  async function sendForm(e, kind, id) {
     e.preventDefault();
     const form = e.target;
     const btn = form.querySelector("button[type=submit]");
     if (btn) { btn.disabled = true; btn.textContent = "Envoi…"; }
     const data = {};
-    form.querySelectorAll("[name]").forEach((el) => { data[el.name] = el.value; });
-    if (artisan) data.artisan = artisan;
+    form.querySelectorAll("[name]").forEach((el) => { data[el.name] = el.type === "checkbox" ? el.checked : el.value; });
+    if (kind === "rdv") { const a = byId(id); data.artisan = a ? a.nom : ""; if (a && a.siren) data.siren = a.siren; }
     const endpoint = kind === "rdv" ? "/api/rdv" : "/api/inscription";
     try {
       const res = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
       const out = await res.json().catch(() => ({}));
       if (res.ok && out.ok) {
-        mBody.innerHTML = `<div class="modal__ok">✓ Demande enregistrée (n°${out.id}).<br>${kind === "rdv" ? "L'artisan vous répondra par email." : "Nous revenons vers vous pour vérifier votre établissement."}</div>
-          <button class="btn" onclick="TD.closeModal()">Fermer</button>`;
+        mBody.innerHTML = kind === "rdv"
+          ? `<div class="modal__ok">✓ Demande envoyée.<br>Votre code de suivi : <b class="code">${esc(out.code)}</b><br><span style="font-weight:400">Notez-le : il permet de connaître la réponse de l'artisan.</span></div>
+             <button class="btn" onclick="TD.openSuivi('${esc(out.code)}')">Suivre ma demande</button> <button class="btn btn--ghost" onclick="TD.closeModal()">Fermer</button>`
+          : `<div class="modal__ok">✓ Demande enregistrée (n°${esc(out.id)}).<br>Nous vérifions votre établissement au répertoire SIRENE puis revenons vers vous.</div>
+             <button class="btn" onclick="TD.closeModal()">Fermer</button>`;
       } else {
         throw new Error(out.error || "Erreur");
       }
     } catch (err) {
-      mBody.innerHTML = `<div class="modal__ok" style="background:#fff4e6;color:#8a5a00">⚠ Envoi impossible pour le moment (${String(err.message || err)}).<br>Réessayez plus tard.</div>
-        <button class="btn" onclick="TD.closeModal()">Fermer</button>`;
+      if (btn) { btn.disabled = false; btn.textContent = "Réessayer"; }
+      let w = form.querySelector(".form-err"); if (!w) { w = document.createElement("p"); w.className = "form-err"; w.setAttribute("role", "alert"); form.appendChild(w); }
+      w.textContent = "⚠ Envoi impossible : " + String(err.message || err);
     }
     return false;
   }
 
   function openEdit(id) {
     const a = byId(id); if (!a) return; ensureEnriched(a);
-    open("Proposer une modification", `
-      <p class="modal__note">Pour <strong>${a.nom}</strong>. Renseignez seulement ce que vous souhaitez modifier. Un administrateur validera avant publication.</p>
-      <form onsubmit="return TD.sendModif(event, ${id})">
-        <div class="field"><label>Photo — URL de votre site / réseau</label><input name="photo" type="url" placeholder="https://votre-site.fr/photo.jpg"></div>
-        <div class="field"><label>Description</label><textarea name="description" rows="2" placeholder="${a.specialite}"></textarea></div>
-        <div class="field"><label>Téléphone</label><input name="tel" placeholder="${a.tel}"></div>
-        <div class="field"><label>Site web</label><input name="site" placeholder="${a.site}"></div>
-        <div class="field"><label>Horaires</label><input name="horaires" placeholder="${a.horaires}"></div>
-        <div class="field"><label>Adresse</label><input name="adresse" placeholder="${a.adresse}"></div>
-        <div class="field"><label>Votre email (pour vous recontacter)</label><input name="contact_email" type="email" required placeholder="vous@etablissement.fr"></div>
-        <button class="btn" type="submit">Envoyer la demande</button>
+    const checks = (name, vocab, cur) => `<div class="checks">${vocab.map((v) => `<label><input type="checkbox" name="${name}" value="${esc(v)}" ${(cur || []).includes(v) ? "checked" : ""}> ${esc(v)}</label>`).join("")}</div>`;
+    open("Compléter ma fiche", `
+      <p class="modal__note">Pour <strong>${esc(a.nom)}</strong>. Renseignez ce que vous souhaitez publier : un administrateur vérifie avant mise en ligne.</p>
+      <form onsubmit="return TD.sendModif(event, ${a.id})">
+        <div class="field"><label for="ed-spec">Spécialités</label><input id="ed-spec" name="specialite" maxlength="200" placeholder="Ex. : pain au levain, entremets, pièces montées"></div>
+        <div class="field"><label for="ed-dispo">Disponibilités pour les rendez-vous</label><input id="ed-dispo" name="disponibilites" maxlength="300" placeholder="Ex. : commandes du mardi au samedi, retrait 8h-12h ; délai 48 h"></div>
+        <fieldset class="field"><legend>Services proposés</legend>${checks("services", SERVICES, a.services)}</fieldset>
+        <fieldset class="field"><legend>Régimes proposés</legend>${checks("regimes", REGIMES, a.regimes)}</fieldset>
+        <div class="field-row">
+          <div class="field"><label for="ed-tel">Téléphone</label><input id="ed-tel" name="tel" placeholder="${esc(a.tel)}"></div>
+          <div class="field"><label for="ed-mail">Email de l'établissement</label><input id="ed-mail" name="email" type="email" placeholder="${esc(a.email)}"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="ed-site">Site web</label><input id="ed-site" name="site" placeholder="${esc(a.site)}"></div>
+          <div class="field"><label for="ed-hor">Horaires</label><input id="ed-hor" name="horaires" placeholder="${esc(a.horaires)}"></div>
+        </div>
+        <div class="field"><label for="ed-desc">Présentation</label><textarea id="ed-desc" name="description" rows="2" maxlength="600"></textarea></div>
+        <div class="field"><label for="ed-photo">Photo — adresse (URL) d'une image de votre site</label><input id="ed-photo" name="photo" type="url" placeholder="https://votre-site.fr/photo.jpg"></div>
+        <div class="field"><label for="ed-contact">Votre email (pour vous recontacter)</label><input id="ed-contact" name="contact_email" type="email" required placeholder="vous@etablissement.fr"></div>
+        ${CONSENT}
+        <button class="btn" type="submit">Envoyer pour validation</button>
       </form>`);
   }
   async function sendModif(e, id) {
     e.preventDefault();
     const form = e.target, btn = form.querySelector("button[type=submit]");
-    if (btn) { btn.disabled = true; btn.textContent = "Envoi…"; }
     const a = byId(id), champs = {};
-    ["photo", "description", "tel", "site", "horaires", "adresse"].forEach((k) => { const el = form.querySelector(`[name=${k}]`); if (el && el.value.trim()) champs[k] = el.value.trim(); });
+    ["specialite", "disponibilites", "photo", "description", "tel", "email", "site", "horaires"].forEach((k) => { const el = form.querySelector(`[name=${k}]`); if (el && el.value.trim()) champs[k] = el.value.trim(); });
+    ["services", "regimes"].forEach((k) => { const v = [...form.querySelectorAll(`[name=${k}]:checked`)].map((x) => x.value); if (v.length) champs[k] = v; });
     const email = form.querySelector("[name=contact_email]").value.trim();
-    if (!Object.keys(champs).length) { mBody.querySelector("button[type=submit]").disabled = false; alert("Renseignez au moins un champ à modifier."); return false; }
+    const consent = form.querySelector("[name=consent]").checked;
+    let w = form.querySelector(".form-err");
+    const fail = (msg) => { if (!w) { w = document.createElement("p"); w.className = "form-err"; w.setAttribute("role", "alert"); form.appendChild(w); } w.textContent = "⚠ " + msg; if (btn) { btn.disabled = false; btn.textContent = "Envoyer pour validation"; } };
+    if (!Object.keys(champs).length) { fail("Renseignez au moins une information à publier."); return false; }
+    if (btn) { btn.disabled = true; btn.textContent = "Envoi…"; }
     try {
-      const res = await fetch("/api/modification", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ artisan_id: id, artisan_nom: a ? a.nom : "", email, champs }) });
+      const res = await fetch("/api/modification", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ artisan_id: id, artisan_nom: a ? a.nom : "", email, consent, champs }) });
       const out = await res.json().catch(() => ({}));
       if (res.ok && out.ok) {
-        mBody.innerHTML = `<div class="modal__ok">✓ Demande de modification envoyée (n°${out.id}).<br>Elle sera publiée après validation d'un administrateur.</div><button class="btn" onclick="TD.closeModal()">Fermer</button>`;
+        mBody.innerHTML = `<div class="modal__ok">✓ Informations envoyées (n°${esc(out.id)}).<br>Elles seront publiées après vérification par un administrateur.</div><button class="btn" onclick="TD.closeModal()">Fermer</button>`;
       } else throw new Error(out.error || "Erreur");
-    } catch (err) {
-      mBody.innerHTML = `<div class="modal__ok" style="background:#fff4e6;color:#8a5a00">⚠ Envoi impossible (${String(err.message || err)}).</div><button class="btn" onclick="TD.closeModal()">Fermer</button>`;
-    }
+    } catch (err) { fail("Envoi impossible : " + String(err.message || err)); }
     return false;
   }
 
@@ -653,40 +730,39 @@
 
   function renderArtisanPage(a) {
     const dist = a.dist === 0 ? "à domicile" : a.dist + " km";
-    const esc = a.nom.replace(/'/g, "\\'");
-    const tags = (arr, cls) => (arr.length ? arr.map((x) => `<span class="tag${cls || ""}">${x}</span>`).join("") : "—");
+    const tags = (arr, cls) => (arr.length ? arr.map((x) => `<span class="tag${cls || ""}">${esc(x)}</span>`).join("") : "—");
     const reviewsHTML = (a.reviews || []).map((rv) =>
-      `<div class="rev"><div class="rev__head"><b>${rv.auteur}</b><span class="rev__stars">${stars(rv.note)}</span></div><p>${rv.texte}</p></div>`).join("");
+      `<div class="rev"><div class="rev__head"><b>${esc(rv.auteur)}</b><span class="rev__stars">${stars(rv.note)}</span></div><p>${esc(rv.texte)}</p></div>`).join("");
     const todo = `<span class="muted">À compléter par l'établissement</span>`;
     const rateLine = a.note ? `<b>${stars(a.note)}</b> ${a.note.toFixed(1)}/5 · ${a.avis} avis` : `<span class="muted">Pas encore d'avis</span>`;
     const badgeHead = a.real
-      ? `<span class="badge badge--ok">✓ Entreprise vérifiée</span>`
+      ? `<span class="badge badge--ok">✓ Entreprise vérifiée</span>${a._edited ? ' <span class="badge badge--pro">Fiche complétée</span>' : ""}`
       : `<span class="badge ${a.agrement ? "badge--ok" : "badge--wait"}">${a.agrement ? "✓ Vérifié" : "Vérif. en cours"}</span>`;
     const passRows = a.real
-      ? `<li><span>SIREN (INSEE)</span><b>${a.siren}</b></li>
-         <li><span>Activité (NAF)</span><b>${a.naf || "—"}</b></li>
+      ? `<li><span>SIREN (INSEE)</span><b><a href="https://annuaire-entreprises.data.gouv.fr/entreprise/${esc(a.siren)}" target="_blank" rel="noopener">${esc(a.siren)}</a></b></li>
+         <li><span>Activité (NAF)</span><b>${esc(a.naf || "—")}</b></li>
          <li><span>Taille</span><b>${a.effEtiq || "non renseignée"}</b></li>
          ${a.date_creation ? `<li><span>Créée en</span><b>${String(a.date_creation).slice(0, 4)}</b></li>` : ""}
          <li><span>Bio (Agence Bio)</span><b>${a.bio ? "Oui ✓" : "—"}</b></li>`
       : `<li><span>Agrément sanitaire</span><b>${a.agrement ? "Vérifié ✓" : "En cours"}</b></li>
          <li><span>Score Terroir</span><b>${a.score}/100</b></li>
          <li><span>Note clients</span><b>${a.note.toFixed(1)}/5 · ${a.avis} avis</b></li>`;
-    const telB = a.tel ? `<a href="tel:${a.tel.replace(/\s/g, "")}">${a.tel}</a>` : todo;
-    const mailB = a.email ? `<a href="mailto:${a.email}">${a.email}</a>` : todo;
-    const siteB = a.site ? `<a href="https://${a.site.replace(/^https?:\/\//, "")}" target="_blank" rel="noopener">${a.site}</a>` : todo;
+    const telB = a.tel ? `<a href="tel:${esc(a.tel.replace(/[^+0-9]/g, ""))}">${esc(a.tel)}</a>` : todo;
+    const mailB = a.email ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : todo;
+    const siteB = a.site ? `<a href="https://${esc(a.site.replace(/^https?:\/\//, ""))}" target="_blank" rel="noopener">${esc(a.site)}</a>` : todo;
     page.innerHTML = `<div class="wrap">
       <button class="ap-back" onclick="TD.goAnnuaire()">← Retour à l'annuaire</button>
-      <div class="ap-cover"><img src="${a.photo}" alt="${a.metier}"><span class="ap-cover__cap">Photo d'illustration</span></div>
+      <div class="ap-cover"><img src="${esc(a.photo)}" alt="${esc(a.metier)}"><span class="ap-cover__cap">Photo d'illustration</span></div>
       <div class="ap-head">
         <div>
-          <h1 class="ap-title">${a.nom}</h1>
-          <div class="ap-job">${a.metier}${a.ville ? " · " + a.ville : ""}${a.region ? " (" + a.region + ")" : ""}</div>
-          <p class="ap-spec">${a.specialite}</p>
+          <h1 class="ap-title">${esc(a.nom)}</h1>
+          <div class="ap-job">${esc(a.metier)}${a.ville ? " · " + esc(a.ville) : ""}${a.region ? " (" + esc(a.region) + ")" : ""}</div>
+          <p class="ap-spec">${esc(a.specialite)}</p>
           <div class="ap-rate">${rateLine}</div>
         </div>
         ${badgeHead}
       </div>
-      <p class="ap-desc">${a.description}</p>
+      <p class="ap-desc">${esc(a.description)}</p>
       <div class="ap-grid">
         <div class="ap-panel">
           <h3>${a.real ? "Informations vérifiées" : "Passeport de Confiance"}</h3>
@@ -694,24 +770,25 @@
           <h3 style="margin-top:18px">Labels</h3><div class="ap-tags">${tags(a.labels)}</div>
           <h3 style="margin-top:18px">Régimes proposés</h3><div class="ap-tags">${a.regimes.length ? tags(a.regimes, " tag--diet") : todo}</div>
           <h3 style="margin-top:18px">Services</h3><div class="ap-tags">${a.services.length ? tags(a.services) : todo}</div>
-          <div class="ap-cta"><button class="btn" onclick="TD.openRdv(${a.id})">📅 Prendre rendez-vous</button></div>
+          <h3 style="margin-top:18px">Disponibilités</h3><p class="ap-dispo">${a.disponibilites ? esc(a.disponibilites) : todo}</p>
+          <div class="ap-cta"><button class="btn" onclick="TD.openRdv(${a.id})">📅 Demander un rendez-vous</button></div>
         </div>
         <div class="ap-side">
           <div class="ap-panel">
             <h3>Contact &amp; infos</h3>
             <ul class="ap-rows">
-              <li><span>Adresse</span><b>${a.adresse || todo}</b></li>
+              <li><span>Adresse</span><b>${a.adresse ? esc(a.adresse) : todo}</b></li>
               <li><span>Téléphone</span><b>${telB}</b></li>
               <li><span>Email</span><b>${mailB}</b></li>
               <li><span>Site</span><b>${siteB}</b></li>
-              <li><span>Horaires</span><b>${a.horaires || todo}</b></li>
+              <li><span>Horaires</span><b>${a.horaires ? esc(a.horaires) : todo}</b></li>
             </ul>
             <div class="ap-cta">
-              ${a.tel ? `<a class="btn" href="tel:${a.tel.replace(/\s/g, "")}">📞 Appeler</a>` : ""}
-              ${a.email ? `<a class="btn btn--ghost" href="mailto:${a.email}">✉ Email</a>` : ""}
+              ${a.tel ? `<a class="btn" href="tel:${esc(a.tel.replace(/[^+0-9]/g, ""))}">📞 Appeler</a>` : ""}
+              ${a.email ? `<a class="btn btn--ghost" href="mailto:${esc(a.email)}">✉ Email</a>` : ""}
               <button class="btn btn--ghost" onclick="TD.share(${a.id})">🔗 Partager</button>
             </div>
-            <p class="ap-editline">Vous gérez cet établissement&nbsp;? <button class="linklike" onclick="TD.openEdit(${a.id})">✏️ Compléter / modifier les infos</button> (validé par un administrateur)</p>
+            <p class="ap-editline">Vous gérez cet établissement&nbsp;? <button class="linklike" onclick="TD.openEdit(${a.id})">✏️ Compléter ma fiche (disponibilités, services…)</button> — publiée après vérification</p>
           </div>
           <div class="ap-panel">
             <h3>Où le trouver</h3>
@@ -731,7 +808,7 @@
     if (typeof L !== "undefined" && c) {
       miniMap = L.map("miniMap", { scrollWheelZoom: false, zoomControl: true }).setView(c, 12);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap", maxZoom: 18 }).addTo(miniMap);
-      L.marker(c).addTo(miniMap).bindPopup(a.nom);
+      L.marker(c).addTo(miniMap).bindPopup(esc(a.nom));
     }
   }
 
@@ -743,12 +820,14 @@
       if (!a && serverMode) a = await fetchOne(id);
       if (a) { ensureEnriched(a); renderArtisanPage(a); page.hidden = false; document.body.classList.add("detail-open"); window.scrollTo(0, 0); return; }
     }
+    if (h === "#suivi" || h.indexOf("#suivi/") === 0) { openSuivi(decodeURIComponent(h.slice(7))); }
+    if (h === "#confidentialite") openPrivacy();
     page.hidden = true; document.body.classList.remove("detail-open");
     if (miniMap) { miniMap.remove(); miniMap = null; }
   }
   window.addEventListener("hashchange", route);
 
-  window.TD = { openRdv, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire, loadMore, share, openEdit, sendModif, near };
+  window.TD = { openRdv, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire, loadMore, share, openEdit, sendModif, near, openSuivi, checkSuivi, openPrivacy, pilote };
   initMap();
   render();
   route();

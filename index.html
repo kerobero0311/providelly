@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Terroir Direct — Les artisans de bouche vérifiés, près de chez vous</title>
-<meta name="description" content="Terroir Direct relie les particuliers aux artisans de bouche vérifiés : découvrir, réserver un rendez-vous et commander en circuit court, en toute confiance.">
+<meta name="description" content="Terroir Direct relie les particuliers aux artisans de bouche vérifiés au répertoire SIRENE : trouver un boulanger, un boucher ou un traiteur près de chez soi et lui demander un rendez-vous ou une commande sur-mesure.">
 <meta name="theme-color" content="#2f5d3a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5d3a'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23c6803f' font-family='Georgia,serif'%3E%E2%97%97%3C/text%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Terroir Direct — Les artisans de bouche vérifiés, près de chez vous">
-<meta property="og:description" content="Trouvez un artisan de l'alimentaire vérifié (SIREN, labels), réservez un rendez-vous ou commandez en circuit court.">
+<meta property="og:description" content="Trouvez un artisan de bouche vérifié (SIREN, Bio) près de chez vous et demandez-lui un rendez-vous ou une commande sur-mesure, avec un code de suivi.">
 <meta property="og:site_name" content="Terroir Direct">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,6 +30,7 @@
       <a href="#passeport">Passeport de confiance</a>
       <a href="#annuaire">Annuaire</a>
       <a href="#artisans">Pour les artisans</a>
+      <a href="#suivi" onclick="TD.openSuivi();return false;">Suivre ma demande</a>
     </nav>
     <a href="#annuaire" class="btn btn--sm">Trouver un artisan</a>
   </div>
@@ -42,9 +43,9 @@
   <!-- HERO -->
   <section class="hero">
     <div class="wrap hero__inner">
-      <p class="eyebrow">Circuit court · Confiance vérifiée · Rendez-vous</p>
+      <p class="eyebrow">Métiers de bouche · Confiance vérifiée · Rendez-vous</p>
       <h1 class="hero__title">Les artisans de bouche <em>vérifiés</em>,<br>près de chez vous.</h1>
-      <p class="hero__lead">Trouvez un boulanger, un boucher, un charcutier-traiteur ou un chef — <strong>vérifié par des données officielles</strong> — puis réservez un créneau ou commandez en circuit court. Un seul endroit, en toute confiance.</p>
+      <p class="hero__lead">Trouvez un boulanger, un boucher, un charcutier-traiteur ou un pâtissier — <strong>vérifié au registre officiel des entreprises</strong> — puis demandez-lui un rendez-vous ou une commande sur-mesure, en quelques minutes.</p>
       <form class="search" id="searchBar" onsubmit="return TD.search(event)">
         <div class="search__field">
           <label for="q-metier">Métier</label>
@@ -59,8 +60,8 @@
         <button class="btn" type="submit">Rechercher</button>
       </form>
       <ul class="hero__proof">
-        <li><strong>100 %</strong> des artisans au statut vérifié</li>
-        <li><strong>Agrément sanitaire</strong> &amp; labels affichés</li>
+        <li><strong>SIREN</strong> vérifié pour chaque entreprise</li>
+        <li><strong>Code de suivi</strong> pour chaque demande</li>
         <li><strong>0 €</strong> pour les particuliers</li>
       </ul>
     </div>
@@ -70,7 +71,7 @@
   <section class="section" id="concept">
     <div class="wrap">
       <h2 class="section__title">Un seul endroit, trois usages</h2>
-      <p class="section__sub">Là où les autres font <em>soit</em> de la vente, <em>soit</em> de l'événementiel, Terroir Direct réunit tout autour de la confiance.</p>
+      <p class="section__sub">Là où les autres font <em>soit</em> de la vente en ligne, <em>soit</em> de l'événementiel, Terroir Direct relie directement le client et l'artisan de bouche de son quartier.</p>
       <div class="cards3">
         <article class="use">
           <div class="use__ico" aria-hidden="true">🔎</div>
@@ -80,12 +81,12 @@
         <article class="use">
           <div class="use__ico" aria-hidden="true">📅</div>
           <h3>Réserver</h3>
-          <p>Prenez <strong>rendez-vous</strong> : commande sur-mesure, dégustation, pièce montée, chef ou traiteur pour un événement.</p>
+          <p>Demandez un <strong>rendez-vous</strong> : commande sur-mesure, dégustation, pièce montée, traiteur pour un événement. L'artisan accepte ou décline.</p>
         </article>
         <article class="use">
           <div class="use__ico" aria-hidden="true">🧺</div>
-          <h3>Commander</h3>
-          <p>Achetez en <strong>circuit court</strong> directement auprès de l'artisan, avec l'origine et la distance affichées.</p>
+          <h3>Retirer en boutique</h3>
+          <p>Votre commande se prépare et se <strong>retire chez l'artisan</strong>, en circuit court : pas d'intermédiaire, pas de commission sur le panier.</p>
         </article>
       </div>
     </div>
@@ -97,16 +98,17 @@
       <div class="passeport__text">
         <p class="eyebrow eyebrow--light">L'innovation Terroir Direct</p>
         <h2 class="section__title section__title--light">Le Passeport de Confiance</h2>
-        <p class="passeport__lead">Chaque artisan est <strong>vérifié par des données officielles</strong>, pas par de simples avis. Nous rassemblons et affichons ce que personne ne centralise aujourd'hui :</p>
+        <p class="passeport__lead">Chaque fiche s'appuie sur des <strong>données officielles</strong>, pas sur de simples avis. Ce qui est déjà vérifié aujourd'hui :</p>
         <ul class="checklist">
-          <li><strong>Agrément sanitaire CE</strong> — numéro vérifié pour la transformation alimentaire.</li>
-          <li><strong>Labels de qualité</strong> — Bio, Label Rouge, AOP/AOC, MOF, Collège Culinaire.</li>
-          <li><strong>Statut d'entreprise</strong> — existence &amp; santé via les registres (Infogreffe / INSEE).</li>
-          <li><strong>Score Terroir</strong> — part de circuit court et distance à l'assiette.</li>
+          <li><strong>Existence de l'entreprise</strong> — SIREN, activité (NAF), date de création et taille, issus du répertoire SIRENE de l'INSEE.</li>
+          <li><strong>Certification Bio</strong> — mention issue de l'annuaire de l'Agence Bio.</li>
+          <li><strong>Infos complétées par l'artisan</strong> — disponibilités, services, horaires : publiées après vérification par l'équipe.</li>
         </ul>
+        <p class="passeport__lead" style="margin-top:14px">En cours d'intégration (feuille de route) : <strong>agrément sanitaire CE</strong> (liste officielle des établissements agréés), <strong>Label Rouge et AOP</strong> (INAO) et un <strong>Score Terroir</strong> (part de circuit court).</p>
         <p class="passeport__note">Résultat : la confiance devient <strong>vérifiable</strong>, pas déclarative.</p>
       </div>
-      <aside class="passport-card" aria-label="Exemple de passeport de confiance">
+      <aside class="passport-card" aria-label="Exemple illustratif de passeport de confiance">
+        <p class="passport-card__ex">Exemple illustratif (cible du Passeport complet)</p>
         <div class="passport-card__head">
           <div>
             <p class="passport-card__name">Maison Lefèvre</p>
@@ -115,12 +117,12 @@
           <span class="verified" title="Artisan vérifié">✓ Vérifié</span>
         </div>
         <ul class="passport-card__rows">
-          <li><span>Agrément sanitaire CE</span><b>FR 60 057 001 CE</b></li>
+          <li><span>Agrément sanitaire CE</span><b>FR 60 xxx xxx CE</b></li>
           <li><span>Labels</span><b>Bio · Label Rouge</b></li>
           <li><span>Statut Infogreffe</span><b>Actif — 2008</b></li>
           <li><span>Score Terroir</span><b class="score">92 / 100</b></li>
         </ul>
-        <button class="btn btn--block" onclick="TD.openRdv('Maison Lefèvre')">📅 Prendre rendez-vous</button>
+        <a class="btn btn--block" href="#annuaire">🔎 Voir les vrais artisans</a>
       </aside>
     </div>
   </section>
@@ -130,9 +132,9 @@
     <div class="wrap">
       <h2 class="section__title">Comment ça marche</h2>
       <ol class="steps">
-        <li><span class="steps__n">1</span><h3>Cherchez</h3><p>Choisissez un métier et une ville. L'annuaire n'affiche que des artisans au statut vérifié.</p></li>
-        <li><span class="steps__n">2</span><h3>Vérifiez</h3><p>Consultez le Passeport de Confiance : agrément, labels, statut, score terroir.</p></li>
-        <li><span class="steps__n">3</span><h3>Réservez ou commandez</h3><p>Prenez un rendez-vous ou passez commande en circuit court, directement avec l'artisan.</p></li>
+        <li><span class="steps__n">1</span><h3>Cherchez</h3><p>Choisissez un métier et une ville, ou « Autour de moi ». Chaque entreprise affichée existe au registre SIRENE.</p></li>
+        <li><span class="steps__n">2</span><h3>Vérifiez</h3><p>Consultez la fiche : SIREN, activité, Bio, disponibilités et services renseignés par l'artisan.</p></li>
+        <li><span class="steps__n">3</span><h3>Demandez</h3><p>Décrivez votre besoin, choisissez une date : vous recevez un code pour suivre la réponse (acceptée ou déclinée).</p></li>
       </ol>
     </div>
   </section>
@@ -141,7 +143,7 @@
   <section class="section section--soft" id="annuaire">
     <div class="wrap">
       <h2 class="section__title">L'annuaire vérifié</h2>
-      <p class="section__sub">Les petits artisans de la transformation agroalimentaire — ceux qui ont le plus besoin de visibilité. Filtrez par métier, région, régime alimentaire et services. Données de démonstration (artisans fictifs).</p>
+      <p class="section__sub" id="annuaireSub">Aperçu hors ligne : artisans fictifs de démonstration. En ligne, l'annuaire affiche les entreprises réelles du répertoire SIRENE.</p>
 
       <div class="filterbar">
         <div class="filterbar__search">
@@ -149,6 +151,7 @@
           <input id="f-search" type="search" placeholder="Rechercher : nom, spécialité, ville…" autocomplete="off" aria-label="Recherche libre">
         </div>
         <button type="button" id="f-near" class="btn btn--ghost btn--sm" onclick="TD.near()" title="Trier par proximité">📍 Autour de moi</button>
+        <button type="button" id="f-pilote" class="btn btn--ghost btn--sm" onclick="TD.pilote()" title="Limiter au territoire pilote du projet">🧭 Pilote : Oise</button>
         <select id="f-metier" aria-label="Métier">
           <option value="">Tous les métiers</option>
         </select>
@@ -202,11 +205,11 @@
     <div class="wrap pro">
       <div class="pro__text">
         <h2 class="section__title">Vous êtes artisan de bouche&nbsp;?</h2>
-        <p>Dans un marché sous tension (près de 70 000 défaillances d'entreprises en France en 2025), sécuriser et renouveler sa clientèle est vital. Terroir Direct vous donne un canal direct vers les particuliers — <strong>sans intermédiaire opaque</strong>.</p>
+        <p>Dans un marché sous tension (près de 70 000 défaillances d'entreprises en France en 2025), sécuriser et renouveler sa clientèle est vital. Terroir Direct vous donne un canal direct vers les particuliers — <strong>gratuit et sans commission</strong> pendant la phase pilote.</p>
         <ul class="checklist checklist--dark">
-          <li>Un profil au Passeport de Confiance qui vous distingue.</li>
-          <li>Des rendez-vous et commandes en circuit court.</li>
-          <li>Mise en avant locale et transparence d'origine.</li>
+          <li>Votre fiche existe déjà (données SIRENE) : complétez-la en 2 minutes — disponibilités, services, horaires.</li>
+          <li>Des demandes de rendez-vous qualifiées (besoin, date, créneau) au lieu d'appels à toute heure.</li>
+          <li>Vous acceptez ou déclinez : le client suit la réponse avec son code.</li>
         </ul>
         <a href="#" class="btn" onclick="TD.openClaim();return false;">Inscrire mon établissement</a>
       </div>
@@ -225,7 +228,7 @@
       <span class="brand brand--foot"><span class="brand__mark" aria-hidden="true">◗</span> Terroir&nbsp;Direct</span>
       <p class="foot__tag">Les artisans de bouche vérifiés, près de chez vous.</p>
     </div>
-    <p class="foot__legal">Projet étudiant — Groupe 3, FISA4 Alimentation &amp; Santé, UniLaSalle Beauvais. Données d'artisans de démonstration. Fondé sur la veille marché (filière alimentaire).</p>
+    <p class="foot__legal">Projet étudiant — Groupe 3, FISA4 Alimentation &amp; Santé, UniLaSalle Beauvais (Uni4Challenge 2026-2027). Entreprises : répertoire SIRENE (INSEE, Licence Ouverte). <a href="#confidentialite" onclick="TD.openPrivacy();return false;">Données personnelles &amp; mentions</a> · <a href="#suivi" onclick="TD.openSuivi();return false;">Suivre ma demande</a></p>
   </div>
 </footer>
 
