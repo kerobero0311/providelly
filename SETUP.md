@@ -61,5 +61,11 @@ Schéma complet dans `schema.sql`. Tables : `artisans_reels`, `demandes_rdv`, `i
 wrangler d1 execute terroir-direct --remote --file=schema.sql   REM (ré)initialiser le schéma
 ```
 
+**Mise à jour v0.4 (suivi des RDV) — base existante, une seule fois, AVANT `deploy.bat` :**
+```
+wrangler d1 execute terroir-direct --remote --file=migrations/0002_suivi_rdv.sql
+```
+Ajoute les colonnes `siren`, `creneau`, `tel`, `code`, `reponse`, `consentement`, `maj_le` (demandes) et `siren` (inscriptions). Sans elle, les nouvelles demandes de RDV échouent. Ne pas l'exécuter sur une base neuve créée avec le `schema.sql` actuel.
+
 ## 7. Dossier PPI
-Les livrables du cours (veille, cadrage, QQOQCP) sont dans `docs/ppi/` (non publiés sur le web).
+Les rendus du cours, adaptés à Terroir Direct (dossier de pilotage, PPI11, PPI15, plan de veille, veille IE, pitch, déclaration IA), sont dans `docs/ppi/` (non publiés sur le web) ; voir `docs/ppi/LISEZMOI.txt`. Ils se régénèrent avec `py -I docs/ppi/_sources/build_ppi.py`.
