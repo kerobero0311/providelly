@@ -29,6 +29,7 @@ Chaque session prend **le premier lot non coché**, le réalise, coche la case, 
 
 ## À faire par le propriétaire
 
+- Rien en attente.
 
 ## Journal
 
