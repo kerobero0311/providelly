@@ -249,3 +249,27 @@ body.server-mode .facets,body.server-mode #f-occasion,body.server-mode #f-sort{d
   .passeport,.pro{grid-template-columns:1fr;gap:28px}
   .nav__links{display:none}
 }
+
+/* --- Alignement PPI : RDV avec suivi, fiche complétée, RGPD --- */
+#f-pilote.is-active{background:var(--green);color:#fff;border-color:var(--green)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media (max-width:560px){.field-row{grid-template-columns:1fr}}
+fieldset.field{border:0;padding:0;margin-inline:0}
+fieldset.field legend{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.checks label{display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--ink)}
+.consent{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--muted);margin:14px 0}
+.consent input{margin-top:3px;flex:none}
+.consent a{color:var(--green)}
+.form-err{color:#8a4b12;background:#fff4e6;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.modal__ok--warn{background:#fff4e6;color:#8a5a00}
+.modal__ok .code{font-family:ui-monospace,Consolas,monospace;font-size:20px;letter-spacing:1px;display:inline-block;margin:6px 0}
+.tag--pro{background:#fbf1e6;border-color:#ecd3b5;color:#8a4b12}
+.badge--pro{background:#fbf1e6;color:#8a4b12}
+.passport-card__ex{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:0 0 10px}
+.ap-dispo{margin:4px 0 0;font-size:15px}
+.legal p{font-size:14px;line-height:1.55;margin:0 0 10px}
+.foot__legal a{color:inherit;text-decoration:underline}
+:focus-visible{outline:3px solid #c6803f;outline-offset:2px}
+.modal__box{max-width:560px;max-height:calc(100vh - 40px);overflow:auto}
+.chat-panel[hidden]{display:none}

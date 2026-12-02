@@ -1,0 +1,28 @@
+DÉCLARATION D'USAGE DE L'INTELLIGENCE ARTIFICIELLE
+==================================================
+Projet : Terroir Direct (anciennement PrestaConnect) — Uni4Challenge 2026-2027
+Groupe 3 : Illian AOUICH, Lilian COUSIN, Sabrina EL MAZIANI, Loïc GOUSSANOU,
+           Wissam KHALDI, Antoine VEILLOT
+
+(Modèle à compléter honnêtement par l'équipe, puis à intégrer au dossier.)
+
+1. Avons-nous utilisé des outils d'IA générative dans ce projet ? ..........  (oui / non)
+
+2. Lesquels, et pour quoi faire ?
+   [ ] Recherche et synthèse d'informations (veille) ..........................
+   [ ] Aide à la structuration et à la rédaction des livrables ................
+   [ ] Aide au développement du site Terroir Direct ...........................
+   [ ] Création de visuels ou de supports .....................................
+   [ ] Autre : ................................................................
+
+3. Quelle part du travail reste la nôtre (analyse, décisions, vérifications) ?
+   ............................................................................
+
+4. Comment avons-nous vérifié les informations produites avec l'IA ?
+   (sources primaires consultées, chiffres recoupés, tests du site)
+   ............................................................................
+
+5. Données personnelles : en avons-nous confié à un outil d'IA ? .............
+
+Fait à ........................, le ...../...../2027.
+Signatures de l'équipe :
