@@ -45,8 +45,9 @@ TerroirDirect/
 ├─ deploy.bat        # mise en ligne (wrangler deploy)
 ├─ import.bat        # import d'un département : import.bat 60
 ├─ SETUP.md          # configuration et exploitation détaillées
-├─ docs/             # routine, suivi des imports ; docs/ppi : rendus PPI (non publiés)
-└─ assets/           # (logos, images à venir)
+├─ docs/             # routine, suivi des imports ; docs/ppi : rendus PPI (non servis par le site)
+├─ communication/    # kit de lancement : visuels, vidéos, affiche A4 + QR, textes, calendrier 4 semaines
+└─ assets/           # image de partage Open Graph (1200×630)
 ```
 
 ## Lancer en local
@@ -68,7 +69,8 @@ Node 22.5 ou plus récent (module `node:sqlite`), aucune dépendance à installe
 
 ## Statut
 
-- **v0.4** (branche `ppi/alignement-terroirdirect`) — alignement sur le cahier des charges PPI :
+- **v0.4.1** — kit de communication (`communication/`) et aperçu de partage Open Graph (image 1200×630, `twitter:card` grand format).
+- **v0.4** (fusionnée dans `main` le 02/12/2026) — alignement sur le cahier des charges PPI :
   - **Demande de rendez-vous** liée à l'établissement (SIREN) : objet, date, créneau, besoin, consentement ; **code de suivi** `TD-XXXX-XXXX` et page « Suivre ma demande » (`#suivi`).
   - **Réponse de l'artisan** (acceptée / déclinée + message) saisie dans l'admin, relayée par email au client si Resend est configuré (phase pilote « concierge »).
   - **Fiche complétée** par l'établissement : spécialités, disponibilités, services, régimes, email.
