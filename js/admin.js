@@ -39,19 +39,32 @@
     cache.messagerie = c.items || [];
     const modPending = cache.modifications.filter((x) => x.statut === "en_attente").length;
     const chatUnread = cache.messagerie.reduce((n, x) => n + (Number(x.non_lus) || 0), 0);
+    const ps = s.rdv_par_statut || {};
+    const abouties = (ps.acceptee || 0) + (ps.traitee || 0);
+    const jauge = (v, cible) => `<b>${v}<small style="font-size:16px;color:var(--muted)"> / ${cible}</small></b>`;
     $("#kpis").innerHTML =
-      `<div class="kpi-box"><b>${s.demandes_rdv ?? cache.demandes.length}</b><span>demandes de rendez-vous</span></div>
+      `<div class="kpi-box" title="Objectif SMART : 10 fiches complétées avant le 15/01/2027">${jauge(s.fiches_completees ?? 0, 10)}<span>fiches complétées (objectif)</span></div>
+       <div class="kpi-box" title="Objectif SMART : 5 demandes de RDV abouties avant le 15/01/2027">${jauge(abouties, 5)}<span>RDV aboutis (objectif)</span></div>
+       <div class="kpi-box"><b>${s.demandes_rdv ?? cache.demandes.length}</b><span>demandes de rendez-vous</span></div>
        <div class="kpi-box"><b>${s.inscriptions ?? cache.inscriptions.length}</b><span>inscriptions d'artisans</span></div>
        <div class="kpi-box"><b>${modPending}</b><span>modifications à valider</span></div>
        <div class="kpi-box"><b>${chatUnread}</b><span>messages non lus</span></div>`;
     renderTable();
   }
 
+  const ST = { nouvelle: ["nouvelle", "Nouvelle"], acceptee: ["traitee", "Acceptée"], refusee: ["refusee", "Déclinée"], traitee: ["traitee", "Clôturée"] };
   function stBadge(s) {
-    const st = s === "traitee" ? "traitee" : "nouvelle";
-    return `<span class="st st--${st}">${st === "traitee" ? "Traitée" : "Nouvelle"}</span>`;
+    const m = ST[s] || ST.nouvelle;
+    return `<span class="st st--${m[0]}">${current === "inscriptions" && s === "traitee" ? "Traitée" : m[1]}</span>`;
   }
-  function actions(r) {
+  function rdvActions(r) {
+    let h = "";
+    if (r.statut === "nouvelle") h += `<button class="act" onclick="ADMIN.repondre(${r.id},'acceptee')">✓ Acceptée</button><button class="act" onclick="ADMIN.repondre(${r.id},'refusee')">✕ Déclinée</button>`;
+    else if (r.statut !== "traitee") h += `<button class="act" onclick="ADMIN.setStatut(${r.id},'traitee')">Clôturer</button>`;
+    else h += `<button class="act" onclick="ADMIN.setStatut(${r.id},'nouvelle')">↩ Rouvrir</button>`;
+    return h + `<button class="act act--del" onclick="ADMIN.remove(${r.id})">🗑 Suppr.</button>`;
+  }
+  function actions(r) { // inscriptions
     const toggle = (r.statut === "traitee") ? "nouvelle" : "traitee";
     const lbl = (r.statut === "traitee") ? "↩ Rouvrir" : "✓ Traitée";
     return `<button class="act" onclick="ADMIN.setStatut(${r.id},'${toggle}')">${lbl}</button>` +
@@ -105,14 +118,16 @@
     if (!rows.length) { wrap.innerHTML = `<p class="muted">Aucune entrée pour l'instant.</p>`; return; }
     let html = "<table class='data'><thead><tr>";
     if (current === "demandes") {
-      html += "<th>#</th><th>Statut</th><th>Artisan</th><th>Type</th><th>Régime</th><th>Date</th><th>Email</th><th>Besoin</th><th>Reçu le</th><th>Actions</th></tr></thead><tbody>";
+      html += "<th>#</th><th>Statut</th><th>Artisan</th><th>Objet</th><th>Date</th><th>Client</th><th>Besoin</th><th>Réponse</th><th>Reçu le</th><th>Actions</th></tr></thead><tbody>";
       rows.forEach((r) => {
-        html += `<tr><td>${r.id}</td><td>${stBadge(r.statut)}</td><td>${esc(r.artisan)}</td><td>${esc(r.type)}</td><td>${esc(r.regime)}</td><td>${esc(r.date_souhaitee)}</td><td>${esc(r.email)}</td><td>${esc(r.besoin)}</td><td class="muted">${esc(r.cree_le)}</td><td>${actions(r)}</td></tr>`;
+        const art = esc(r.artisan) + (r.siren ? `<br><a class="muted" href="/#artisan/${esc(r.siren)}" target="_blank" rel="noopener">SIREN ${esc(r.siren)}</a>` : "");
+        html += `<tr><td>${r.id}${r.code ? `<br><span class="muted">${esc(r.code)}</span>` : ""}</td><td>${stBadge(r.statut)}</td><td>${art}</td><td>${esc(r.type)}${r.regime ? `<br><span class="muted">${esc(r.regime)}</span>` : ""}</td><td>${esc(r.date_souhaitee)}${r.creneau ? `<br><span class="muted">${esc(r.creneau)}</span>` : ""}</td><td>${esc(r.email)}${r.tel ? `<br>${esc(r.tel)}` : ""}</td><td>${esc(r.besoin)}</td><td>${esc(r.reponse || "")}</td><td class="muted">${esc(r.cree_le)}</td><td>${rdvActions(r)}</td></tr>`;
       });
     } else if (current === "inscriptions") {
       html += "<th>#</th><th>Statut</th><th>Établissement</th><th>Métier</th><th>Agrément</th><th>Email</th><th>Reçu le</th><th>Actions</th></tr></thead><tbody>";
       rows.forEach((r) => {
-        html += `<tr><td>${r.id}</td><td>${stBadge(r.statut)}</td><td>${esc(r.etablissement)}</td><td>${esc(r.metier)}</td><td>${esc(r.agrement)}</td><td>${esc(r.email)}</td><td class="muted">${esc(r.cree_le)}</td><td>${actions(r)}</td></tr>`;
+        const sir = r.siren ? `<br><a class="muted" href="https://annuaire-entreprises.data.gouv.fr/entreprise/${esc(r.siren)}" target="_blank" rel="noopener">SIREN ${esc(r.siren)} ↗</a>` : "";
+        html += `<tr><td>${r.id}</td><td>${stBadge(r.statut)}</td><td>${esc(r.etablissement)}${sir}</td><td>${esc(r.metier)}</td><td>${esc(r.agrement)}</td><td>${esc(r.email)}</td><td class="muted">${esc(r.cree_le)}</td><td>${actions(r)}</td></tr>`;
       });
     } else {
       html += "<th>#</th><th>Statut</th><th>Artisan (id)</th><th>Champs proposés</th><th>Email</th><th>Reçu le</th><th>Actions</th></tr></thead><tbody>";
@@ -131,6 +146,19 @@
   }
   const base = () => (current === "demandes" ? "/api/admin/demandes" : "/api/admin/inscriptions");
   async function setStatut(id, statut) { await post(base() + "/update", { id, statut }); await loadAll(); }
+  // Réponse de l'artisan (recueillie par l'équipe en phase pilote), relayée au client par email si configuré.
+  async function repondre(id, statut) {
+    const msg = prompt(statut === "acceptee" ? "Message de l'artisan pour le client (facultatif) : ex. « D'accord pour samedi 10 h, acompte sur place »" : "Motif ou alternative proposée (facultatif) :", "");
+    if (msg === null) return;
+    const out = await post("/api/admin/demandes/update", { id, statut, reponse: msg });
+    if (!out.ok) alert(out.error || "Erreur"); await loadAll();
+  }
+  async function purge() {
+    if (!confirm("RGPD : supprimer définitivement les demandes de RDV et messages de plus de 12 mois ?")) return;
+    const out = await post("/api/admin/purge", { jours: 365 });
+    alert(out.ok ? `${out.demandes_supprimees} demande(s) et ${out.messages_supprimes} message(s) supprimés.` : (out.error || "Erreur"));
+    await loadAll();
+  }
   async function remove(id) { if (!confirm("Supprimer définitivement l'entrée #" + id + " ?")) return; await post(base() + "/delete", { id }); await loadAll(); }
   async function refresh() { await loadAll(); }
   async function approveMod(id) { await post("/api/admin/modifications/approve", { id }); await loadAll(); }
@@ -155,7 +183,7 @@
     renderTable();
   }
 
-  window.ADMIN = { login, logout, tab, setStatut, remove, refresh, exportCsv, approveMod, rejectMod, openThread, replyChat };
+  window.ADMIN = { login, logout, tab, setStatut, repondre, purge, remove, refresh, exportCsv, approveMod, rejectMod, openThread, replyChat };
   // reconnexion automatique si un jeton est déjà en session
   if (sessionStorage.getItem(KEY)) {
     loadAll().then(() => { $("#loginView").hidden = true; $("#dashView").hidden = false; $("#logout").hidden = false; })

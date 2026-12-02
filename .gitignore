@@ -23,3 +23,7 @@ dist/
 # gros SQL generes & logs
 scripts/import_batch.sql
 *.log
+
+# rendus PPI : fichiers intermédiaires
+docs/ppi/_sources/html/
+__pycache__/

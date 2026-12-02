@@ -2,18 +2,26 @@
 CREATE TABLE IF NOT EXISTS demandes_rdv (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   artisan TEXT NOT NULL,
+  siren TEXT,                        -- établissement visé (SIRENE)
   type TEXT,
   regime TEXT,
   date_souhaitee TEXT,
+  creneau TEXT,                      -- Matin / Midi / Après-midi / Soir / Indifférent
   email TEXT NOT NULL,
+  tel TEXT,
   besoin TEXT,
-  statut TEXT NOT NULL DEFAULT 'nouvelle',
-  cree_le TEXT NOT NULL DEFAULT (datetime('now'))
+  code TEXT,                         -- code de suivi TD-XXXX-XXXX communiqué au client
+  statut TEXT NOT NULL DEFAULT 'nouvelle', -- nouvelle | acceptee | refusee | traitee
+  reponse TEXT,                      -- réponse de l'artisan, relayée au client
+  consentement INTEGER NOT NULL DEFAULT 0,
+  cree_le TEXT NOT NULL DEFAULT (datetime('now')),
+  maj_le TEXT
 );
 
 CREATE TABLE IF NOT EXISTS inscriptions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   etablissement TEXT NOT NULL,
+  siren TEXT,
   metier TEXT,
   agrement TEXT,
   email TEXT NOT NULL,
@@ -65,5 +73,6 @@ CREATE INDEX IF NOT EXISTS idx_reel_dep ON artisans_reels (departement);
 CREATE INDEX IF NOT EXISTS idx_reel_metier ON artisans_reels (metier);
 
 CREATE INDEX IF NOT EXISTS idx_rdv_date ON demandes_rdv (cree_le);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_rdv_code ON demandes_rdv (code);
 CREATE INDEX IF NOT EXISTS idx_insc_date ON inscriptions (cree_le);
 CREATE INDEX IF NOT EXISTS idx_modif_statut ON modifications (statut);

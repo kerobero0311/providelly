@@ -4,19 +4,55 @@ const json = (data, status = 200) =>
 
 const isEmail = (s) => typeof s === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) && s.length <= 160;
 const clean = (s, max = 400) => (typeof s === "string" ? s.trim().slice(0, max) : "");
+const isSiren = (s) => /^\d{9}$/.test(s);
 
-const CHAMPS_ALLOWED = ["photo", "description", "tel", "site", "horaires", "adresse", "specialite"];
-function sanitizeChamps(obj) {
+// Vocabulaires contrôlés (fiche artisan complétée par l'établissement)
+export const SERVICES = ["Sur place", "Click & collect", "Livraison", "À domicile", "Événementiel", "Accessible PMR"];
+export const REGIMES = ["Bio", "Sans gluten", "Végétarien", "Végan", "Halal", "Casher"];
+export const CRENEAUX = ["Matin", "Midi", "Après-midi", "Soir", "Indifférent"];
+export const STATUTS_RDV = ["nouvelle", "acceptee", "refusee", "traitee"];
+
+const CHAMPS_TEXTE = { photo: 400, description: 600, tel: 30, site: 200, horaires: 200, adresse: 200, specialite: 200, disponibilites: 300, email: 160 };
+export function sanitizeChamps(obj) {
   if (!obj || typeof obj !== "object") return null;
   const out = {};
-  for (const k of CHAMPS_ALLOWED) {
+  for (const k of Object.keys(CHAMPS_TEXTE)) {
     if (obj[k] == null) continue;
-    const v = clean(String(obj[k]), k === "description" ? 600 : k === "photo" ? 400 : 200);
+    const v = clean(String(obj[k]), CHAMPS_TEXTE[k]);
     if (!v) continue;
     if (k === "photo" && !/^https?:\/\//i.test(v)) continue; // URL http(s) uniquement
+    if (k === "email" && !isEmail(v)) continue;
     out[k] = v;
   }
+  for (const [k, vocab] of [["services", SERVICES], ["regimes", REGIMES]]) {
+    if (!Array.isArray(obj[k])) continue;
+    const vals = obj[k].filter((x) => vocab.includes(x));
+    if (vals.length) out[k] = [...new Set(vals)];
+  }
   return Object.keys(out).length ? out : null;
+}
+
+// Code de suivi lisible (sans caractères ambigus) : TD-XXXX-XXXX
+const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export function genCode() {
+  const b = new Uint8Array(8); crypto.getRandomValues(b);
+  const s = Array.from(b, (x) => ALPHA[x % ALPHA.length]).join("");
+  return "TD-" + s.slice(0, 4) + "-" + s.slice(4);
+}
+const isCode = (s) => /^TD-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(s);
+
+// Date AAAA-MM-JJ, pas dans le passé (tolérance d'un jour pour les fuseaux), au plus 1 an.
+export function dateOk(s, now = Date.now()) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const t = Date.parse(s + "T12:00:00Z");
+  if (Number.isNaN(t)) return false;
+  return t >= now - 36 * 3600e3 && t <= now + 366 * 24 * 3600e3;
+}
+
+function safeEq(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
 }
 
 async function readJson(request) {
@@ -29,14 +65,15 @@ async function readJson(request) {
   } catch { return null; }
 }
 
-// Notification email (Resend) — active seulement si RESEND_API_KEY et NOTIFY_EMAIL sont configurés.
-async function notify(env, subject, text) {
-  if (!env.RESEND_API_KEY || !env.NOTIFY_EMAIL) return;
+// Email (Resend) — actif seulement si RESEND_API_KEY est configuré. `to` par défaut : l'équipe (NOTIFY_EMAIL).
+async function notify(env, subject, text, to) {
+  const dest = to || env.NOTIFY_EMAIL;
+  if (!env.RESEND_API_KEY || !dest) return;
   try {
     await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { "authorization": "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
-      body: JSON.stringify({ from: env.NOTIFY_FROM || "Terroir Direct <onboarding@resend.dev>", to: env.NOTIFY_EMAIL, subject, text })
+      body: JSON.stringify({ from: env.NOTIFY_FROM || "Terroir Direct <onboarding@resend.dev>", to: dest, subject, text })
     });
   } catch { /* non bloquant */ }
 }
@@ -55,6 +92,9 @@ async function rateLimited(env, request, bucket, limit) {
   } catch (e) { return false; }
 }
 const tooMany = () => json({ ok: false, error: "Trop de requêtes — réessayez dans une minute." }, 429);
+const noConsent = () => json({ ok: false, error: "Merci d'accepter l'utilisation de vos données pour traiter la demande." }, 400);
+
+const LIB_STATUT = { nouvelle: "en attente de réponse", acceptee: "acceptée par l'artisan", refusee: "déclinée par l'artisan", traitee: "clôturée" };
 
 export default {
   async fetch(request, env) {
@@ -65,34 +105,58 @@ export default {
       try {
         if (path === "/api/health") return json({ ok: true, service: "terroir-direct" });
 
+        // --- Demande de rendez-vous (EF3-EF4) ---
         if (path === "/api/rdv" && request.method === "POST") {
           if (await rateLimited(env, request, "rdv", 10)) return tooMany();
           const b = await readJson(request);
           if (!b) return json({ ok: false, error: "Requête invalide." }, 400);
-          const artisan = clean(b.artisan, 120), email = clean(b.email, 160);
+          const artisan = clean(b.artisan, 120), email = clean(b.email, 160), siren = clean(String(b.siren || ""), 9);
+          const date = clean(b.date, 10), creneau = clean(b.creneau, 20), tel = clean(b.tel, 20), besoin = clean(b.besoin, 600);
           if (!artisan) return json({ ok: false, error: "Artisan manquant." }, 400);
+          if (siren && !isSiren(siren)) return json({ ok: false, error: "SIREN invalide." }, 400);
           if (!isEmail(email)) return json({ ok: false, error: "Email invalide." }, 400);
+          if (!dateOk(date)) return json({ ok: false, error: "Date invalide (à partir d'aujourd'hui, dans l'année)." }, 400);
+          if (creneau && !CRENEAUX.includes(creneau)) return json({ ok: false, error: "Créneau invalide." }, 400);
+          if (tel && !/^[+0-9 .()-]{6,20}$/.test(tel)) return json({ ok: false, error: "Téléphone invalide." }, 400);
+          if (besoin.length < 10) return json({ ok: false, error: "Décrivez votre besoin en quelques mots (10 caractères minimum)." }, 400);
+          if (b.consent !== true) return noConsent();
+          const code = genCode();
           const r = await env.DB.prepare(
-            "INSERT INTO demandes_rdv (artisan, type, regime, date_souhaitee, email, besoin) VALUES (?,?,?,?,?,?)"
-          ).bind(artisan, clean(b.type, 80), clean(b.regime, 80), clean(b.date, 40), email, clean(b.besoin, 600)).run();
-          await notify(env, "Nouvelle demande de RDV — " + artisan, `Artisan : ${artisan}\nEmail : ${email}\nType : ${clean(b.type, 80)}\nDate : ${clean(b.date, 40)}`);
-          return json({ ok: true, id: r.meta.last_row_id });
+            "INSERT INTO demandes_rdv (artisan, siren, type, regime, date_souhaitee, creneau, email, tel, besoin, code, consentement) VALUES (?,?,?,?,?,?,?,?,?,?,1)"
+          ).bind(artisan, siren || null, clean(b.type, 80), clean(b.regime, 80), date, creneau || null, email, tel || null, besoin, code).run();
+          await notify(env, "Nouvelle demande de RDV — " + artisan,
+            `Artisan : ${artisan}${siren ? " (SIREN " + siren + ")" : ""}\nCode : ${code}\nType : ${clean(b.type, 80)}\nDate : ${date} ${creneau}\nBesoin : ${besoin}`);
+          return json({ ok: true, id: r.meta.last_row_id, code });
         }
 
+        // Suivi public d'une demande par son code (aucune donnée personnelle renvoyée)
+        if (path === "/api/rdv/suivi" && request.method === "GET") {
+          if (await rateLimited(env, request, "suivi", 30)) return tooMany();
+          const code = clean(url.searchParams.get("code") || "", 12).toUpperCase();
+          if (!isCode(code)) return json({ ok: false, error: "Code de suivi invalide (format TD-XXXX-XXXX)." }, 400);
+          const r = await env.DB.prepare("SELECT artisan, type, date_souhaitee, creneau, statut, reponse, cree_le, maj_le FROM demandes_rdv WHERE code=?").bind(code).first();
+          if (!r) return json({ ok: true, found: false });
+          return json({ ok: true, found: true, item: Object.assign({}, r, { libelle: LIB_STATUT[r.statut] || r.statut }) });
+        }
+
+        // --- Inscription d'un établissement ---
         if (path === "/api/inscription" && request.method === "POST") {
           if (await rateLimited(env, request, "insc", 5)) return tooMany();
           const b = await readJson(request);
           if (!b) return json({ ok: false, error: "Requête invalide." }, 400);
-          const etab = clean(b.etablissement, 160), email = clean(b.email, 160);
+          const etab = clean(b.etablissement, 160), email = clean(b.email, 160), siren = clean(String(b.siren || "").replace(/\s/g, ""), 9);
           if (!etab) return json({ ok: false, error: "Nom d'établissement manquant." }, 400);
           if (!isEmail(email)) return json({ ok: false, error: "Email invalide." }, 400);
+          if (siren && !isSiren(siren)) return json({ ok: false, error: "SIREN invalide (9 chiffres)." }, 400);
+          if (b.consent !== true) return noConsent();
           const r = await env.DB.prepare(
-            "INSERT INTO inscriptions (etablissement, metier, agrement, email) VALUES (?,?,?,?)"
-          ).bind(etab, clean(b.metier, 100), clean(b.agrement, 60), email).run();
-          await notify(env, "Nouvelle inscription artisan — " + etab, `Établissement : ${etab}\nMétier : ${clean(b.metier, 100)}\nEmail : ${email}`);
+            "INSERT INTO inscriptions (etablissement, siren, metier, agrement, email) VALUES (?,?,?,?,?)"
+          ).bind(etab, siren || null, clean(b.metier, 100), clean(b.agrement, 60), email).run();
+          await notify(env, "Nouvelle inscription artisan — " + etab, `Établissement : ${etab}\nSIREN : ${siren || "—"}\nMétier : ${clean(b.metier, 100)}\nEmail : ${email}`);
           return json({ ok: true, id: r.meta.last_row_id });
         }
 
+        // --- Fiche complétée par l'établissement (EF1), validée par l'admin ---
         if (path === "/api/modification" && request.method === "POST") {
           if (await rateLimited(env, request, "modif", 5)) return tooMany();
           const b = await readJson(request);
@@ -102,6 +166,8 @@ export default {
           const champs = sanitizeChamps(b.champs);
           if (!champs) return json({ ok: false, error: "Aucun champ valide à modifier." }, 400);
           const email = clean(b.email, 160), nom = clean(b.artisan_nom, 120);
+          if (!isEmail(email)) return json({ ok: false, error: "Email de contact invalide." }, 400);
+          if (b.consent !== true) return noConsent();
           const r = await env.DB.prepare("INSERT INTO modifications (artisan_id, artisan_nom, email, champs) VALUES (?,?,?,?)")
             .bind(aid, nom, email, JSON.stringify(champs)).run();
           await notify(env, "Demande de modification — " + nom, `Artisan #${aid} : ${nom}\nDe : ${email}\nChamps proposés : ${Object.keys(champs).join(", ")}`);
@@ -137,7 +203,7 @@ export default {
           if (dep) { where.push("departement=?"); binds.push(dep); }
           if (metier) { where.push("metier=?"); binds.push(metier); }
           if (region) { where.push("region=?"); binds.push(region); }
-          if (q) { where.push("(nom LIKE ? OR ville LIKE ?)"); binds.push("%" + q + "%", "%" + q + "%"); }
+          if (q) { where.push("(nom LIKE ? OR ville LIKE ? OR cp LIKE ?)"); binds.push("%" + q + "%", "%" + q + "%", q + "%"); }
           let orderBy = "nom", distBinds = [];
           const nm = (clean(u.get("near") || "", 40)).match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/);
           if (nm) {
@@ -153,7 +219,7 @@ export default {
 
         if (path === "/api/artisan" && request.method === "GET") {
           const siren = clean(url.searchParams.get("siren") || "", 14);
-          if (!/^\d{9}$/.test(siren)) return json({ ok: false, error: "SIREN invalide." }, 400);
+          if (!isSiren(siren)) return json({ ok: false, error: "SIREN invalide." }, 400);
           const r = await env.DB.prepare("SELECT * FROM artisans_reels WHERE siren=?").bind(siren).first();
           if (!r) return json({ ok: true, found: false });
           return json({ ok: true, found: true, item: r });
@@ -196,16 +262,23 @@ export default {
           return json({ ok: true, items });
         }
 
+        // Indicateurs agrégés (aucune donnée personnelle) — suivi de l'objectif SMART
         if (path === "/api/stats") {
           const rdv = await env.DB.prepare("SELECT COUNT(*) AS n FROM demandes_rdv").first();
           const insc = await env.DB.prepare("SELECT COUNT(*) AS n FROM inscriptions").first();
-          return json({ ok: true, demandes_rdv: rdv.n, inscriptions: insc.n });
+          const fiches = await env.DB.prepare("SELECT COUNT(*) AS n FROM overrides").first();
+          const parStatut = {};
+          try {
+            const s = await env.DB.prepare("SELECT statut, COUNT(*) AS n FROM demandes_rdv GROUP BY statut").all();
+            for (const row of s.results) parStatut[row.statut] = row.n;
+          } catch (e) { /* ignore */ }
+          return json({ ok: true, demandes_rdv: rdv.n, inscriptions: insc.n, fiches_completees: fiches.n, rdv_par_statut: parStatut });
         }
 
         // --- Routes admin (protégées par jeton) ---
         if (path.startsWith("/api/admin/")) {
           const token = request.headers.get("x-admin-token") || "";
-          if (!env.ADMIN_TOKEN || token !== env.ADMIN_TOKEN) {
+          if (!env.ADMIN_TOKEN || !safeEq(token, env.ADMIN_TOKEN)) {
             return json({ ok: false, error: "Non autorisé." }, 401);
           }
           if (path === "/api/admin/demandes" && request.method === "GET") {
@@ -235,9 +308,8 @@ export default {
             await env.DB.prepare("UPDATE messages SET lu=1 WHERE thread=? AND expediteur='visiteur'").bind(thread).run();
             return json({ ok: true, items: r.results });
           }
-          // Actions (POST) : update statut / suppression
           if (request.method === "POST") {
-            // Modération des demandes de modification
+            // Modération des fiches complétées
             if (path === "/api/admin/modifications/approve" || path === "/api/admin/modifications/reject") {
               const b = await readJson(request); const id = b && Number(b.id);
               if (!id) return json({ ok: false, error: "id invalide." }, 400);
@@ -263,6 +335,15 @@ export default {
               const r = await env.DB.prepare("INSERT INTO messages (thread, expediteur, texte) VALUES (?,?,?)").bind(thread, "admin", texte).run();
               return json({ ok: true, id: r.meta.last_row_id });
             }
+            // RGPD : purge des demandes et messages anciens (au moins 180 jours)
+            if (path === "/api/admin/purge") {
+              const b = await readJson(request);
+              const jours = Math.max(180, Number(b && b.jours) || 365);
+              const lim = "-" + jours + " days";
+              const a = await env.DB.prepare("DELETE FROM demandes_rdv WHERE cree_le < datetime('now', ?)").bind(lim).run();
+              const m = await env.DB.prepare("DELETE FROM messages WHERE cree_le < datetime('now', ?)").bind(lim).run();
+              return json({ ok: true, jours, demandes_supprimees: a.meta.changes || 0, messages_supprimes: m.meta.changes || 0 });
+            }
             const table = path.startsWith("/api/admin/demandes") ? "demandes_rdv"
               : path.startsWith("/api/admin/inscriptions") ? "inscriptions" : null;
             if (!table) return json({ ok: false, error: "Route admin inconnue." }, 404);
@@ -271,6 +352,20 @@ export default {
             if (!id || !Number.isInteger(id)) return json({ ok: false, error: "id invalide." }, 400);
             if (path.endsWith("/update")) {
               const statut = clean(b.statut, 20);
+              if (table === "demandes_rdv") {
+                if (!STATUTS_RDV.includes(statut)) return json({ ok: false, error: "Statut invalide." }, 400);
+                const reponse = clean(b.reponse, 600);
+                await env.DB.prepare("UPDATE demandes_rdv SET statut=?, reponse=COALESCE(NULLIF(?, ''), reponse), maj_le=datetime('now') WHERE id=?").bind(statut, reponse, id).run();
+                // Prévenir le client de la réponse de l'artisan (si l'email est configuré)
+                if (statut === "acceptee" || statut === "refusee") {
+                  const d = await env.DB.prepare("SELECT artisan, email, code, date_souhaitee FROM demandes_rdv WHERE id=?").bind(id).first();
+                  if (d && d.email) {
+                    await notify(env, "Votre demande auprès de " + d.artisan + " : " + LIB_STATUT[statut],
+                      `Bonjour,\n\nVotre demande ${d.code || ""} du ${d.date_souhaitee || ""} auprès de ${d.artisan} a été ${LIB_STATUT[statut]}.\n${reponse ? ("\nMessage : " + reponse + "\n") : ""}\nSuivi : ${url.origin}/#suivi\n\nL'équipe Terroir Direct`, d.email);
+                  }
+                }
+                return json({ ok: true });
+              }
               if (!["nouvelle", "traitee"].includes(statut)) return json({ ok: false, error: "Statut invalide." }, 400);
               await env.DB.prepare(`UPDATE ${table} SET statut=? WHERE id=?`).bind(statut, id).run();
               return json({ ok: true });
