@@ -1,0 +1,33 @@
+RENDUS PPI — TERROIR DIRECT (Groupe 3, FISA 4 Alimentation & Santé)
+=================================================================
+Membres : Illian AOUICH, Lilian COUSIN, Sabrina EL MAZIANI, Loïc GOUSSANOU, Wissam KHALDI, Antoine VEILLOT
+Mis à jour le 02/12/2026. Le projet initial PrestaConnect a été recentré sur les métiers de bouche :
+Terroir Direct. Chaque rendu explique ce recentrage. Les originaux PrestaConnect restent dans
+PrestaConnect\Dossier-Uni4Challenge (non modifiés).
+
+CONTENU
+-------
+1. 2627_GROUPE3_FISA4-ALIM_BVS_DOSSIER-PILOTAGE (.docx / .pdf)
+   Dossier complet : recentrage, PPI1 à PPI15, stratégie, cahier des charges avec l'état réel
+   du produit, validation, planning, budget, risques, indicateurs. Base du dossier Uni4Challenge.
+2. PPI11-Cadrage-AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VEILLOT (.docx / .pdf)
+   Livrable intermédiaire PPI11 : périmètre, contraintes, objectif SMART, parties prenantes.
+3. PPI15-Synthese-QQOQCCP-AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VEILLOT (.docx / .pdf)
+   Livrable intermédiaire PPI15 : QQOQCCP (cinq pourquoi) et carte mentale.
+4. 2627_GROUPE3_FISA4-ALIM_BVS_PLAN-DE-VEILLE (.docx / .pdf)
+   Plan de veille v3 (PPI2 / PPI10), sources qualifiées et bibliographie normée.
+5. 2627_GROUPE3_FISA4-ALIM_BVS_VEILLE-IE (.pptx / .pdf)
+   Support de veille marché (6 diapositives), nom du projet mis à jour.
+6. 2627_GROUPE3_FISA4-ALIM_BVS_PITCH-TERROIR-DIRECT.pptx
+   Pitch de l'oral du 25/01/2027 (10 diapositives). Diapositive « Les preuves » à compléter.
+7. DECLARATION-USAGE-IA.txt — obligatoire dans le dossier du concours, à compléter par l'équipe.
+_sources/ : générateur (py -I docs/ppi/_sources/build_ppi.py) ; modifier contenu.py puis relancer.
+
+AVANT DE DÉPOSER SUR MOODLE (dépôt par le référent du groupe)
+------------------------------------------------------------
+- Ouvrir chaque .docx dans Word : clic droit sur la table des matières > Mettre à jour les champs,
+  puis Fichier > Exporter en PDF si vous modifiez le texte.
+- Vérifier le nommage exigé par le module : PPI[x]-[Livrable]-[NomDesMembresEquipes].
+- Désigner le chef de projet (RACI), compléter les résultats d'entretiens et de tests.
+- Revérifier chaque chiffre à sa source avant le dépôt ; ne jamais écrire de nombre exact
+  d'éléments du site (chiffres ronds : « plus de 50 000 entreprises »).

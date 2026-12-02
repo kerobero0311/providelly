@@ -2,18 +2,16 @@
 
 > Les artisans de bouche **vérifiés**, près de chez vous.
 
-Terroir Direct relie les particuliers aux **artisans de bouche** (boulangers, bouchers, charcutiers-traiteurs, fromagers, chefs à domicile, primeurs) autour d'une seule promesse : **la confiance vérifiée**. On y **découvre** un artisan, on **réserve** un rendez-vous et on **commande** en circuit court — au même endroit.
+Terroir Direct relie les particuliers aux **artisans de bouche** (boulangers, bouchers, charcutiers-traiteurs, pâtissiers, fromagers, primeurs) autour d'une promesse : **la confiance vérifiée**. On y **trouve** un artisan vérifié au registre officiel, on lui **adresse une demande** (commande sur-mesure, retrait, dégustation, traiteur) et on **suit sa réponse** avec un code — sans compte ni commission.
 
-Projet repensé de A à Z à partir d'une **veille marché de la filière alimentaire** (PPI10 — Intelligence économique, UniLaSalle Beauvais, Groupe 3).
+Projet du Groupe 3 (UniLaSalle Beauvais, module Pilotage de projet innovant et concours Uni4Challenge), **issu du recentrage de PrestaConnect** (mise en relation généraliste avec des artisans) sur les métiers de bouche, après la veille de la filière alimentaire. Les rendus PPI sont dans [`docs/ppi/`](docs/ppi/LISEZMOI.txt).
 
 ## 💡 L'innovation : le « Passeport de Confiance »
 
-Là où les plateformes existantes se reposent sur des avis (fragiles) ou se limitent à la vente, Terroir Direct **vérifie chaque artisan via des données officielles** et les affiche :
+Là où les plateformes existantes se reposent sur des avis (fragiles) ou se limitent à la vente, Terroir Direct **s'appuie sur des données officielles** :
 
-- **Agrément sanitaire CE** — numéro vérifié pour la transformation alimentaire.
-- **Labels de qualité** — Bio, Label Rouge, AOP/AOC, MOF, Collège Culinaire.
-- **Statut d'entreprise** — existence et santé via les registres (Infogreffe / INSEE).
-- **Score Terroir** — part de circuit court et distance à l'assiette.
+- **Aujourd'hui** : existence de l'entreprise (SIREN, activité NAF, taille, date de création — répertoire SIRENE de l'INSEE) et certification **Bio** (Agence Bio) ; disponibilités, services et horaires complétés par l'artisan et publiés après vérification.
+- **Feuille de route** : agrément sanitaire CE (listes officielles des établissements agréés), Label Rouge et AOP (INAO), Score Terroir.
 
 La confiance devient **vérifiable**, pas déclarative.
 
@@ -42,10 +40,12 @@ TerroirDirect/
 ├─ src/index.js      # Cloudflare Worker : API + service des fichiers statiques
 ├─ schema.sql        # structure de la base D1
 ├─ scripts/          # import_reel.py : extraction SIRENE d'un département
+├─ migrations/       # migrations D1 à appliquer sur la base existante
+├─ tests/            # tests du Worker (node --test, base SQLite en mémoire)
 ├─ deploy.bat        # mise en ligne (wrangler deploy)
 ├─ import.bat        # import d'un département : import.bat 60
 ├─ SETUP.md          # configuration et exploitation détaillées
-├─ docs/             # routine, suivi des imports, dossier PPI
+├─ docs/             # routine, suivi des imports ; docs/ppi : rendus PPI (non publiés)
 └─ assets/           # (logos, images à venir)
 ```
 
@@ -58,15 +58,30 @@ wrangler dev
 # puis http://localhost:8787
 ```
 
+## Tests
+
+```bash
+npm test         # parcours complet : recherche, demande de RDV, réponse, suivi, fiche, RGPD, migration
+npm run check    # syntaxe des scripts
+```
+Node 22.5 ou plus récent (module `node:sqlite`), aucune dépendance à installer.
+
 ## Statut
 
+- **v0.4** (branche `ppi/alignement-terroirdirect`) — alignement sur le cahier des charges PPI :
+  - **Demande de rendez-vous** liée à l'établissement (SIREN) : objet, date, créneau, besoin, consentement ; **code de suivi** `TD-XXXX-XXXX` et page « Suivre ma demande » (`#suivi`).
+  - **Réponse de l'artisan** (acceptée / déclinée + message) saisie dans l'admin, relayée par email au client si Resend est configuré (phase pilote « concierge »).
+  - **Fiche complétée** par l'établissement : spécialités, disponibilités, services, régimes, email.
+  - Filtre **« Pilote : Oise »**, page **données personnelles & mentions** (`#confidentialite`), purge RGPD (> 12 mois) dans l'admin, indicateurs SMART (fiches complétées, RDV aboutis).
+  - Sécurité : échappement HTML des données affichées, jeton admin comparé à temps constant.
+  - ⚠ Avant de déployer : appliquer `migrations/0002_suivi_rdv.sql` sur la base (voir SETUP.md §6).
 - **v0.3** — Front complet + **back-end réel** (Cloudflare Worker + base **D1**), voir [SETUP.md](SETUP.md).
-  - **Entreprises réelles** issues de SIRENE (environ 56 900, département par département, suivi dans `docs/import-progress.txt`).
+  - **Entreprises réelles** issues de SIRENE (plus de 50 000, département par département, suivi dans `docs/import-progress.txt`).
   - Recherche, pagination, carte et facettes calculées côté serveur ; tri par distance et bouton « Autour de moi ».
   - Pages profil dédiées par artisan (`#artisan/slug`) avec mini-carte.
-  - **API** : `GET /api/artisans`, `/api/artisan`, `/api/facets`, `/api/stats`, `/api/health` ; `POST /api/rdv`, `/api/inscription`, `/api/modification`, `/api/chat` — enregistrés en base D1, avec limitation anti-spam par adresse IP.
+  - **API** : `GET /api/artisans`, `/api/artisan`, `/api/facets`, `/api/stats`, `/api/health`, `/api/rdv/suivi` ; `POST /api/rdv`, `/api/inscription`, `/api/modification`, `/api/chat` — enregistrés en base D1, avec limitation anti-spam par adresse IP.
   - **Administration** (`/admin`) : demandes, inscriptions, modifications à valider, messagerie.
-- À venir : comptes artisans authentifiés, vérification automatique de l'agrément/labels via API officielles, notifications email.
+- À venir : espace artisan avec connexion (répondre soi-même aux demandes), agrément sanitaire et signes de qualité, photos jointes aux demandes.
 
 ### Back-end — mise en route
 
