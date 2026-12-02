@@ -12,7 +12,7 @@ Chaque session prend **le premier lot non coché**, le réalise, coche la case, 
 - Jamais de suppression de données D1, jamais de secrets dans le dépôt, jamais de `push --force`.
 - Le dépôt GitHub `kerobero0311/terroir-direct` est **public** : ne pas y ajouter de nouvelles données personnelles (noms d'étudiants, emails, téléphones).
 
-**Publication autorisée : non** (décision du propriétaire attendue : migration 0002 sur la base distante + rendus PPI nominatifs dans un dépôt public)
+**Publication autorisée : oui** (accord du propriétaire le 02/12/2026 ; migration 0002 appliquée en ligne, docs/ppi gardés dans le dépôt)
 
 ## Lots
 
@@ -29,9 +29,8 @@ Chaque session prend **le premier lot non coché**, le réalise, coche la case, 
 
 ## À faire par le propriétaire
 
-- Décider la publication (push GitHub + `wrangler d1 execute terroir-direct --remote --file=migrations/0002_suivi_rdv.sql` puis `wrangler deploy`).
-- Décider si `docs/ppi/` (noms des membres du groupe) doit rester dans le dépôt public.
 
 ## Journal
 
 - 02/12/2026 — Fusion de `nuit/terroir-1` (PPI, suivi RDV, tests) dans `main` avec le kit de communication ; dossiers `TerroirDirect-nuit-1` et `_worktrees/TerroirDirect-ppi` retirés ; 10/10 tests OK. Commits locaux, non poussés.
+- 02/12/2026 — Publication autorisée : migration 0002 appliquée sur la D1 distante, main poussé, Worker déployé.
