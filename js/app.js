@@ -528,6 +528,7 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 
   const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const dateFr = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : (iso || "—"); };
   const CONSENT = `<label class="consent"><input type="checkbox" name="consent" required> J'accepte que ces informations soient utilisées pour traiter ma demande et transmises à l'établissement concerné. <a href="#confidentialite" onclick="TD.openPrivacy();return false;">En savoir plus</a></label>`;
   const opts = (arr, empty) => (empty ? `<option value="">${empty}</option>` : "") + arr.map((v) => `<option>${esc(v)}</option>`).join("");
 
@@ -593,7 +594,7 @@
       const it = d.item;
       out.innerHTML = `<div class="modal__ok ${it.statut === "refusee" ? "modal__ok--warn" : ""}" style="text-align:left">
         <b>${esc(it.artisan)}</b> — ${esc(it.type || "demande")}<br>
-        Date souhaitée : ${esc(it.date_souhaitee || "—")}${it.creneau ? " (" + esc(it.creneau) + ")" : ""}<br>
+        Date souhaitée : ${esc(dateFr(it.date_souhaitee))}${it.creneau ? " (" + esc(it.creneau) + ")" : ""}<br>
         État : <b>${esc(it.libelle)}</b>${it.reponse ? `<br>Message de l'artisan : « ${esc(it.reponse)} »` : ""}</div>`;
     } catch (err) {
       out.innerHTML = `<div class="modal__ok modal__ok--warn">⚠ ${esc(err.message || err)}</div>`;
