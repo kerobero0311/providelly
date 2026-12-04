@@ -3,7 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-const lire = (f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
+// Fins de ligne normalisées : le dépôt est extrait en CRLF sous Windows (core.autocrlf).
+const lire = (f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const index = lire("index.html");
 const canonical = (index.match(/<link rel="canonical" href="([^"]+)">/) || [])[1];
 
