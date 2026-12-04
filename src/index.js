@@ -1,6 +1,7 @@
 // Terroir Direct — Worker : API (D1) + service des fichiers statiques.
+// Réponses de l'API jamais mises en cache (suivi, admin) et jamais réinterprétées par le navigateur.
 const json = (data, status = 200) =>
-  new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8" } });
+  new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
 
 const isEmail = (s) => typeof s === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) && s.length <= 160;
 const clean = (s, max = 400) => (typeof s === "string" ? s.trim().slice(0, max) : "");
