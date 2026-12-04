@@ -3,6 +3,8 @@
 Public : particuliers qui cherchent un artisan de bouche de confiance, artisans, réseau UniLaSalle.
 Meilleures périodes : **avant les fêtes** (commandes de fin d'année, traiteur) et **printemps** (marchés, circuit court).
 Rythme : **3 publications par semaine** (mardi, jeudi, samedi). Lien : https://terroir-direct.erroir-irect.workers.dev
+Message de fond : on **demande** un rendez-vous ou une commande sur-mesure et on **suit** la réponse avec un code ;
+pas de paiement en ligne (voir les règles de `textes.md`).
 
 Fichiers dans `communication/` :
 
@@ -22,24 +24,24 @@ Hashtags : `#artisan #circuitcourt #mangerlocal #boulangerie #fromage #boucherie
 | Jour | Réseaux           | Contenu       | Légende |
 | ---- | ----------------- | ------------- | ------- |
 | Mar  | LinkedIn          | Bande-annonce | Le post LinkedIn de `textes.md` : « Votre boulanger, votre fromager, votre boucher… » |
-| Jeu  | Instagram, TikTok | Teaser V      | Ton artisan est-il vraiment artisan ? 56 878 artisans de bouche vérifiés, sans compte ni commission. |
+| Jeu  | Instagram, TikTok | Teaser V      | Ton artisan est-il vraiment artisan ? 56 878 artisans de bouche vérifiés au répertoire officiel, sans compte ni commission. |
 | Sam  | Story             | Sondage       | « Tu achètes chez un artisan : chaque semaine / parfois / rarement ? » |
 
 ## Semaine 2 : la confiance vérifiée
 
 | Jour | Réseaux           | Contenu      | Légende |
 | ---- | ----------------- | ------------ | ------- |
-| Mar  | LinkedIn          | Capture ordi | Le Passeport de Confiance : agrément sanitaire, labels, statut de l'entreprise. Des données, pas des avis. |
-| Jeu  | Instagram         | Post carré   | 14 métiers de bouche : boulanger, boucher, fromager, primeur, chocolatier, torréfacteur… |
+| Mar  | LinkedIn          | Capture ordi | Le Passeport de Confiance : entreprise vérifiée au répertoire SIRENE, certification Bio ; agrément sanitaire et labels bientôt. Des données, pas des avis. |
+| Jeu  | Instagram         | Post carré   | 14 métiers de bouche : boulanger, boucher, fromager, primeur, chocolatier, torréfacteur… dans 12 régions. |
 | Sam  | Story             | Story        | « Cherche ta ville » + lien. |
 
 ## Semaine 3 : commander et réserver
 
 | Jour | Réseaux           | Contenu      | Légende |
 | ---- | ----------------- | ------------ | ------- |
-| Mar  | LinkedIn          | Post vidéo   | Commande sur mesure, retrait, dégustation, traiteur : une demande, une réponse suivie avec un code. |
-| Jeu  | Instagram, TikTok | Teaser V     | Les fêtes approchent : commande ta bûche ou ton plateau chez un artisan vérifié près de chez toi. |
-| Sam  | Story             | Capture mobile | « Sans compte, sans commission » + lien. |
+| Mar  | LinkedIn          | Post vidéo   | Commande sur-mesure, retrait, dégustation, traiteur : une demande, une réponse de l'artisan suivie avec un code. Rien à payer en ligne. |
+| Jeu  | Instagram, TikTok | Teaser V     | Les fêtes approchent : demande ta bûche ou ton plateau sur-mesure à un artisan vérifié près de chez toi, et suis sa réponse avec ton code. |
+| Sam  | Story             | Capture mobile | « Sans compte, sans commission, tu règles chez l'artisan » + lien. |
 
 ## Semaine 4 : les artisans
 
