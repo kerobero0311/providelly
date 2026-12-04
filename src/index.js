@@ -313,7 +313,7 @@ export default {
             // Modération des fiches complétées
             if (path === "/api/admin/modifications/approve" || path === "/api/admin/modifications/reject") {
               const b = await readJson(request); const id = b && Number(b.id);
-              if (!id) return json({ ok: false, error: "id invalide." }, 400);
+              if (!Number.isInteger(id) || id <= 0) return json({ ok: false, error: "id invalide." }, 400);
               const mod = await env.DB.prepare("SELECT * FROM modifications WHERE id=?").bind(id).first();
               if (!mod) return json({ ok: false, error: "Introuvable." }, 404);
               if (path.endsWith("/reject")) {

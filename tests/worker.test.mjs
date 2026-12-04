@@ -144,3 +144,12 @@ test("fonctions utilitaires", () => {
   assert.equal(sanitizeChamps({ photo: "javascript:alert(1)" }), null);
   assert.deepEqual(sanitizeChamps({ regimes: ["Végan", "x"] }), { regimes: ["Végan"] });
 });
+
+test("modération : id non entier ou négatif refusé", async () => {
+  const env = freshEnv();
+  for (const id of [1.5, -1, "abc", 0, null]) {
+    const r = await call(env, "/api/admin/modifications/approve", { method: "POST", admin: true, body: { id } });
+    assert.equal(r.status, 400, `id ${JSON.stringify(id)}`);
+  }
+  assert.equal((await call(env, "/api/admin/modifications/reject", { method: "POST", admin: true, body: { id: 999 } })).status, 404);
+});
