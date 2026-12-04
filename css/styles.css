@@ -278,3 +278,7 @@ fieldset.field legend{font-size:13px;font-weight:600;color:var(--muted);margin-b
 .results-head .results-how{font-size:.85rem;margin-left:.75rem;color:inherit;opacity:.8}
 .results-head .results-how:hover{opacity:1}
 .ap-report{margin-top:10px;font-size:.85rem;opacity:.85}
+
+/* Lien d'évitement (passe de nuit 2) */
+.skip-link{position:absolute;left:8px;top:-60px;z-index:1000;background:#2f5d3a;color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none}
+.skip-link:focus{top:8px}
