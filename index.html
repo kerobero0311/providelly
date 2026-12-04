@@ -38,6 +38,7 @@
 <!-- pwa:fin -->
 </head>
 <body>
+<a class="skip-link" href="#annuaire">Aller à l'annuaire</a>
 <header class="nav" id="top">
   <div class="wrap nav__inner">
     <a class="brand" href="#top" aria-label="Terroir Direct — accueil">
@@ -211,11 +212,11 @@
         </div>
       </div>
 
-      <div id="map" class="map" aria-label="Carte des artisans en France"></div>
+      <div id="map" class="map" role="region" aria-label="Carte des artisans en France"></div>
       <p class="map-note" id="mapNote"></p>
 
       <div class="grid-artisans" id="artisanGrid"><!-- JS --></div>
-      <div class="loadmore"><button id="loadMore" class="btn btn--ghost" onclick="TD.loadMore()">Charger plus d'artisans</button></div>
+      <div class="loadmore"><button id="loadMore" type="button" class="btn btn--ghost" onclick="TD.loadMore()">Charger plus d'artisans</button></div>
     </div>
   </section>
 
@@ -261,12 +262,12 @@
 </div>
 
 <!-- CHAT -->
-<button id="chatBtn" class="chat-btn" onclick="CHAT.toggle()" aria-label="Aide et contact">💬</button>
+<button id="chatBtn" class="chat-btn" onclick="CHAT.toggle()" aria-label="Aide et contact" aria-controls="chatPanel" aria-expanded="false">💬</button>
 <div id="chatPanel" class="chat-panel" hidden>
   <div class="chat-head"><span>💬 Aide &amp; contact</span><button class="chat-x" onclick="CHAT.toggle()" aria-label="Fermer">×</button></div>
   <div id="chatMsgs" class="chat-msgs"></div>
   <form class="chat-form" onsubmit="return CHAT.send(event)">
-    <input id="chatInput" placeholder="Votre message…" autocomplete="off" required>
+    <input id="chatInput" placeholder="Votre message…" aria-label="Votre message" autocomplete="off" required>
     <button class="btn btn--sm" type="submit">Envoyer</button>
   </form>
   <p class="chat-note">Une question ? L'équipe Terroir Direct vous répond ici.</p>

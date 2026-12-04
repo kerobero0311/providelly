@@ -30,6 +30,7 @@
     open = !open;
     $("#chatPanel").hidden = !open;
     $("#chatBtn").classList.toggle("is-open", open);
+    $("#chatBtn").setAttribute("aria-expanded", String(open));
     if (open) { load(); timer = setInterval(load, 8000); $("#chatInput").focus(); }
     else { clearInterval(timer); }
   }
