@@ -519,11 +519,18 @@
 
   // --- Modale ---
   const modal = $("#modal"), mTitle = $("#modalTitle"), mBody = $("#modalBody");
+  let focusAvant = null; // élément à refocaliser à la fermeture de la modale
   function open(title, html) {
+    if (!modal.classList.contains("is-open")) focusAvant = document.activeElement;
     mTitle.textContent = title; mBody.innerHTML = html; modal.classList.add("is-open"); modal.setAttribute("aria-hidden", "false");
     const f = mBody.querySelector("input, select, textarea, button"); if (f) setTimeout(() => f.focus(), 30);
   }
-  function closeModal() { modal.classList.remove("is-open"); modal.setAttribute("aria-hidden", "true"); }
+  function closeModal() {
+    if (!modal.classList.contains("is-open")) return;
+    modal.classList.remove("is-open"); modal.setAttribute("aria-hidden", "true");
+    if (focusAvant && document.contains(focusAvant)) focusAvant.focus();
+    focusAvant = null;
+  }
   modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 
