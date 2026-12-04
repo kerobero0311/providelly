@@ -65,6 +65,11 @@ def main():
                         continue
                     if (s.get("etat_administratif") or r.get("etat_administratif")) != "A":
                         continue
+                    # Diffusion partielle (opposition INSEE) : on n'affiche pas ces entreprises.
+                    if (r.get("statut_diffusion") or "O") != "O" or (s.get("statut_diffusion_etablissement") or "O") != "O":
+                        continue
+                    if "DIFFUSIBLE" in (r.get("nom_complet") or "").upper():
+                        continue
                     siren = r.get("siren")
                     if not siren or siren in seen:
                         continue
