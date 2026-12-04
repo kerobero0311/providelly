@@ -1,0 +1,7 @@
+# Terroir Direct — consignes pour les robots
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://terroir-direct.erroir-irect.workers.dev/sitemap.xml
