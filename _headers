@@ -1,0 +1,14 @@
+# En-têtes des fichiers statiques (Cloudflare Workers Static Assets).
+# L'API ajoute les siens dans src/index.js.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=()
+
+/admin*
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+  Cache-Control: no-store
+
+/sw.js
+  Cache-Control: no-cache

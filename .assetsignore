@@ -17,3 +17,4 @@ package.json
 package-lock.json
 tests
 migrations
+NUIT_*.md

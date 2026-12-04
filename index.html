@@ -19,6 +19,12 @@
 <meta property="og:description" content="Trouvez un artisan de bouche vérifié (SIREN, Bio) près de chez vous et demandez-lui un rendez-vous ou une commande sur-mesure, avec un code de suivi.">
 <meta property="og:site_name" content="Terroir Direct">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://terroir-direct.erroir-irect.workers.dev/#site","url":"https://terroir-direct.erroir-irect.workers.dev/","name":"Terroir Direct","inLanguage":"fr-FR","description":"Annuaire des artisans de bouche vérifiés au répertoire SIRENE, avec demande de rendez-vous ou de commande sur-mesure suivie par un code.","publisher":{"@id":"https://terroir-direct.erroir-irect.workers.dev/#projet"}},
+{"@type":"Organization","@id":"https://terroir-direct.erroir-irect.workers.dev/#projet","name":"Terroir Direct","url":"https://terroir-direct.erroir-irect.workers.dev/","logo":"https://terroir-direct.erroir-irect.workers.dev/icons/icon-512.png","description":"Projet étudiant — Groupe 3, FISA4 Alimentation et Santé, UniLaSalle Beauvais (Uni4Challenge 2026-2027).","areaServed":"FR"}
+]}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -32,6 +38,7 @@
 <!-- pwa:fin -->
 </head>
 <body>
+<a class="skip-link" href="#annuaire">Aller à l'annuaire</a>
 <header class="nav" id="top">
   <div class="wrap nav__inner">
     <a class="brand" href="#top" aria-label="Terroir Direct — accueil">
@@ -132,7 +139,7 @@
         <ul class="passport-card__rows">
           <li><span>Agrément sanitaire CE</span><b>FR 60 xxx xxx CE</b></li>
           <li><span>Labels</span><b>Bio · Label Rouge</b></li>
-          <li><span>Statut Infogreffe</span><b>Actif — 2008</b></li>
+          <li><span>Statut SIRENE</span><b>Actif — créée en 2008</b></li>
           <li><span>Score Terroir</span><b class="score">92 / 100</b></li>
         </ul>
         <a class="btn btn--block" href="#annuaire">🔎 Voir les vrais artisans</a>
@@ -163,7 +170,7 @@
           <span aria-hidden="true">🔎</span>
           <input id="f-search" type="search" placeholder="Rechercher : nom, spécialité, ville…" autocomplete="off" aria-label="Recherche libre">
         </div>
-        <button type="button" id="f-near" class="btn btn--ghost btn--sm" onclick="TD.near()" title="Trier par proximité">📍 Autour de moi</button>
+        <button type="button" id="f-near" class="btn btn--ghost btn--sm" onclick="TD.near()" title="Trier par proximité"><span aria-hidden="true">📍</span> Autour de moi</button>
         <button type="button" id="f-pilote" class="btn btn--ghost btn--sm" onclick="TD.pilote()" title="Limiter au territoire pilote du projet">🧭 Pilote : Oise</button>
         <select id="f-metier" aria-label="Métier">
           <option value="">Tous les métiers</option>
@@ -206,11 +213,11 @@
         </div>
       </div>
 
-      <div id="map" class="map" aria-label="Carte des artisans en France"></div>
+      <div id="map" class="map" role="region" aria-label="Carte des artisans en France"></div>
       <p class="map-note" id="mapNote"></p>
 
       <div class="grid-artisans" id="artisanGrid"><!-- JS --></div>
-      <div class="loadmore"><button id="loadMore" class="btn btn--ghost" onclick="TD.loadMore()">Charger plus d'artisans</button></div>
+      <div class="loadmore"><button id="loadMore" type="button" class="btn btn--ghost" onclick="TD.loadMore()">Charger plus d'artisans</button></div>
     </div>
   </section>
 
@@ -219,7 +226,7 @@
     <div class="wrap pro">
       <div class="pro__text">
         <h2 class="section__title">Vous êtes artisan de bouche&nbsp;?</h2>
-        <p>Dans un marché sous tension (près de 70 000 défaillances d'entreprises en France en 2025), sécuriser et renouveler sa clientèle est vital. Terroir Direct vous donne un canal direct vers les particuliers — <strong>gratuit et sans commission</strong> pendant la phase pilote.</p>
+        <p>Dans un marché sous tension (près de 70 000 défaillances d'entreprises en France en 2025, toutes activités, selon Altares), sécuriser et renouveler sa clientèle est vital. Terroir Direct vous donne un canal direct vers les particuliers — <strong>gratuit et sans commission</strong> pendant la phase pilote.</p>
         <ul class="checklist checklist--dark">
           <li>Votre fiche existe déjà (données SIRENE) : complétez-la en 2 minutes — disponibilités, services, horaires.</li>
           <li>Des demandes de rendez-vous qualifiées (besoin, date, créneau) au lieu d'appels à toute heure.</li>
@@ -228,9 +235,9 @@
         <a href="#" class="btn" onclick="TD.openClaim();return false;">Inscrire mon établissement</a>
       </div>
       <div class="pro__stat">
-        <div class="stat"><b>≈ 38 000</b><span>entreprises artisanales de l'alimentaire en France</span></div>
-        <div class="stat"><b>10–13 %</b><span>de l'artisanat relève de l'alimentation</span></div>
-        <div class="stat"><b>+11,8 %</b><span>de prix alimentaires en 2023 : marges sous pression</span></div>
+        <div class="stat"><b>≈ 38 000</b><span>entreprises de boulangerie-pâtisserie et de charcuterie (Agreste, 2024)</span></div>
+        <div class="stat"><b>≈ 16 Md€</b><span>de chiffre d'affaires pour ces entreprises (Agreste, 2024)</span></div>
+        <div class="stat"><b>+11,8 %</b><span>de prix alimentaires en 2023 (INSEE) : marges sous pression</span></div>
       </div>
     </div>
   </section>
@@ -256,12 +263,12 @@
 </div>
 
 <!-- CHAT -->
-<button id="chatBtn" class="chat-btn" onclick="CHAT.toggle()" aria-label="Aide et contact">💬</button>
+<button id="chatBtn" class="chat-btn" onclick="CHAT.toggle()" aria-label="Aide et contact" aria-controls="chatPanel" aria-expanded="false">💬</button>
 <div id="chatPanel" class="chat-panel" hidden>
   <div class="chat-head"><span>💬 Aide &amp; contact</span><button class="chat-x" onclick="CHAT.toggle()" aria-label="Fermer">×</button></div>
   <div id="chatMsgs" class="chat-msgs"></div>
   <form class="chat-form" onsubmit="return CHAT.send(event)">
-    <input id="chatInput" placeholder="Votre message…" autocomplete="off" required>
+    <input id="chatInput" placeholder="Votre message…" aria-label="Votre message" autocomplete="off" required>
     <button class="btn btn--sm" type="submit">Envoyer</button>
   </form>
   <p class="chat-note">Une question ? L'équipe Terroir Direct vous répond ici.</p>

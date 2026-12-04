@@ -28,6 +28,9 @@ function freshEnv() {
 test("santé et fichiers statiques", async () => {
   const env = freshEnv();
   assert.deepEqual((await call(env, "/api/health")).data, { ok: true, service: "terroir-direct" });
+  const h = await worker.fetch(new Request("https://td.test/api/rdv/suivi?code=TD-AAAA-BBBB"), env);
+  assert.equal(h.headers.get("cache-control"), "no-store");
+  assert.equal(h.headers.get("x-content-type-options"), "nosniff");
   const r = await worker.fetch(new Request("https://td.test/index.html"), env);
   assert.equal(await r.text(), "static");
 });
@@ -140,4 +143,13 @@ test("fonctions utilitaires", () => {
   assert.equal(dateOk(inDays(400)), false);
   assert.equal(sanitizeChamps({ photo: "javascript:alert(1)" }), null);
   assert.deepEqual(sanitizeChamps({ regimes: ["Végan", "x"] }), { regimes: ["Végan"] });
+});
+
+test("modération : id non entier ou négatif refusé", async () => {
+  const env = freshEnv();
+  for (const id of [1.5, -1, "abc", 0, null]) {
+    const r = await call(env, "/api/admin/modifications/approve", { method: "POST", admin: true, body: { id } });
+    assert.equal(r.status, 400, `id ${JSON.stringify(id)}`);
+  }
+  assert.equal((await call(env, "/api/admin/modifications/reject", { method: "POST", admin: true, body: { id: 999 } })).status, 404);
 });
