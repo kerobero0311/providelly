@@ -298,6 +298,8 @@
     document.body.classList.add("server-mode");
     FACET_METIERS = f.metiers || [];
     fillSelectArr("#f-metier", f.metiers); fillSelectArr("#q-metier", f.metiers); fillSelectArr("#f-region", f.regions);
+    const fs = document.querySelector("#f-sort");
+    if (fs) fs.innerHTML = '<option value="pertinence">Ordre : nom (A → Z)</option><option value="distance">Ordre : distance (autour de moi)</option>';
     const sub = document.querySelector("#annuaireSub");
     if (sub) sub.textContent = `${arrondi(f.total)} entreprises réelles des métiers de bouche, issues du répertoire SIRENE (INSEE). Filtrez par métier, région ou ville, puis demandez un rendez-vous.`;
     await fetchPage(true);
@@ -507,7 +509,14 @@
   $("#f-metier").addEventListener("change", (e) => { state.metier = e.target.value; rerender(); });
   $("#f-region").addEventListener("change", (e) => { state.region = e.target.value; rerender(); });
   $("#f-occasion").addEventListener("change", (e) => { state.occasion = e.target.value; rerender(); });
-  $("#f-sort").addEventListener("change", (e) => { state.sort = e.target.value; rerender(); });
+  $("#f-sort").addEventListener("change", (e) => {
+    state.sort = e.target.value;
+    if (serverMode) { // le serveur classe par nom, ou par distance quand « Autour de moi » est actif
+      if (state.sort === "distance" && !state.near) { near(); return; }
+      if (state.sort !== "distance" && state.near) { near(); return; }
+    }
+    rerender();
+  });
   $("#f-reset").addEventListener("click", () => {
     state.q = ""; state.metier = ""; state.region = ""; state.dep = ""; state.occasion = ""; state.sort = "pertinence";
     const pb = $("#f-pilote"); if (pb) pb.classList.remove("is-active");
@@ -608,7 +617,31 @@
         <p><b>Données des entreprises :</b> nom, adresse, activité (NAF), taille, date de création et mention Bio proviennent du répertoire SIRENE de l'INSEE, via l'API publique « Recherche d'entreprises » (data.gouv.fr), sous Licence Ouverte. Les établissements ayant demandé la non-diffusion de leurs données ne sont pas affichés. Les compléments (téléphone, horaires, disponibilités, services) sont fournis par l'établissement et publiés après vérification.</p>
         <p><b>Vos données :</b> lors d'une demande de rendez-vous, d'une inscription ou d'une modification, nous collectons uniquement ce que vous saisissez (email, téléphone facultatif, besoin) afin de traiter la demande et de la transmettre à l'établissement concerné (base : votre consentement). Elles ne sont ni revendues ni utilisées à des fins publicitaires, et sont supprimées au plus tard 12 mois après la demande.</p>
         <p><b>Vos droits :</b> accès, rectification, effacement et retrait du consentement à tout moment via la messagerie du site (bouton 💬). Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
-        <p><b>Hébergement :</b> Cloudflare (Workers et base D1). Cartes © contributeurs OpenStreetMap. Photos d'illustration : Unsplash.</p>
+        <p><b>Hébergeur :</b> Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, États-Unis — +1 650 319 8930 (Cloudflare Workers et base D1). Cartes © contributeurs OpenStreetMap. Photos d'illustration : Unsplash.</p>
+        <p><b>Mentions légales (LCEN, art. 1-1) :</b> site édité à titre non professionnel par une équipe étudiante ; conformément au II de l'article 1-1 de la loi n° 2004-575, l'identité des éditeurs est communiquée à l'hébergeur. Contact et signalement d'un contenu : messagerie du site (bouton 💬) ou lien « Signaler » sur chaque fiche.</p>
+        <p><b>Classement :</b> voir <a href="#classement" onclick="TD.openClassement();return false;">Comment sont classés les résultats</a>. Aucun référencement payant.</p>
+      </div>
+      <button class="btn" onclick="TD.closeModal()">Fermer</button>`);
+  }
+  function openClassement() {
+    open("Comment sont classés les résultats", `
+      <div class="legal">
+        <p><b>Ce qui est affiché :</b> les entreprises actives des métiers de bouche du répertoire SIRENE (INSEE), filtrées selon vos critères : métier, région, ville ou code postal, territoire pilote (Oise).</p>
+        <p><b>Ordre par défaut :</b> alphabétique, sur le nom de l'établissement.</p>
+        <p><b>« Autour de moi » :</b> de la plus proche à la plus éloignée, selon la distance entre votre position (demandée à votre navigateur, jamais enregistrée) et l'adresse de l'établissement.</p>
+        <p><b>Ce qui n'influence pas le classement :</b> aucun établissement ne paie pour apparaître ou remonter ; il n'existe ni annonce sponsorisée, ni commission, ni lien capitalistique avec les établissements. Compléter sa fiche ne change pas sa place dans la liste.</p>
+        <p class="modal__note">Information donnée par transparence (article L. 111-7 du Code de la consommation et article D. 111-7).</p>
+      </div>
+      <button class="btn" onclick="TD.closeModal()">Fermer</button>`);
+  }
+  function openVerification() {
+    open("Ce que nous vérifions", `
+      <div class="legal">
+        <p><b>Vérifié à partir de sources officielles :</b> l'existence et l'activité de l'entreprise (SIREN actif au répertoire SIRENE de l'INSEE), son activité déclarée (code NAF), son adresse, et la certification Bio quand elle figure dans les données publiques.</p>
+        <p><b>Ce que l'activité déclarée ne prouve pas :</b> le code NAF indique l'activité déclarée, pas le savoir-faire. Par exemple, l'appellation « boulanger » est réservée à qui pétrit, façonne et cuit le pain sur place (Code de la consommation, art. L. 122-17) : nous ne l'affirmons pas à partir du seul code d'activité.</p>
+        <p><b>Hygiène :</b> Terroir Direct ne contrôle pas l'hygiène des établissements et n'en est pas garant. Les artisans appliquent les règles sanitaires du commerce de détail (règlement (CE) 852/2004, arrêté du 21 décembre 2009). Les résultats des contrôles officiels sont publiés par l'État sur <a href="https://alim-confiance.gouv.fr/" target="_blank" rel="noopener">alim-confiance.gouv.fr</a>.</p>
+        <p><b>Agrément sanitaire :</b> la plupart des boulangeries, boucheries ou pâtisseries qui vendent directement aux particuliers n'ont pas besoin d'agrément : son absence n'est pas un défaut.</p>
+        <p><b>Informations complétées par l'établissement</b> (horaires, disponibilités, services, régimes) : publiées après relecture par l'équipe ; elles engagent l'établissement, notamment pour les allergènes.</p>
       </div>
       <button class="btn" onclick="TD.closeModal()">Fermer</button>`);
   }
@@ -712,15 +745,25 @@
   let miniMap = null;
   function near() {
     const btn = document.querySelector("#f-near");
-    if (state.near) { state.near = ""; btn.classList.remove("is-active"); btn.textContent = "📍 Autour de moi"; rerender(); return; }
+    if (state.near) { state.near = ""; btn.classList.remove("is-active"); btn.textContent = "📍 Autour de moi"; syncSort(); rerender(); return; }
     if (!navigator.geolocation) { alert("Géolocalisation non disponible sur cet appareil."); return; }
     btn.textContent = "📍 Localisation…";
     navigator.geolocation.getCurrentPosition(
-      (pos) => { state.near = pos.coords.latitude.toFixed(5) + "," + pos.coords.longitude.toFixed(5); btn.classList.add("is-active"); btn.textContent = "📍 Autour de moi ✓"; rerender(); },
-      () => { btn.textContent = "📍 Autour de moi"; alert("Localisation refusée ou indisponible."); }
+      (pos) => { state.near = pos.coords.latitude.toFixed(5) + "," + pos.coords.longitude.toFixed(5); btn.classList.add("is-active"); btn.textContent = "📍 Autour de moi ✓"; syncSort(); rerender(); },
+      () => { btn.textContent = "📍 Autour de moi"; syncSort(); alert("Localisation refusée ou indisponible."); }
     );
   }
+  function syncSort() {
+    if (!serverMode) return;
+    state.sort = state.near ? "distance" : "pertinence";
+    const fs = document.querySelector("#f-sort"); if (fs) fs.value = state.sort;
+  }
   function goArtisan(id) { location.hash = "artisan/" + id; }
+  // Signalement d'une fiche (contenu inexact ou illicite) : passe par la messagerie du site.
+  function signaler(id) {
+    const a = byId(id);
+    if (window.CHAT && CHAT.prefill) CHAT.prefill(`Signalement de la fiche « ${a ? a.nom : id} »${a && a.siren ? " (SIREN " + a.siren + ")" : ""} : `);
+  }
   function goAnnuaire() { location.hash = "annuaire"; }
   function share(id) {
     const url = location.origin + location.pathname + "#artisan/" + id;
@@ -741,7 +784,7 @@
       : `<span class="badge ${a.agrement ? "badge--ok" : "badge--wait"}">${a.agrement ? "✓ Vérifié" : "Vérif. en cours"}</span>`;
     const passRows = a.real
       ? `<li><span>SIREN (INSEE)</span><b><a href="https://annuaire-entreprises.data.gouv.fr/entreprise/${esc(a.siren)}" target="_blank" rel="noopener">${esc(a.siren)}</a></b></li>
-         <li><span>Activité (NAF)</span><b>${esc(a.naf || "—")}</b></li>
+         <li><span>Activité déclarée (code NAF)</span><b>${esc(a.metier)}${a.naf ? " · " + esc(a.naf) : ""}</b></li>
          <li><span>Taille</span><b>${a.effEtiq || "non renseignée"}</b></li>
          ${a.date_creation ? `<li><span>Créée en</span><b>${String(a.date_creation).slice(0, 4)}</b></li>` : ""}
          <li><span>Bio (Agence Bio)</span><b>${a.bio ? "Oui ✓" : "—"}</b></li>`
@@ -757,7 +800,7 @@
       <div class="ap-head">
         <div>
           <h1 class="ap-title">${esc(a.nom)}</h1>
-          <div class="ap-job">${esc(a.metier)}${a.ville ? " · " + esc(a.ville) : ""}${a.region ? " (" + esc(a.region) + ")" : ""}</div>
+          <div class="ap-job">${a.real ? "Activité déclarée : " : ""}${esc(a.metier)}${a.ville ? " · " + esc(a.ville) : ""}${a.region ? " (" + esc(a.region) + ")" : ""}</div>
           <p class="ap-spec">${esc(a.specialite)}</p>
           <div class="ap-rate">${rateLine}</div>
         </div>
@@ -799,8 +842,11 @@
       </div>
       <div class="ap-panel ap-avis">
         <h3>Avis clients</h3>
-        ${reviewsHTML || '<p class="modal__note">Pas encore d\'avis — soyez le premier à en laisser un.</p>'}
+        ${a.real
+          ? '<p class="modal__note">Terroir Direct ne publie pas d\'avis pour l\'instant : la confiance repose sur les données officielles (SIRENE, Agence Bio). <a href="#verification" onclick="TD.openVerification();return false;">Ce que nous vérifions</a>.</p>'
+          : (reviewsHTML ? reviewsHTML + '<p class="modal__note">Avis fictifs de démonstration, non contrôlés.</p>' : '<p class="modal__note">Pas encore d\'avis.</p>')}
       </div>
+      <p class="ap-report"><button class="linklike" onclick="TD.signaler(${a.id})">⚑ Signaler une information inexacte ou un contenu illicite sur cette fiche</button></p>
       ${a.real ? '<p class="modal__note" style="margin-top:14px">Données officielles (INSEE/SIRENE). Photo d\'illustration. Contacts, horaires et spécialités à compléter par l\'établissement.</p>' : '<p class="modal__note" style="margin-top:14px">Coordonnées, photos et avis fictifs — données de démonstration.</p>'}
     </div>`;
     // mini-carte
@@ -823,12 +869,14 @@
     }
     if (h === "#suivi" || h.indexOf("#suivi/") === 0) { openSuivi(decodeURIComponent(h.slice(7))); }
     if (h === "#confidentialite") openPrivacy();
+    if (h === "#classement") openClassement();
+    if (h === "#verification") openVerification();
     page.hidden = true; document.body.classList.remove("detail-open");
     if (miniMap) { miniMap.remove(); miniMap = null; }
   }
   window.addEventListener("hashchange", route);
 
-  window.TD = { openRdv, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire, loadMore, share, openEdit, sendModif, near, openSuivi, checkSuivi, openPrivacy, pilote };
+  window.TD = { openRdv, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire, loadMore, share, openEdit, sendModif, near, openSuivi, checkSuivi, openPrivacy, openClassement, openVerification, signaler, pilote };
   initMap();
   render();
   route();

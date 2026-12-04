@@ -44,5 +44,9 @@
     } catch (err) { /* ignore */ }
     return false;
   }
-  window.CHAT = { toggle, send };
+  function prefill(texte) {
+    if (!open) toggle();
+    const inp = $("#chatInput"); if (inp) { inp.value = texte; inp.focus(); }
+  }
+  window.CHAT = { toggle, send, prefill };
 })();
