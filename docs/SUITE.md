@@ -17,7 +17,7 @@ Chaque session prend **le premier lot non coché**, le réalise, coche la case, 
 ## Lots
 
 - [x] **L1 — Vérification de la fusion du 02/12** : ouvrir le site en local (`npx wrangler dev`, base locale), parcourir accueil → recherche → fiche → demande de RDV → suivi `#suivi` → `#confidentialite` ; vérifier l'aperçu Open Graph (balises `og:*` cohérentes avec la nouvelle description). Corriger ce qui casse.
-- [ ] **L2 — Textes de communication** : relire `communication/textes.md` et `calendrier-4-semaines.md` contre le positionnement recentré (demande de RDV / commande sur-mesure avec code de suivi, pas de paiement en ligne). Harmoniser.
+- [x] **L2 — Textes de communication** : relire `communication/textes.md` et `calendrier-4-semaines.md` contre le positionnement recentré (demande de RDV / commande sur-mesure avec code de suivi, pas de paiement en ligne). Harmoniser.
 - [ ] **L3 — Espace artisan (conception)** : rédiger `docs/espace-artisan.md` (connexion par lien magique email, l'artisan répond lui-même aux demandes, modèle de données, migration 0003 prévue). Pas de code.
 - [ ] **L4 — Espace artisan (API)** : migration `0003`, routes Worker (lien de connexion, liste et réponse aux demandes de son SIREN), tests.
 - [ ] **L5 — Espace artisan (interface)** : page artisan.html + js, réutilise le design system ; tests du parcours.
@@ -29,10 +29,11 @@ Chaque session prend **le premier lot non coché**, le réalise, coche la case, 
 
 ## À faire par le propriétaire
 
-- Rien en attente.
+- Kit visuel (`communication/affiche/affiche-A4.png|pdf`, captures, vidéos) : produit avant le recentrage, il montre encore « Agrément sanitaire & labels affichés », « réservez un créneau ou commandez » et « Passeport de Confiance : agrément, labels, statut ». À régénérer (pas de générateur dans le dépôt) avant toute impression ou publication.
 
 ## Journal
 
 - 02/12/2026 — Fusion de `nuit/terroir-1` (PPI, suivi RDV, tests) dans `main` avec le kit de communication ; dossiers `TerroirDirect-nuit-1` et `_worktrees/TerroirDirect-ppi` retirés ; 10/10 tests OK. Commits locaux, non poussés.
 - 02/12/2026 — Publication autorisée : migration 0002 appliquée sur la D1 distante, main poussé, Worker déployé.
 - 03/12/2026 — L1 fait : parcours vérifié en local (`wrangler dev`, base locale = schema.sql + import Oise, 948 fiches) : accueil → recherche « Beauvais » (90 résultats) → fiche → demande de RDV (code TD-XXXX-XXXX reçu) → suivi → `#suivi` et `#confidentialite` en accès direct, admin servi ; rien de cassé. Corrections : date du suivi affichée en JJ/MM/AAAA (au lieu d'ISO), ajout de `og:image:alt` (balises og:* déjà cohérentes avec la nouvelle description). Le service worker ne s'enregistre pas sous `wrangler dev` dans le navigateur intégré mais fonctionne en ligne (vérifié). Tests 10/10, check OK. Notes pour plus tard : L7 — dans la modale RDV, la case de consentement et les listes (créneau, régime) n'ont pas de libellé accessible correct ; L8 — un visiteur peut garder un ancien app.js en cache (stratégie du service worker).
+- 04/12/2026 — L2 fait : `communication/textes.md` et `calendrier-4-semaines.md` harmonisés avec le positionnement recentré (demande de RDV / commande sur-mesure suivie avec un code, aucun paiement en ligne, on règle chez l'artisan ; transmission par l'équipe en phase pilote). Promesses ramenées à ce qui se vérifie aujourd'hui (SIRENE, Bio ; agrément sanitaire, Label Rouge, AOP « bientôt ») ; « labels » retiré des champs que l'artisan complète ; règles de rédaction ajoutées. Chiffres revérifiés sur `/api/facets` en ligne (56 878 fiches, 14 métiers, 12 régions). Tests 10/10, check OK. Reste : affiche et visuels à régénérer (voir « À faire par le propriétaire ») ; le README parle encore de « marketplace circuit court » (à revoir en L10). Modifications PPI non commitées d'une autre session (docs/ppi, dossier partagé) laissées intactes, hors de ce commit.
