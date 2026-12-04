@@ -345,7 +345,7 @@
     } catch (e) { /* ignore */ }
   }
   async function fetchOne(id) {
-    try { const d = await fetch(`/api/artisan?siren=${id}`).then((r) => r.json()); if (d && d.found) { const a = mapReal(d.item); LOADED[a.id] = a; return a; } } catch (e) { /* ignore */ }
+    try { const d = await fetch(`/api/artisan?siren=${String(id).padStart(9, "0")}`).then((r) => r.json()); if (d && d.found) { const a = mapReal(d.item); LOADED[a.id] = a; return a; } } catch (e) { /* ignore */ }
     return null;
   }
 
