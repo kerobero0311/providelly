@@ -82,7 +82,7 @@ DOSSIER = {
   ("p", "Le tableau n°1 compare les deux versions du projet. Le recentrage resserre la cible et le problème sans renier le travail déjà fait : le socle de données publiques et la logique de demande de rendez-vous sont conservés."),
   ("tableau", "Tableau n°1 : Du projet PrestaConnect au projet Terroir Direct", TABLE_RECENTRAGE, [2, 4, 5]),
   ("h2", "1.3. État du produit en ligne"),
-  ("p", "Terroir Direct est en ligne (hébergement Cloudflare, offre gratuite). L'annuaire réunit **plus de 50 000 entreprises réelles** des métiers de bouche, issues du répertoire SIRENE, réparties sur **une trentaine de départements** et une douzaine de régions, avec l'Oise comme territoire pilote. "
+  ("p", "Terroir Direct est en ligne (hébergement Cloudflare, offre gratuite) et s'installe sur téléphone comme une application (application web progressive, consultable hors connexion). L'annuaire réunit **plus de 50 000 entreprises réelles** des métiers de bouche, issues du répertoire SIRENE, réparties sur **une trentaine de départements** et une douzaine de régions, avec l'Oise comme territoire pilote. "
         "Chaque fiche affiche le SIREN, l'activité, la taille, la date de création et la certification Bio. Le visiteur peut demander un rendez-vous à un établissement (besoin, date, créneau) et reçoit un code de suivi ; l'établissement peut compléter sa fiche (disponibilités, services, régimes), publiée après vérification ; un tableau de bord d'administration suit les indicateurs du projet."),
   ("h1", "2. Qualifier l'innovation (PPI1)"),
   ("tableau", "Tableau n°2 : Qualification de l'innovation Terroir Direct", [
@@ -201,16 +201,16 @@ DOSSIER = {
   ]),
   ("p", "Cap stratégique : s'imposer dans l'Oise comme l'outil le plus simple pour trouver un artisan de bouche fiable et lui adresser une demande, avant d'élargir."),
   ("h1", "11. Cahier des charges et état du produit"),
-  ("p", "Le tableau n°13 traduit le canevas en exigences priorisées (MoSCoW) et indique, pour chacune, l'état réel du produit au 02/12/2026. Il garantit que le discours du dossier et de l'oral correspond à ce que le jury pourra tester."),
+  ("p", "Le tableau n°13 traduit le canevas en exigences priorisées (MoSCoW) et indique, pour chacune, l'état réel du produit au 05/12/2026. Il garantit que le discours du dossier et de l'oral correspond à ce que le jury pourra tester."),
   ("tableau", "Tableau n°13 : Exigences fonctionnelles, priorité et état", [
-    ["#", "Exigence", "Priorité", "État au 02/12/2026"],
+    ["#", "Exigence", "Priorité", "État au 05/12/2026"],
     ["EF1", "Fiche artisan : identité vérifiée (SIREN, activité, Bio) + spécialités, disponibilités, services complétés par l'artisan", "Must", "Fait (compléments publiés après validation)"],
     ["EF2", "Recherche par métier, ville, région, « autour de moi », carte, filtre territoire pilote", "Must", "Fait"],
     ["EF3", "Demande : objet, date, créneau, besoin, contact, consentement", "Must", "Fait (photos : phase 2)"],
     ["EF4", "Réponse acceptée / déclinée et suivi par code", "Must", "Fait — en phase pilote, l'équipe recueille la réponse de l'artisan et la saisit (approche « concierge »)"],
     ["EF5", "Notification par email du client et de l'équipe", "Should", "Prêt dans le code ; à activer (service d'envoi et domaine)"],
     ["EF6", "Espace artisan avec connexion pour répondre lui-même", "Should", "À faire (phase 2)"],
-    ["EF7", "Agrément sanitaire CE et signes de qualité (Label Rouge, AOP) affichés", "Should", "À faire : intégrer les listes officielles"],
+    ["EF7", "Confiance : contrôle sanitaire, agrément sanitaire CE et signes de qualité (Label Rouge, AOP) affichés", "Should", "Fait en partie : dernier contrôle officiel Alim'confiance affiché ; agrément et signes de qualité déclarés par l'artisan, vérifiés par l'équipe. À faire : import des listes officielles (INAO, agréments)"],
     ["EF8", "Avis clients authentifiés", "Could", "À faire"],
     ["EF9", "Paiement, livraison, B2B", "Won't (v1)", "Hors périmètre"],
   ], [1, 6, 2, 5]),
@@ -219,7 +219,8 @@ DOSSIER = {
     ["Sécurité et RGPD", "Consentement explicite, page données personnelles, conservation limitée à 12 mois (purge), administration protégée, anti-spam, échappement des contenus."],
     ["Fiabilité des données", "Sources citées sur chaque fiche ; données non diffusibles exclues ; compléments vérifiés avant publication."],
     ["Qualité logicielle", "Tests automatisés du parcours complet (recherche, demande, réponse, suivi, fiche, migration de base)."],
-    ["Accessibilité", "Libellés de formulaires, navigation clavier, focus visible, lisibilité mobile."],
+    ["Accessibilité", "Libellés de formulaires, lien d'évitement, navigation clavier, focus visible et maintenu dans les fenêtres, lisibilité mobile."],
+    ["Mobilité", "Application web progressive : installable sur l'écran d'accueil, pages consultables hors connexion."],
   ], [3, 8]),
   ("h1", "12. Valider l'idée, puis la solution (PPI9, PPI13)"),
   ("tableau", "Tableau n°15 : Hypothèses à tester", [

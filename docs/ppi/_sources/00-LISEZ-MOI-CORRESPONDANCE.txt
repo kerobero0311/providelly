@@ -1,0 +1,45 @@
+﻿CORRESPONDANCE — dossier partagé du groupe ↔ rendus Terroir Direct (mis à jour le 03/12/2026)
+=========================================================================================
+Ce sous-dossier contient les rendus PPI du projet recentré Terroir Direct. Les fichiers du dossier
+parent ne sont PAS modifiés : ils restent la trace de la version PrestaConnect / Artisan'Connect.
+
+Fichier du dossier partagé (ancien)        → Version à jour dans ce sous-dossier
+------------------------------------------   ------------------------------------------------------------
+Groupe3_CanvaOpportunité (.docx/.pptx)     → PPI3-Canevas-Opportunite-Revise-[Noms] (.pptx/.pdf)
+GROUPE3_TRANSFO.docx (rapport IE)          → 2627_GROUPE3_FISA4-ALIM_BVS_PLAN-DE-VEILLE (.docx/.pdf)
+Plan_de_veille_-_complet.docx              → 2627_GROUPE3_FISA4-ALIM_BVS_PLAN-DE-VEILLE (.docx/.pdf)
+Plan de veille V2 Groupe 3.pptx            → 2627_GROUPE3_FISA4-ALIM_BVS_VEILLE-IE (.pptx/.pdf)
+(aucun)                                    → PPI11-Cadrage-[Noms] (.docx/.pdf)
+(aucun)                                    → PPI15-Synthese-QQOQCCP-[Noms] (.docx/.pdf)
+(aucun)                                    → 2627_GROUPE3_FISA4-ALIM_BVS_DOSSIER-PILOTAGE (.docx/.pdf)
+(aucun)                                    → 2627_GROUPE3_FISA4-ALIM_BVS_PITCH-TERROIR-DIRECT.pptx
+(aucun)                                    → 2627_GROUPE3_FISA4-ALIM_BVS_RECENTRAGE-AFP (.pptx/.pdf)
+PPI 5 / PPI 6 TD Agribalyse, Ecobalyse     → TD inchangés (l'éco-conception du service est traitée au § 5 du dossier)
+
+À DÉPOSER SUR MOODLE AVANT VENDREDI 04/12/2026 À 22 h — devoir « Plan de veille Version 2 » (PPI10)
+- Fichier : « FISA 4 - Groupe 3_Plan de veille V2.pdf » (8 pages), conforme au support PPI10 :
+  pages 1-3 restitution de la veille économique ; 4 qualification de l'information ; 5 veille
+  concurrentielle par IA vérifiée ; 6 « L'IA pour challenger l'ingénieur » (prompt bonus du cours) ;
+  7 plan de veille complété ; 8 bibliographie.
+- Dépôt par le responsable des dépôts du groupe (statut Moodle au 03/12 : aucun travail remis).
+- Relire la page 6 (résultat d'IA) avant dépôt : hypothèses à valider par l'équipe.
+Séance du 04/12 (semaine 49) : PPI13 Validation de la solution, PPI14 Veille réglementaire &
+technologique, PPI15 Périmètre/contraintes/objectifs (figé), PPI16 AFP Projet.
+
+POUR LA SÉANCE AFP (PPI16, semaine 49 — jalon J1)
+- Présenter 2627_GROUPE3_FISA4-ALIM_BVS_RECENTRAGE-AFP (9 diapositives, ~10 min).
+- Rendre le canevas révisé (PPI3) s'il est demandé.
+- En séance : valider le nom unique, désigner le chef de projet et le référent Moodle, confirmer les lots.
+
+Avant tout dépôt Moodle : nommage PPI[x]-[Livrable]-[Noms] ; ouvrir les .docx et mettre à jour la table
+des matières ; revérifier les chiffres « à recouper » ; compléter DECLARATION-USAGE-IA.txt.
+Source de travail : Claude\Projects\TerroirDirect\docs\ppi (générateurs dans _sources).
+
+
+
+AJOUT DU 04/12 — PPI13 « La solution » (validation de la solution)
+- PPI13-Solution-...-VEILLOT.pptx / .pdf : le canevas « La solution » déposé à la racine (matrice du module)
+  rempli pour Terroir Direct : nom, solution, fonctionnalités et technologies, risques et incertitudes,
+  facteurs de différenciation, impact et indicateurs. Contenus repris du dossier de pilotage (objectif SMART,
+  tableau des risques, cartographie des acteurs). Le canevas vide de la racine n'a pas été modifié.
+- À relire en équipe : les noms de concurrents cités sont à recouper sur leur site avant l'oral.

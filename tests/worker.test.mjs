@@ -153,3 +153,28 @@ test("modération : id non entier ou négatif refusé", async () => {
   }
   assert.equal((await call(env, "/api/admin/modifications/reject", { method: "POST", admin: true, body: { id: 999 } })).status, 404);
 });
+
+test("contrôle sanitaire Alim'confiance : requête par SIREN, format de réponse, panne de la source", async () => {
+  const env = freshEnv();
+  const vraiFetch = globalThis.fetch;
+  let urlAppelee = "";
+  globalThis.fetch = async (u) => {
+    urlAppelee = String(u);
+    return new Response(JSON.stringify({ results: [{ app_libelle_etablissement: "BOULANGERIE TEST", app_libelle_activite_etablissement: ["Boulangerie-Pâtisserie"], synthese_eval_sanit: "Très satisfaisant", app_code_synthese_eval_sanit: 1, date_inspection: "2026-10-20T00:00:00+00:00", agrement: null, adresse_2_ua: "1 RUE X", libelle_commune: "Beauvais" }] }), { headers: { "content-type": "application/json" } });
+  };
+  try {
+    assert.equal((await call(env, "/api/hygiene?siren=12")).status, 400);
+    const r = await call(env, "/api/hygiene?siren=012345678");
+    assert.equal(r.status, 200);
+    assert.match(decodeURIComponent(urlAppelee), /startswith\(siret,"012345678"\)/);
+    assert.deepEqual(r.data.items[0], { etablissement: "BOULANGERIE TEST", activite: "Boulangerie-Pâtisserie", niveau: "Très satisfaisant", code: 1, date: "2026-10-20", agrement: "", adresse: "1 RUE X, Beauvais" });
+    globalThis.fetch = async () => new Response("erreur", { status: 503 });
+    assert.equal((await call(env, "/api/hygiene?siren=012345678")).status, 502);
+  } finally { globalThis.fetch = vraiFetch; }
+});
+
+test("fiche complétée : signes de qualité contrôlés et agrément sanitaire au bon format", async () => {
+  assert.deepEqual(sanitizeChamps({ qualite: ["Label Rouge", "Étoile Michelin"] }), { qualite: ["Label Rouge"] });
+  assert.deepEqual(sanitizeChamps({ agrement: "FR 60.057.001 CE" }), { agrement: "FR 60.057.001 CE" });
+  assert.equal(sanitizeChamps({ agrement: "12345" }), null);
+});

@@ -27,7 +27,7 @@ La veille a montré une place vide : **personne ne combine mise en relation + pr
 | La Ruche qui dit Oui | Points de retrait | Pas de RDV individuel |
 | Agrilocal | Producteurs ↔ cantines | B2B uniquement |
 
-→ **Terroir Direct** occupe cet espace : annuaire vérifié **+** RDV **+** marketplace circuit court.
+→ **Terroir Direct** occupe cet espace : annuaire vérifié **+** demande de rendez-vous suivie **+** retrait en boutique, en circuit court et sans commission.
 
 ## Structure du projet
 
@@ -68,6 +68,8 @@ npm run check    # syntaxe des scripts
 Node 22.5 ou plus récent (module `node:sqlite`), aucune dépendance à installer.
 
 ## Statut
+
+- **05/12/2026** — Contrôle sanitaire officiel (Alim'confiance, `GET /api/hygiene?siren=`) affiché sur chaque fiche ; signes de qualité et n° d'agrément déclarés par l'artisan (vérifiés avant publication) ; précommandes de fêtes ; boîte à outils numérique pour les artisans. Rendus PPI jusqu'au PPI23 dans `docs/ppi/`.
 
 - **v0.4.1** — kit de communication (`communication/`) et aperçu de partage Open Graph (image 1200×630, `twitter:card` grand format).
 - **v0.4** (fusionnée dans `main` le 02/12/2026) — alignement sur le cahier des charges PPI :

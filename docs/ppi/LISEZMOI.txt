@@ -21,7 +21,16 @@ CONTENU
 6. 2627_GROUPE3_FISA4-ALIM_BVS_PITCH-TERROIR-DIRECT.pptx
    Pitch de l'oral du 25/01/2027 (10 diapositives). Diapositive « Les preuves » à compléter.
 7. DECLARATION-USAGE-IA.txt — obligatoire dans le dossier du concours, à compléter par l'équipe.
-_sources/ : générateur (py -I docs/ppi/_sources/build_ppi.py) ; modifier contenu.py puis relancer.
+8. PPI3-Canevas-Opportunite-Revise-[Noms] (.pptx / .pdf) — ajouté le 03/12/2026
+   Canevas d'opportunité de Terroir Direct au format de l'annexe PPI3 (remplace Groupe3_CanvaOpportunité du 27/11).
+9. 2627_GROUPE3_FISA4-ALIM_BVS_RECENTRAGE-AFP (.pptx / .pdf) — ajouté le 03/12/2026
+   Présentation du recentrage en AFP (jalon J1, semaine 49), 9 diapositives, décisions à prendre en séance.
+10. FISA 4 - Groupe 3_Plan de veille V2.pdf — ajouté le 03/12/2026
+   Devoir Moodle « Plan de veille Version 2 » (à rendre le 04/12/2026, 22 h) : restitution (p. 1-3),
+   qualification, IA vérifiée, IA « challenger l'ingénieur », plan de veille complété, bibliographie.
+_sources/ : générateurs (py -I docs/ppi/_sources/build_ppi.py ; build_afp.py pour 8 et 9 ;
+build_veille_v2.py pour 10, après build_ppi.py).
+Copie de travail partagée : dossier OneDrive du groupe (hors du dépôt).
 
 AVANT DE DÉPOSER SUR MOODLE (dépôt par le référent du groupe)
 ------------------------------------------------------------
@@ -31,3 +40,22 @@ AVANT DE DÉPOSER SUR MOODLE (dépôt par le référent du groupe)
 - Désigner le chef de projet (RACI), compléter les résultats d'entretiens et de tests.
 - Revérifier chaque chiffre à sa source avant le dépôt ; ne jamais écrire de nombre exact
   d'éléments du site (chiffres ronds : « plus de 50 000 entreprises »).
+
+PPI13 « LA SOLUTION » (04/12)
+-----------------------------
+PPI13-Solution-...-VEILLOT.pptx / .pdf : canevas du module rempli. Générateur : _sources\build_ppi13.py
+(lit le canevas vide du dossier partagé, sans le modifier). PDF : ouvrir le .pptx dans PowerPoint >
+Exporter en PDF (ou export automatique par PowerPoint).
+
+PPI14 « VEILLE RÉGLEMENTAIRE ET TECHNOLOGIQUE » (04/12)
+------------------------------------------------------
+PPI14-Veille-Reglementaire-Technologique-...-VEILLOT.docx / .pdf : complète les axes Réglementaire et
+Technologique du plan de veille. Générateur : _sources\build_ppi14.py. Relire chaque texte dans sa version en vigueur.
+
+PPI23 « ANALYSE STRATÉGIQUE » (05/12)
+-------------------------------------
+PPI23-Analyse-Strategique-...-VEILLOT.docx / .pdf : marché des métiers de bouche, besoins des artisans
+en services et en soutien numérique (France Num 2026, CMAR PACA 2024, Alim'confiance), besoins des
+particuliers, PESTEL, décisions produit, et en annexe les guides d'entretien artisans / particuliers
+(hypothèses H1, H2, avant le GO / NO GO). Générateur : _sourcesuild_ppi23.py.
+Le dossier de pilotage (tableau n°13) est à jour de l'état du produit au 05/12/2026.

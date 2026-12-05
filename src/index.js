@@ -6,14 +6,19 @@ const json = (data, status = 200) =>
 const isEmail = (s) => typeof s === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) && s.length <= 160;
 const clean = (s, max = 400) => (typeof s === "string" ? s.trim().slice(0, max) : "");
 const isSiren = (s) => /^\d{9}$/.test(s);
+const ALIMCONFIANCE = "https://dgal.opendatasoft.com/api/explore/v2.1/catalog/datasets/export_alimconfiance/records";
 
 // Vocabulaires contrôlés (fiche artisan complétée par l'établissement)
 export const SERVICES = ["Sur place", "Click & collect", "Livraison", "À domicile", "Événementiel", "Accessible PMR"];
 export const REGIMES = ["Bio", "Sans gluten", "Végétarien", "Végan", "Halal", "Casher"];
+// Signes de qualité DÉCLARÉS par l'établissement (affichés comme tels, après validation de l'équipe)
+export const QUALITE = ["Label Rouge", "AOP / AOC", "IGP", "Bio (certifié)", "Artisan (qualité artisanale)", "Maître artisan", "Meilleur Ouvrier de France", "Boulanger (appellation)", "Fait maison"];
+// Numéro d'agrément sanitaire européen : FR 60.057.001 CE (séparateurs souples)
+export const isAgrement = (s) => /^FR[ .-]?\d{2}[ .-]?\d{3}[ .-]?\d{3}[ .-]?CE$/i.test(s);
 export const CRENEAUX = ["Matin", "Midi", "Après-midi", "Soir", "Indifférent"];
 export const STATUTS_RDV = ["nouvelle", "acceptee", "refusee", "traitee"];
 
-const CHAMPS_TEXTE = { photo: 400, description: 600, tel: 30, site: 200, horaires: 200, adresse: 200, specialite: 200, disponibilites: 300, email: 160 };
+const CHAMPS_TEXTE = { photo: 400, description: 600, tel: 30, site: 200, horaires: 200, adresse: 200, specialite: 200, disponibilites: 300, email: 160, agrement: 24 };
 export function sanitizeChamps(obj) {
   if (!obj || typeof obj !== "object") return null;
   const out = {};
@@ -23,9 +28,10 @@ export function sanitizeChamps(obj) {
     if (!v) continue;
     if (k === "photo" && !/^https?:\/\//i.test(v)) continue; // URL http(s) uniquement
     if (k === "email" && !isEmail(v)) continue;
+    if (k === "agrement" && !isAgrement(v)) continue;
     out[k] = v;
   }
-  for (const [k, vocab] of [["services", SERVICES], ["regimes", REGIMES]]) {
+  for (const [k, vocab] of [["services", SERVICES], ["regimes", REGIMES], ["qualite", QUALITE]]) {
     if (!Array.isArray(obj[k])) continue;
     const vals = obj[k].filter((x) => vocab.includes(x));
     if (vals.length) out[k] = [...new Set(vals)];
@@ -216,6 +222,32 @@ export default {
           const tot = await env.DB.prepare(`SELECT COUNT(*) AS n FROM artisans_reels ${w}`).bind(...binds).first();
           const r = await env.DB.prepare(`SELECT * FROM artisans_reels ${w} ORDER BY ${orderBy} LIMIT ? OFFSET ?`).bind(...binds, ...distBinds, per, (page - 1) * per).all();
           return json({ ok: true, total: tot.n, page, per_page: per, items: r.results });
+        }
+
+        // Contrôles sanitaires officiels (Alim'confiance, DGAL) d'une entreprise, par SIREN.
+        // Interrogés en direct sur l'export ouvert de la DGAL (aucun stockage), mis en cache 24 h.
+        if (path === "/api/hygiene" && request.method === "GET") {
+          const siren = clean(url.searchParams.get("siren") || "", 9);
+          if (!isSiren(siren)) return json({ ok: false, error: "SIREN invalide." }, 400);
+          if (await rateLimited(env, request, "hyg", 60)) return tooMany();
+          const q = new URL(ALIMCONFIANCE);
+          q.searchParams.set("where", `startswith(siret,"${siren}")`);
+          q.searchParams.set("select", "siret,app_libelle_etablissement,app_libelle_activite_etablissement,synthese_eval_sanit,app_code_synthese_eval_sanit,date_inspection,agrement,adresse_2_ua,libelle_commune");
+          q.searchParams.set("order_by", "date_inspection desc");
+          q.searchParams.set("limit", "5");
+          try {
+            const r = await fetch(q.toString(), { cf: { cacheTtl: 86400, cacheEverything: true } });
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            const d = await r.json();
+            const items = (d.results || []).map((x) => ({
+              etablissement: x.app_libelle_etablissement || "",
+              activite: Array.isArray(x.app_libelle_activite_etablissement) ? x.app_libelle_activite_etablissement.join(", ") : (x.app_libelle_activite_etablissement || ""),
+              niveau: x.synthese_eval_sanit || "", code: Number(x.app_code_synthese_eval_sanit) || null,
+              date: String(x.date_inspection || "").slice(0, 10), agrement: x.agrement || "",
+              adresse: [x.adresse_2_ua, x.libelle_commune].filter(Boolean).join(", ")
+            }));
+            return json({ ok: true, source: "Alim'confiance (DGAL), données ouvertes", items });
+          } catch (e) { return json({ ok: false, error: "Source Alim'confiance indisponible pour le moment." }, 502); }
         }
 
         if (path === "/api/artisan" && request.method === "GET") {
