@@ -5,10 +5,12 @@
 
   const REGIMES = ["Bio", "Sans gluten", "Végétarien", "Végan", "Halal", "Casher"];
   const CRENEAUX = ["Matin", "Midi", "Après-midi", "Soir", "Indifférent"];
-  const TYPES_RDV = ["Commande sur-mesure (gâteau, plateau, pièce montée…)", "Retrait d'une commande en boutique", "Dégustation / conseil", "Prestation traiteur ou chef à domicile", "Autre demande"];
+  const TYPES_RDV = ["Précommande pour les fêtes (bûche, volaille, foie gras, plateaux…)", "Commande sur-mesure (gâteau, plateau, pièce montée…)", "Retrait d'une commande en boutique", "Dégustation / conseil", "Prestation traiteur ou chef à domicile", "Autre demande"];
   // Échappement HTML de toute donnée issue de la base ou saisie par un tiers.
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const SERVICES = ["Livraison", "Click & collect", "Sur place", "À domicile", "Événementiel", "Accessible PMR"];
+  // Signes de qualité déclarés par l'établissement (publiés après vérification de l'équipe)
+  const QUALITE = ["Label Rouge", "AOP / AOC", "IGP", "Bio (certifié)", "Artisan (qualité artisanale)", "Maître artisan", "Meilleur Ouvrier de France", "Boulanger (appellation)", "Fait maison"];
 
   // Coordonnées (approx.) des villes utilisées, pour la carte.
   const CITY_COORDS = {
@@ -134,6 +136,8 @@
     ["description", "tel", "email", "site", "horaires", "adresse", "specialite", "disponibilites"].forEach((k) => { if (o[k]) a[k] = o[k]; });
     if (Array.isArray(o.services)) a.services = o.services;
     if (Array.isArray(o.regimes)) a.regimes = o.regimes;
+    if (Array.isArray(o.qualite)) a.qualite = o.qualite;
+    if (o.agrement) a.agrementNo = o.agrement;
     a._edited = true;
   }
   function catOf(m) {
@@ -710,6 +714,8 @@
         <div class="field"><label for="ed-dispo">Disponibilités pour les rendez-vous</label><input id="ed-dispo" name="disponibilites" maxlength="300" placeholder="Ex. : commandes du mardi au samedi, retrait 8h-12h ; délai 48 h"></div>
         <fieldset class="field"><legend>Services proposés</legend>${checks("services", SERVICES, a.services)}</fieldset>
         <fieldset class="field"><legend>Régimes proposés</legend>${checks("regimes", REGIMES, a.regimes)}</fieldset>
+        <fieldset class="field"><legend>Signes de qualité et titres (justificatif demandé par l'équipe avant publication)</legend>${checks("qualite", QUALITE, a.qualite)}</fieldset>
+        <div class="field"><label for="ed-agr">N° d'agrément sanitaire CE (si votre activité y est soumise)</label><input id="ed-agr" name="agrement" maxlength="24" pattern="[Ff][Rr][ .\-]?[0-9]{2}[ .\-]?[0-9]{3}[ .\-]?[0-9]{3}[ .\-]?[Cc][Ee]" placeholder="FR 60.057.001 CE"></div>
         <div class="field-row">
           <div class="field"><label for="ed-tel">Téléphone</label><input id="ed-tel" name="tel" placeholder="${esc(a.tel)}"></div>
           <div class="field"><label for="ed-mail">Email de l'établissement</label><input id="ed-mail" name="email" type="email" placeholder="${esc(a.email)}"></div>
@@ -729,8 +735,8 @@
     e.preventDefault();
     const form = e.target, btn = form.querySelector("button[type=submit]");
     const a = byId(id), champs = {};
-    ["specialite", "disponibilites", "photo", "description", "tel", "email", "site", "horaires"].forEach((k) => { const el = form.querySelector(`[name=${k}]`); if (el && el.value.trim()) champs[k] = el.value.trim(); });
-    ["services", "regimes"].forEach((k) => { const v = [...form.querySelectorAll(`[name=${k}]:checked`)].map((x) => x.value); if (v.length) champs[k] = v; });
+    ["specialite", "disponibilites", "photo", "description", "tel", "email", "site", "horaires", "agrement"].forEach((k) => { const el = form.querySelector(`[name=${k}]`); if (el && el.value.trim()) champs[k] = el.value.trim(); });
+    ["services", "regimes", "qualite"].forEach((k) => { const v = [...form.querySelectorAll(`[name=${k}]:checked`)].map((x) => x.value); if (v.length) champs[k] = v; });
     const email = form.querySelector("[name=contact_email]").value.trim();
     const consent = form.querySelector("[name=consent]").checked;
     let w = form.querySelector(".form-err");
@@ -805,7 +811,8 @@
          <li><span>Activité déclarée (code NAF)</span><b>${esc(a.metier)}${a.naf ? " · " + esc(a.naf) : ""}</b></li>
          <li><span>Taille</span><b>${a.effEtiq || "non renseignée"}</b></li>
          ${a.date_creation ? `<li><span>Créée en</span><b>${String(a.date_creation).slice(0, 4)}</b></li>` : ""}
-         <li><span>Bio (Agence Bio)</span><b>${a.bio ? "Oui ✓" : "—"}</b></li>`
+         <li><span>Bio (Agence Bio)</span><b>${a.bio ? "Oui ✓" : "—"}</b></li>
+         ${a.agrementNo ? `<li><span>Agrément sanitaire (déclaré)</span><b>${esc(a.agrementNo)}</b></li>` : ""}`
       : `<li><span>Agrément sanitaire</span><b>${a.agrement ? "Vérifié ✓" : "En cours"}</b></li>
          <li><span>Score Terroir</span><b>${a.score}/100</b></li>
          <li><span>Note clients</span><b>${a.note.toFixed(1)}/5 · ${a.avis} avis</b></li>`;
@@ -830,6 +837,7 @@
           <h3>${a.real ? "Informations vérifiées" : "Passeport de Confiance"}</h3>
           <ul class="ap-rows">${passRows}</ul>
           <h3 style="margin-top:18px">Labels</h3><div class="ap-tags">${tags(a.labels)}</div>
+          ${(a.qualite || []).length ? `<h3 style="margin-top:18px">Signes de qualité <small class="muted">(déclarés, vérifiés par l'équipe)</small></h3><div class="ap-tags">${tags(a.qualite)}</div>` : ""}
           <h3 style="margin-top:18px">Régimes proposés</h3><div class="ap-tags">${a.regimes.length ? tags(a.regimes, " tag--diet") : todo}</div>
           <h3 style="margin-top:18px">Services</h3><div class="ap-tags">${a.services.length ? tags(a.services) : todo}</div>
           <h3 style="margin-top:18px">Disponibilités</h3><p class="ap-dispo">${a.disponibilites ? esc(a.disponibilites) : todo}</p>
@@ -852,6 +860,7 @@
             </div>
             <p class="ap-editline">Vous gérez cet établissement&nbsp;? <button class="linklike" onclick="TD.openEdit(${a.id})">✏️ Compléter ma fiche (disponibilités, services…)</button> — publiée après vérification</p>
           </div>
+          ${a.real ? `<div class="ap-panel" id="hygiene" aria-live="polite"><h3>Contrôle sanitaire officiel</h3><p class="muted">Recherche des résultats Alim'confiance…</p></div>` : ""}
           <div class="ap-panel">
             <h3>Où le trouver</h3>
             <div id="miniMap"></div>
@@ -867,6 +876,7 @@
       <p class="ap-report"><button class="linklike" onclick="TD.signaler(${a.id})">⚑ Signaler une information inexacte ou un contenu illicite sur cette fiche</button></p>
       ${a.real ? '<p class="modal__note" style="margin-top:14px">Données officielles (INSEE/SIRENE). Photo d\'illustration. Contacts, horaires et spécialités à compléter par l\'établissement.</p>' : '<p class="modal__note" style="margin-top:14px">Coordonnées, photos et avis fictifs — données de démonstration.</p>'}
     </div>`;
+    if (a.real) loadHygiene(a);
     // mini-carte
     if (miniMap) { miniMap.remove(); miniMap = null; }
     const c = (a.lat && a.lon) ? [a.lat, a.lon] : CITY_COORDS[a.ville];
@@ -874,6 +884,27 @@
       miniMap = L.map("miniMap", { scrollWheelZoom: false, zoomControl: true }).setView(c, 12);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap", maxZoom: 18 }).addTo(miniMap);
       L.marker(c).addTo(miniMap).bindPopup(esc(a.nom));
+    }
+  }
+
+  // Résultats des contrôles sanitaires officiels (Alim'confiance) — 4 niveaux publiés par l'État, conservés un an.
+  const NIVEAUX = { 1: "Très satisfaisant", 2: "Satisfaisant", 3: "À améliorer", 4: "À corriger de manière urgente" };
+  async function loadHygiene(a) {
+    const box = document.getElementById("hygiene"); if (!box || !a.siren) return;
+    const src = `<p class="modal__note">Source : <a href="https://alim-confiance.gouv.fr" target="_blank" rel="noopener">Alim'confiance</a> (ministère de l'Agriculture), données ouvertes. Les résultats restent publiés un an après le contrôle.</p>`;
+    try {
+      const d = await fetch("/api/hygiene?siren=" + encodeURIComponent(a.siren)).then((r) => r.json());
+      if (!d.ok) throw new Error(d.error || "indisponible");
+      if (!d.items.length) {
+        box.innerHTML = `<h3>Contrôle sanitaire officiel</h3><p>Aucun contrôle publié pour cette entreprise au cours des 12 derniers mois. C'est fréquent : les contrôles sont ciblés et leurs résultats ne restent en ligne qu'un an.</p>${src}`;
+        return;
+      }
+      const fr = (iso) => iso ? iso.split("-").reverse().join("/") : "";
+      const rows = d.items.map((x) => `<li><span>${esc(x.activite || x.etablissement)}${x.adresse ? `<br><small class="muted">${esc(x.adresse)}</small>` : ""}</span><b class="hyg hyg--${x.code || 0}">${esc(x.niveau || NIVEAUX[x.code] || "—")}<br><small>contrôle du ${esc(fr(x.date))}</small></b></li>`).join("");
+      const agr = d.items.map((x) => x.agrement).filter(Boolean)[0];
+      box.innerHTML = `<h3>Contrôle sanitaire officiel</h3><ul class="ap-rows">${rows}${agr ? `<li><span>Agrément sanitaire (officiel)</span><b>${esc(agr)} ✓</b></li>` : ""}</ul>${src}`;
+    } catch (e) {
+      box.innerHTML = `<h3>Contrôle sanitaire officiel</h3><p class="muted">Résultats Alim'confiance momentanément indisponibles.</p>${src}`;
     }
   }
 
