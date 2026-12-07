@@ -35,7 +35,7 @@ DEP_REGION = {
 
 def fetch(naf, dep, page):
     qs = urllib.parse.urlencode({"activite_principale": naf, "departement": dep, "per_page": 25, "page": page})
-    req = urllib.request.Request(API + "?" + qs, headers={"User-Agent": "terroir-direct-import/1.0"})
+    req = urllib.request.Request(API + "?" + qs, headers={"User-Agent": "providelly-import/1.0"})
     with urllib.request.urlopen(req, timeout=25) as r:
         return json.load(r)
 

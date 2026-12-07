@@ -1,14 +1,14 @@
-# Terroir Direct
+# Providelly
 
 > Les artisans de bouche **vérifiés**, près de chez vous.
 
-Terroir Direct relie les particuliers aux **artisans de bouche** (boulangers, bouchers, charcutiers-traiteurs, pâtissiers, fromagers, primeurs) autour d'une promesse : **la confiance vérifiée**. On y **trouve** un artisan vérifié au registre officiel, on lui **adresse une demande** (commande sur-mesure, retrait, dégustation, traiteur) et on **suit sa réponse** avec un code — sans compte ni commission.
+Providelly relie les particuliers aux **artisans de bouche** (boulangers, bouchers, charcutiers-traiteurs, pâtissiers, fromagers, primeurs) autour d'une promesse : **la confiance vérifiée**. On y **trouve** un artisan vérifié au registre officiel, on lui **adresse une demande** (commande sur-mesure, retrait, dégustation, traiteur) et on **suit sa réponse** avec un code — sans compte ni commission.
 
 Projet du Groupe 3 (UniLaSalle Beauvais, module Pilotage de projet innovant et concours Uni4Challenge), **issu du recentrage de PrestaConnect** (mise en relation généraliste avec des artisans) sur les métiers de bouche, après la veille de la filière alimentaire. Les rendus PPI sont dans [`docs/ppi/`](docs/ppi/LISEZMOI.txt).
 
 ## 💡 L'innovation : le « Passeport de Confiance »
 
-Là où les plateformes existantes se reposent sur des avis (fragiles) ou se limitent à la vente, Terroir Direct **s'appuie sur des données officielles** :
+Là où les plateformes existantes se reposent sur des avis (fragiles) ou se limitent à la vente, Providelly **s'appuie sur des données officielles** :
 
 - **Aujourd'hui** : existence de l'entreprise (SIREN, activité NAF, taille, date de création — répertoire SIRENE de l'INSEE) et certification **Bio** (Agence Bio) ; disponibilités, services et horaires complétés par l'artisan et publiés après vérification.
 - **Feuille de route** : agrément sanitaire CE (listes officielles des établissements agréés), Label Rouge et AOP (INAO), Score Terroir.
@@ -27,7 +27,7 @@ La veille a montré une place vide : **personne ne combine mise en relation + pr
 | La Ruche qui dit Oui | Points de retrait | Pas de RDV individuel |
 | Agrilocal | Producteurs ↔ cantines | B2B uniquement |
 
-→ **Terroir Direct** occupe cet espace : annuaire vérifié **+** demande de rendez-vous suivie **+** retrait en boutique, en circuit court et sans commission.
+→ **Providelly** occupe cet espace : annuaire vérifié **+** demande de rendez-vous suivie **+** retrait en boutique, en circuit court et sans commission.
 
 ## Structure du projet
 

@@ -1,4 +1,4 @@
-# Terroir Direct
+# Providelly
 
 > Annuaire des artisans de bouche (boulangers, bouchers, charcutiers-traiteurs, pâtissiers, fromagers…) vérifiés au répertoire SIRENE de l'INSEE, avec demande de rendez-vous ou de commande sur-mesure suivie par un code (TD-XXXX-XXXX). Aucun paiement en ligne : on règle chez l'artisan. Projet étudiant (UniLaSalle Beauvais, Uni4Challenge 2026-2027), pilote dans l'Oise.
 
@@ -6,16 +6,16 @@ Ce qui est vérifié aujourd'hui : existence de l'entreprise (SIREN, activité N
 
 ## Pages
 
-- [Accueil et annuaire](https://terroir-direct.erroir-irect.workers.dev/): recherche par métier, ville, code postal ou « autour de moi »
-- [Suivre une demande](https://terroir-direct.erroir-irect.workers.dev/#suivi): saisir le code de suivi reçu
-- [Données personnelles et mentions](https://terroir-direct.erroir-irect.workers.dev/#confidentialite)
+- [Accueil et annuaire](https://providelly.erroir-irect.workers.dev/): recherche par métier, ville, code postal ou « autour de moi »
+- [Suivre une demande](https://providelly.erroir-irect.workers.dev/#suivi): saisir le code de suivi reçu
+- [Données personnelles et mentions](https://providelly.erroir-irect.workers.dev/#confidentialite)
 
 ## API publique en lecture (JSON, sans données personnelles)
 
-- [Facettes](https://terroir-direct.erroir-irect.workers.dev/api/facets): nombre de fiches, métiers et régions disponibles
-- [Recherche](https://terroir-direct.erroir-irect.workers.dev/api/artisans?metier=Boulanger-p%C3%A2tissier&dep=60&per_page=24): paramètres q, metier, region, dep, near=lat,lon, page, per_page
-- [Fiche par SIREN](https://terroir-direct.erroir-irect.workers.dev/api/artisan?siren=123456789): un établissement (SIREN à 9 chiffres)
-- [Suivi d'une demande](https://terroir-direct.erroir-irect.workers.dev/api/rdv/suivi?code=TD-XXXX-XXXX): statut seul, sans coordonnées
+- [Facettes](https://providelly.erroir-irect.workers.dev/api/facets): nombre de fiches, métiers et régions disponibles
+- [Recherche](https://providelly.erroir-irect.workers.dev/api/artisans?metier=Boulanger-p%C3%A2tissier&dep=60&per_page=24): paramètres q, metier, region, dep, near=lat,lon, page, per_page
+- [Fiche par SIREN](https://providelly.erroir-irect.workers.dev/api/artisan?siren=123456789): un établissement (SIREN à 9 chiffres)
+- [Suivi d'une demande](https://providelly.erroir-irect.workers.dev/api/rdv/suivi?code=TD-XXXX-XXXX): statut seul, sans coordonnées
 
 ## Sources
 

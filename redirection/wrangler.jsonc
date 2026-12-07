@@ -1,0 +1,6 @@
+{
+  // Worker de l'ancienne adresse : redirige vers Providelly (déployer avec : npx wrangler deploy -c redirection/wrangler.jsonc)
+  "name": "terroir-direct",
+  "main": "index.js",
+  "compatibility_date": "2026-11-23"
+}

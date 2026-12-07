@@ -1,4 +1,4 @@
-// Terroir Direct — Worker : API (D1) + service des fichiers statiques.
+// Providelly — Worker : API (D1) + service des fichiers statiques.
 // Réponses de l'API jamais mises en cache (suivi, admin) et jamais réinterprétées par le navigateur.
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
@@ -80,7 +80,7 @@ async function notify(env, subject, text, to) {
     await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { "authorization": "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
-      body: JSON.stringify({ from: env.NOTIFY_FROM || "Terroir Direct <onboarding@resend.dev>", to: dest, subject, text })
+      body: JSON.stringify({ from: env.NOTIFY_FROM || "Providelly <onboarding@resend.dev>", to: dest, subject, text })
     });
   } catch { /* non bloquant */ }
 }
@@ -110,7 +110,7 @@ export default {
 
     if (path.startsWith("/api/")) {
       try {
-        if (path === "/api/health") return json({ ok: true, service: "terroir-direct" });
+        if (path === "/api/health") return json({ ok: true, service: "providelly" });
 
         // --- Demande de rendez-vous (EF3-EF4) ---
         if (path === "/api/rdv" && request.method === "POST") {
@@ -394,7 +394,7 @@ export default {
                   const d = await env.DB.prepare("SELECT artisan, email, code, date_souhaitee FROM demandes_rdv WHERE id=?").bind(id).first();
                   if (d && d.email) {
                     await notify(env, "Votre demande auprès de " + d.artisan + " : " + LIB_STATUT[statut],
-                      `Bonjour,\n\nVotre demande ${d.code || ""} du ${d.date_souhaitee || ""} auprès de ${d.artisan} a été ${LIB_STATUT[statut]}.\n${reponse ? ("\nMessage : " + reponse + "\n") : ""}\nSuivi : ${url.origin}/#suivi\n\nL'équipe Terroir Direct`, d.email);
+                      `Bonjour,\n\nVotre demande ${d.code || ""} du ${d.date_souhaitee || ""} auprès de ${d.artisan} a été ${LIB_STATUT[statut]}.\n${reponse ? ("\nMessage : " + reponse + "\n") : ""}\nSuivi : ${url.origin}/#suivi\n\nL'équipe Providelly`, d.email);
                   }
                 }
                 return json({ ok: true });

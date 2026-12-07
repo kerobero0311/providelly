@@ -1,10 +1,10 @@
-# Terroir Direct — configuration & exploitation
+# Providelly — configuration & exploitation
 
 Plateforme de mise en relation entre **artisans de l'alimentaire vérifiés** et particuliers.
 Hébergement : **Cloudflare Workers** (statique + API) + **D1** (base SQLite). C'est l'hébergeur le plus adapté : gratuit à cette échelle, base intégrée, réseau mondial, déploiement en une commande.
 
-- Site : https://terroir-direct.erroir-irect.workers.dev
-- Admin : https://terroir-direct.erroir-irect.workers.dev/admin
+- Site : https://providelly.erroir-irect.workers.dev
+- Admin : https://providelly.erroir-irect.workers.dev/admin
 - Dépôt : https://github.com/kerobero0311/terroir-direct
 
 ## 1. Données RÉELLES et vérifiées
@@ -45,7 +45,7 @@ Le code envoie un email à chaque demande (RDV, inscription, modification) **si*
 ```
 wrangler secret put RESEND_API_KEY     REM clé API Resend (resend.com)
 wrangler secret put NOTIFY_EMAIL       REM votre email de réception
-wrangler secret put NOTIFY_FROM        REM optionnel : "Terroir Direct <contact@votre-domaine.fr>"
+wrangler secret put NOTIFY_FROM        REM optionnel : "Providelly <contact@votre-domaine.fr>"
 ```
 Resend nécessite un **domaine vérifié** pour envoyer à des tiers (sinon envoi limité à votre propre adresse).
 
@@ -68,4 +68,4 @@ wrangler d1 execute terroir-direct --remote --file=migrations/0002_suivi_rdv.sql
 Ajoute les colonnes `siren`, `creneau`, `tel`, `code`, `reponse`, `consentement`, `maj_le` (demandes) et `siren` (inscriptions). Sans elle, les nouvelles demandes de RDV échouent. Ne pas l'exécuter sur une base neuve créée avec le `schema.sql` actuel.
 
 ## 7. Dossier PPI
-Les rendus du cours, adaptés à Terroir Direct (dossier de pilotage, PPI11, PPI15, plan de veille, veille IE, pitch, déclaration IA), sont dans `docs/ppi/` (non publiés sur le web) ; voir `docs/ppi/LISEZMOI.txt`. Ils se régénèrent avec `py -I docs/ppi/_sources/build_ppi.py`.
+Les rendus du cours, adaptés à Providelly (dossier de pilotage, PPI11, PPI15, plan de veille, veille IE, pitch, déclaration IA), sont dans `docs/ppi/` (non publiés sur le web) ; voir `docs/ppi/LISEZMOI.txt`. Ils se régénèrent avec `py -I docs/ppi/_sources/build_ppi.py`.
