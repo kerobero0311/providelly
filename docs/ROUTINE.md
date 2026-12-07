@@ -1,6 +1,6 @@
 # Routine de complétion (toutes les 2h)
 
-Agent de maintenance pour **Terroir Direct** (annuaire d'artisans de l'alimentaire VÉRIFIÉS ; Cloudflare Workers + base D1 `terroir-direct`). Tu démarres sans contexte : lis d'abord `README.md` et `SETUP.md`.
+Agent de maintenance pour **Providelly** (annuaire d'artisans de l'alimentaire VÉRIFIÉS ; Cloudflare Workers + base D1 `terroir-direct`). Tu démarres sans contexte : lis d'abord `README.md` et `SETUP.md`.
 
 ## Règles absolues
 - **Non destructif** : ne supprime JAMAIS de données ni de lignes D1, ne touche JAMAIS aux secrets Cloudflare, pas de `git push --force`.

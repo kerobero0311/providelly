@@ -1,4 +1,4 @@
--- Terroir Direct — schéma D1
+-- Providelly — schéma D1
 CREATE TABLE IF NOT EXISTS demandes_rdv (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   artisan TEXT NOT NULL,

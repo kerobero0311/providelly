@@ -20,14 +20,14 @@ NOMS = "AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VEILLOT"
 PPI23 = {
  "fichier": "PPI23-Analyse-Strategique-" + NOMS,
  "titre": "Analyse stratégique : marché, besoins des artisans de bouche et PESTEL",
- "sous_titre": "Projet innovant Terroir Direct",
+ "sous_titre": "Projet innovant Providelly",
  "type_livrable": "Livrable PPI23 — analyse stratégique",
- "resume": ("Ce livrable analyse l'environnement de Terroir Direct. Il décrit le marché des métiers de bouche, puis les besoins des artisans en services et en "
+ "resume": ("Ce livrable analyse l'environnement de Providelly. Il décrit le marché des métiers de bouche, puis les besoins des artisans en services et en "
             "soutien numérique (visibilité, organisation des commandes, conformité, confiance) et ceux des particuliers, à partir de sources publiques vérifiées. "
             "Il en déduit une analyse PESTEL et les décisions prises sur le produit : affichage du contrôle sanitaire officiel, précommandes de fêtes, signes de qualité "
             "déclarés et boîte à outils numérique. En annexe, deux guides d'entretien préparent la validation des hypothèses avant le GO / NO GO."),
- "mots_cles": "analyse stratégique ; PESTEL ; besoins numériques ; artisans de bouche ; Alim'confiance ; Terroir Direct.",
- "abstract": ("This deliverable analyses the environment of Terroir Direct: the food craft market, the service and digital support needs of food craftspeople "
+ "mots_cles": "analyse stratégique ; PESTEL ; besoins numériques ; artisans de bouche ; Alim'confiance ; Providelly.",
+ "abstract": ("This deliverable analyses the environment of Providelly: the food craft market, the service and digital support needs of food craftspeople "
               "(visibility, order handling, compliance, trust) and of consumers, based on verified public sources. It derives a PESTEL analysis and the product "
               "decisions taken: official hygiene inspection results, holiday pre-orders, declared quality labels and a digital toolbox. Two interview guides are appended."),
  "keywords": "strategic analysis ; PESTEL ; digital needs ; food craftspeople ; hygiene inspections.",
@@ -46,9 +46,9 @@ PPI23 = {
   ("p", "Le numérique fait désormais partie de l'activité des petites entreprises : 83 % des TPE et PME disposent d'au moins une solution de visibilité en ligne, et 46 % déclarent qu'au moins 5 % de leurs clients viennent d'Internet (FRANCE NUM, 2026). "
         "Le besoin d'accompagnement reste fort : en Provence-Alpes-Côte d'Azur, 37 % des artisans déclarent avoir besoin d'aide pour des démarches numériques ; parmi eux, 64 % pour la visibilité sur Internet et 41 % pour l'organisation (CMAR PROVENCE-ALPES-CÔTE D'AZUR, 2024). "
         "Cette étude porte sur tous les secteurs de l'artisanat d'une région : le chiffre propre aux métiers de bouche reste à mesurer, c'est l'objet des entretiens (annexe)."),
-  ("h2", "2.2. Besoins identifiés et réponse de Terroir Direct"),
+  ("h2", "2.2. Besoins identifiés et réponse de Providelly"),
   ("tableau", "Tableau n°1 : Besoins des artisans de bouche et réponse du produit", [
-    ["Besoin", "Constat ou source", "Réponse de Terroir Direct (05/12/2026)", "Suite"],
+    ["Besoin", "Constat ou source", "Réponse de Providelly (05/12/2026)", "Suite"],
     ["Être visible localement sans frais", "Visibilité : 1er besoin d'aide (CMAR PACA, 2024)", "Fiche créée d'office (SIRENE), gratuite, lien à partager", "Référencement des fiches, vitrine imprimable"],
     ["Recevoir des demandes claires", "Hypothèse H2, à valider", "Demande écrite : objet, date, créneau, besoin, régime", "Espace artisan pour répondre soi-même"],
     ["Gérer les pics (fêtes de fin d'année)", "Saisonnalité forte des commandes de bouche (à confirmer en entretien)", "Type « Précommande pour les fêtes » dans la demande", "Calendrier de prise de commandes"],
@@ -65,7 +65,7 @@ PPI23 = {
     "Savoir si la commande est acceptée : code de suivi, sans compte à créer.",
   ]),
   ("h1", "3. Analyse PESTEL"),
-  ("tableau", "Tableau n°2 : PESTEL de Terroir Direct (O = opportunité, M = menace)", [
+  ("tableau", "Tableau n°2 : PESTEL de Providelly (O = opportunité, M = menace)", [
     ["Facteur", "Constat", "O / M", "Conséquence pour le projet"],
     ["Politique", "Soutien public au commerce de proximité et aux données ouvertes (SIRENE, Alim'confiance, Agence Bio)", "O", "Socle de données gratuit et officiel ; appui possible des CMA et collectivités"],
     ["Économique", "Prix alimentaires en hausse, défaillances record, budgets marketing faibles des TPE", "O / M", "Offre gratuite et sans commission ; prouver un retour concret (demandes reçues)"],
@@ -88,7 +88,7 @@ PPI23 = {
     "Qu'est-ce qui vous fait perdre du temps dans la gestion des commandes ?",
     "Quelles informations aimeriez-vous mettre en avant (qualité, labels, hygiène, savoir-faire) ?",
     "Avez-vous déjà été accompagné au numérique (CMA, France Num) ? Qu'en avez-vous retenu ?",
-    "Fin : montrer votre fiche Terroir Direct ; noter ce qui manque ou ce qui gêne (sans demander « l'utiliseriez-vous ? »).",
+    "Fin : montrer votre fiche Providelly ; noter ce qui manque ou ce qui gêne (sans demander « l'utiliseriez-vous ? »).",
   ]),
   ("h1", "Annexe B. Guide d'entretien — particuliers (hypothèse H1)"),
   ("puces", [
@@ -99,7 +99,7 @@ PPI23 = {
     "Test chronométré : « Trouvez un boulanger près de Beauvais et demandez un entremets pour samedi » (cible : moins de 5 minutes).",
   ]),
   ("h1", "Conclusion"),
-  ("p", "Les besoins des artisans de bouche relèvent d'abord de la visibilité et de l'organisation, ceux des particuliers de la confiance et de la simplicité. Terroir Direct y répond avec des données officielles et une demande structurée, sans commission. Les chiffres régionaux et nationaux cités devront être confirmés sur le terrain par les entretiens prévus avant le GO / NO GO de la semaine 51."),
+  ("p", "Les besoins des artisans de bouche relèvent d'abord de la visibilité et de l'organisation, ceux des particuliers de la confiance et de la simplicité. Providelly y répond avec des données officielles et une demande structurée, sans commission. Les chiffres régionaux et nationaux cités devront être confirmés sur le terrain par les entretiens prévus avant le GO / NO GO de la semaine 51."),
  ],
  "references": [R2[k] for k in ("agencebio", "agreste", "altares24", "altares25", "cmar", "cnil", "francenum", "insee_prix", "insee_sirene", "alimconfiance", "facture", "uls_ppi")],
 }

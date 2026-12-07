@@ -49,7 +49,7 @@ IA_BONUS = """<section class="slide"><div class="num">0</div>
 
 PLAN = """<section class="slide"><div class="num">0</div>
 <div class="tag">TAG</div>
-<h1>Plan de veille V2 — complété</h1><div class="sub">Page 7 — Ciblage, sources, fréquence et état au 03/12/2026 (projet recentré : Terroir Direct)</div><div class="rule"></div>
+<h1>Plan de veille V2 — complété</h1><div class="sub">Page 7 — Ciblage, sources, fréquence et état au 03/12/2026 (projet recentré : Providelly)</div><div class="rule"></div>
 <table style="margin-top:2px"><tr><th style="width:14%">Axe de veille</th><th style="width:22%">Questions</th><th style="width:27%">Sources</th><th style="width:12%">Fréquence</th><th>État au 03/12/2026</th></tr>
 <tr><td><b>Économique (marché)</b></td><td>Combien d'artisans de bouche ? Quelle santé financière ?</td><td>Agreste, INSEE, Altares, CMA France</td><td>Trimestrielle</td><td>Fait : pages 1 et 2. À recouper : + 11,8 % (INSEE).</td></tr>
 <tr><td><b>Concurrentielle</b></td><td>Qui relie déjà particuliers et artisans de bouche ? Avec quel modèle ?</td><td>Sites officiels (La Belle Assiette, GoCater, Pourdebon, La Ruche qui dit Oui !, Agrilocal), avis clients</td><td>Mensuelle</td><td>Fait : 5 acteurs vérifiés (page 5). Commissions à revérifier avant l'oral.</td></tr>
@@ -59,7 +59,7 @@ PLAN = """<section class="slide"><div class="num">0</div>
 <tr><td><b>Terrain (clients)</b></td><td>Le besoin existe-t-il des deux côtés ?</td><td>5 entretiens de particuliers, 5 d'artisans de l'Oise</td><td>Avant la sem. 51</td><td>À faire (hypothèses H1, H2) : décision GO / NO GO.</td></tr></table>
 <div class="row" style="gap:10px;margin-top:10px">
 <div class="op" style="flex:1;margin-top:0"><b>Outils de collecte :</b> alertes sur les sites officiels (Altares, Agreste, INSEE), flux d'actualités CNIL et DGCCRF, consultation mensuelle des sites concurrents, suivi des jeux de données data.gouv.fr. Chaque information est notée : source / date / indicateur / valeur / territoire / fiabilité / interprétation.</div>
-<div class="op" style="flex:1;margin-top:0"><b>Évolution des versions :</b> V1 (18/09) — projet généraliste PrestaConnect : marché de la mise en relation saturé. V2 — filière alimentaire, puis recentrage sur les métiers de bouche (Terroir Direct). <b>Diffusion :</b> mise à jour après chaque séance PPI et avant le dépôt du dossier Uni4Challenge.</div></div>
+<div class="op" style="flex:1;margin-top:0"><b>Évolution des versions :</b> V1 (18/09) — projet généraliste PrestaConnect : marché de la mise en relation saturé. V2 — filière alimentaire, puis recentrage sur les métiers de bouche (Providelly). <b>Diffusion :</b> mise à jour après chaque séance PPI et avant le dépôt du dossier Uni4Challenge.</div></div>
 <div class="foot">FOOT</div></section>"""
 
 
@@ -76,7 +76,7 @@ def main():
         s = re.sub(r'<div class="tag">.*?</div>', '<div class="tag">%s</div>' % TAG, s, count=1)
         s = re.sub(r"(<div class=\"sub\">Page )\d+", r"\g<1>%d" % k, s, count=1)
         s = re.sub(r'<div class="foot">.*?</div>',
-                   '<div class="foot">Plan de veille V2 · Terroir Direct · FISA 4 · Groupe 3 : I. AOUICH, L. COUSIN, S. EL MAZIANI, L. GOUSSANOU, W. KHALDI, A. VEILLOT · PPI10 · UniLaSalle Beauvais · %d/%d</div>' % (k, n), s, count=1)
+                   '<div class="foot">Plan de veille V2 · Providelly · FISA 4 · Groupe 3 : I. AOUICH, L. COUSIN, S. EL MAZIANI, L. GOUSSANOU, W. KHALDI, A. VEILLOT · PPI10 · UniLaSalle Beauvais · %d/%d</div>' % (k, n), s, count=1)
         out.append(s)
     tete = re.sub(r"<title>.*?</title>", "<title>%s</title>" % BASE, tete)
     hp = os.path.join(ICI, "html", BASE + ".html")

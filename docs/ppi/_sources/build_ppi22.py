@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""PPI22 « Organisation, macroplanning et macrobudget » de Terroir Direct (préparé le 04/12/2026) :
+"""PPI22 « Organisation, macroplanning et macrobudget » de Providelly (préparé le 04/12/2026) :
 py -E -P docs/ppi/_sources/build_ppi22.py
 Produit un DOCX à la charte (diagramme de Gantt en tableau coloré) et un XLSX (Gantt modifiable).
 Reprend les lots, jalons et budget du dossier de pilotage (§ 13-14) en les détaillant semaine par semaine."""
@@ -124,20 +124,20 @@ R.update({
 PPI22 = {
  "fichier": "PPI22-Macroplanning-Macrobudget-" + NOMS,
  "titre": "Organisation, macroplanning et macrobudget",
- "sous_titre": "Projet innovant Terroir Direct",
+ "sous_titre": "Projet innovant Providelly",
  "type_livrable": "Livrable intermédiaire PPI22 — détaille le § 13-14 du dossier de pilotage",
- "resume": ("Ce document organise la fin du projet Terroir Direct, service web qui relie les particuliers aux artisans de bouche vérifiés de leur territoire, "
+ "resume": ("Ce document organise la fin du projet Providelly, service web qui relie les particuliers aux artisans de bouche vérifiés de leur territoire, "
             "de la séance AFP de décembre 2026 à l'oral Uni4Challenge du 25 janvier 2027. Il répartit le travail en cinq lots avec leurs responsables (matrice RACI), "
             "planifie chaque tâche semaine par semaine dans un diagramme de Gantt, fixe six jalons dont une décision GO / NO GO, identifie le chemin critique et les marges, "
             "puis chiffre le budget décaissé, avec ses options (nom de domaine, dépôt de marque)."),
  "mots_cles": "macroplanning ; diagramme de Gantt ; jalons ; RACI ; chemin critique ; macrobudget ; Uni4Challenge.",
- "abstract": ("This document organises the end of the Terroir Direct project, from the December 2026 progress review to the Uni4Challenge pitch on 25 January 2027. "
+ "abstract": ("This document organises the end of the Providelly project, from the December 2026 progress review to the Uni4Challenge pitch on 25 January 2027. "
               "It splits the work into five work packages with owners (RACI), schedules every task week by week in a Gantt chart, sets six milestones including a GO / NO GO "
               "decision, identifies the critical path and the slack, and estimates the cash budget with its options (domain name, trademark filing)."),
  "keywords": "macro-planning ; Gantt chart ; milestones ; RACI ; critical path ; budget ; Uni4Challenge.",
  "blocs": [
   ("h1", "Introduction"),
-  ("p", "Le recentrage de PrestaConnect sur Terroir Direct, acté en semaine 49, laisse **huit semaines** avant l'oral Uni4Challenge du 25/01/2027, dont deux semaines de fêtes "
+  ("p", "Le recentrage de PrestaConnect sur Providelly, acté en semaine 49, laisse **huit semaines** avant l'oral Uni4Challenge du 25/01/2027, dont deux semaines de fêtes "
         "et plusieurs semaines en entreprise (formation par apprentissage). Le dossier de pilotage fixait déjà cinq lots et six jalons ; ce macroplanning les détaille "
         "semaine par semaine pour que chacun sache ce qu'il doit livrer, et quand, et pour repérer à l'avance les tâches qui ne peuvent pas glisser."),
   ("h1", "1. Contraintes de calendrier"),
@@ -157,7 +157,7 @@ PPI22 = {
   ("tableau", "Tableau n°2 : Lots de travail et RACI", [
     ["Lot", "Réalise (R)", "Approuve (A)", "Consultés (C)", "Informés (I)"],
     ["L1 Entretiens particuliers et artisans", "Sabrina EL MAZIANI, Wissam KHALDI", "Chef de projet", "CMA de l'Oise", "Équipe"],
-    ["L2 Produit Terroir Direct", "Antoine VEILLOT", "Chef de projet", "Lilian COUSIN", "Équipe"],
+    ["L2 Produit Providelly", "Antoine VEILLOT", "Chef de projet", "Lilian COUSIN", "Équipe"],
     ["L3 Artisans pilotes, tests et indicateurs", "Lilian COUSIN", "Chef de projet", "Artisans pilotes", "Équipe"],
     ["L4 Dossier écrit Uni4Challenge", "Illian AOUICH", "Chef de projet", "Pôle Entrepreneuriat", "Enseignants"],
     ["L5 Pitch et oral", "Loïc GOUSSANOU", "Chef de projet", "Intervenants PPI", "Équipe"],
@@ -196,10 +196,10 @@ PPI22 = {
     ["Total décaissé (socle)", "≈ 58 €", "Paiement en ligne et applications mobiles hors périmètre"],
     ["Option : nom de domaine", "≈ 10 à 15 € / an", "Utile pour envoyer des emails aux clients"],
     ["Option : enveloppe e-Soleau", "15 €", "Date certaine du dossier, des maquettes et du code (INPI)"],
-    ["Option : dépôt de marque (classes 35 et 42)", "230 €", "190 € la 1re classe + 40 € ; à décider après le choix du nom (société homonyme « TERROIR DIRECT » existante)"],
+    ["Option : dépôt de marque (classes 35 et 42)", "230 €", "190 € la 1re classe + 40 € ; à décider après la recherche d'antériorité du nom Providelly (société homonyme « TERROIR DIRECT » existante)"],
   ], [5, 2, 7]),
-  ("p", "Le socle reste sous **60 €**, financés par l'équipe. Les options de protection ne sont engagées qu'après la décision sur le nom (tâche transverse S50-S01) : "
-        "une société nommée TERROIR DIRECT, active dans la programmation informatique depuis 2025, figure sur data.inpi.fr (INPI, 2026), ce qui rend risqué un dépôt du nom actuel."),
+  ("p", "Le socle reste sous **60 €**, financés par l'équipe. Les options de protection ne sont engagées qu'après la vérification du nom (tâche transverse S50-S01) : "
+        "une société nommée TERROIR DIRECT, active dans la programmation informatique depuis 2025, figure sur data.inpi.fr (INPI, 2026) ; le projet a donc pris le nom Providelly le 07/12/2026."),
   ("h1", "7. Suivi de l'avancement"),
   ("puces", [
     "**Avancement** : jalons tenus / jalons prévus, relu à chaque point hebdomadaire.",
@@ -223,7 +223,7 @@ def xlsx(out):
     wb = Workbook(); ws = wb.active; ws.title = "Macroplanning"
     th = Side(style="thin", color="808080"); B = Border(left=th, right=th, top=th, bottom=th)
     F = lambda c: PatternFill("solid", fgColor=c)
-    ws["A1"] = "Terroir Direct — Macroplanning S49 (2026) à S04 (2027) — Groupe 3, FISA 4 Alimentation & Santé"; ws["A1"].font = Font(bold=True, size=13)
+    ws["A1"] = "Providelly — Macroplanning S49 (2026) à S04 (2027) — Groupe 3, FISA 4 Alimentation & Santé"; ws["A1"].font = Font(bold=True, size=13)
     ws["A2"] = "Cases colorées = semaines de travail ; ◆ = jalon ; en-tête bleu = semaine à l'école ; gris clair = fêtes (marge)."; ws["A2"].font = Font(italic=True, size=9)
     hdr = ["Lot", "Tâche", "Responsable"] + [s + "\n" + d for s, d in SEM]
     for ci, h in enumerate(hdr, 1):
@@ -270,7 +270,7 @@ def xlsx(out):
     n = len(rows) + 1
     b.cell(n, 1, "Total décaissé (socle)").font = Font(bold=True); b.cell(n, 2, "=SUM(B2:B%d)" % (n - 1)).font = Font(bold=True)
     opts = [("Option : nom de domaine (par an)", 15, "10 à 15 €"), ("Option : enveloppe e-Soleau (INPI)", 15, "Date certaine"),
-            ("Option : dépôt de marque, classes 35 + 42 (INPI)", 230, "190 € + 40 € ; après choix du nom")]
+            ("Option : dépôt de marque, classes 35 + 42 (INPI)", 230, "190 € + 40 € ; après vérification INPI du nom")]
     for k, row in enumerate(opts, n + 2):
         for ci, v in enumerate(row, 1): b.cell(k, ci, v).border = B
     t = n + 2 + len(opts)

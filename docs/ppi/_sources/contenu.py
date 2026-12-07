@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Contenu des livrables PPI de Terroir Direct (Groupe 3). Modifier ici, puis relancer build_ppi.py.
+"""Contenu des livrables PPI de Providelly (Groupe 3). Modifier ici, puis relancer build_ppi.py.
 Règle : jamais de nombre exact d'éléments présents sur le site (chiffres ronds : « plus de 50 000 entreprises »)."""
 
 CONSULTE = "consulté le 02/12/2026"
@@ -32,10 +32,10 @@ R = {
 
 INTRO_RECENTRAGE = ("Le projet du Groupe 3 est né sous le nom de **PrestaConnect** : une plateforme généraliste de mise en relation entre artisans "
     "(plomberie, électricité, coiffure…) et clients, centrée sur la prise de rendez-vous. Les travaux de veille (PPI2, PPI10) et de cadrage "
-    "(PPI11, PPI15) ont conduit l'équipe à le **recentrer sur les métiers de bouche**, sous le nom de **Terroir Direct**.")
+    "(PPI11, PPI15) ont conduit l'équipe à le **recentrer sur les métiers de bouche**, sous le nom de Terroir Direct, devenu **Providelly** le 07/12/2026 (le premier nom était déjà porté par une société).")
 
 TABLE_RECENTRAGE = [
- ["Élément", "PrestaConnect (version initiale)", "Terroir Direct (version recentrée)"],
+ ["Élément", "PrestaConnect (version initiale)", "Providelly (version recentrée)"],
  ["Cible", "Tous les artisans, B2C et B2B", "Artisans de bouche (boulangers, bouchers, charcutiers-traiteurs, pâtissiers, fromagers…) et particuliers"],
  ["Problème", "Simplifier la prise de rendez-vous avec un artisan", "Trouver un artisan de bouche **fiable** près de chez soi et lui adresser une demande précise (commande sur-mesure, retrait, dégustation, traiteur)"],
  ["Lien avec la majeure", "Indirect (services généraux)", "Direct : filière alimentaire, hygiène et qualité (agrément sanitaire, Bio, signes de qualité)"],
@@ -48,27 +48,27 @@ TABLE_RECENTRAGE = [
 # ------------------------------------------------------------------ DOSSIER DE PILOTAGE
 DOSSIER = {
  "fichier": "2627_GROUPE3_FISA4-ALIM_BVS_DOSSIER-PILOTAGE",
- "titre": "Dossier de pilotage du projet Terroir Direct",
+ "titre": "Dossier de pilotage du projet Providelly",
  "sous_titre": "Les artisans de bouche vérifiés, près de chez vous",
  "type_livrable": "Dossier de pilotage — module PPI et concours Uni4Challenge",
- "resume": ("Ce dossier rassemble l'application, au projet Terroir Direct, des méthodes du module Pilotage de projet innovant : qualification de l'innovation, "
+ "resume": ("Ce dossier rassemble l'application, au projet Providelly, des méthodes du module Pilotage de projet innovant : qualification de l'innovation, "
             "canevas d'opportunité, plan de veille, éco-conception, cadrage (objectif SMART, parties prenantes, périmètre, QQOQCCP), analyse stratégique, "
             "cahier des charges, validation, planning, budget, risques et indicateurs. Il explique d'abord pourquoi le projet initial PrestaConnect, plateforme "
-            "généraliste de mise en relation avec des artisans, a été recentré sur les métiers de bouche. Terroir Direct est un service web en ligne qui permet "
+            "généraliste de mise en relation avec des artisans, a été recentré sur les métiers de bouche. Providelly est un service web en ligne qui permet "
             "à un particulier de trouver un artisan de bouche vérifié dans le répertoire officiel des entreprises et de lui adresser une demande de rendez-vous suivie."),
  "mots_cles": "pilotage de projet ; innovation ; métiers de bouche ; circuit court ; données publiques ; SMART ; QQOQCCP.",
- "abstract": ("This file applies the methods of the Innovative Project Management module to Terroir Direct: innovation typing, opportunity canvas, monitoring plan, "
+ "abstract": ("This file applies the methods of the Innovative Project Management module to Providelly: innovation typing, opportunity canvas, monitoring plan, "
               "eco-design, project framing (SMART goal, stakeholders, scope, QQOQCCP), strategic analysis, requirements, validation, schedule, budget, risks and "
               "indicators. It first explains why the initial project, PrestaConnect, a generic platform connecting customers with craftspeople, was refocused on "
-              "food craftspeople. Terroir Direct is a live web service where consumers find a food craftsperson verified in the official business register and "
+              "food craftspeople. Providelly is a live web service where consumers find a food craftsperson verified in the official business register and "
               "send a tracked appointment request."),
  "keywords": "project management ; innovation ; food craftspeople ; short supply chain ; open data ; SMART ; scope.",
  "blocs": [
   ("h1", "Introduction"),
   ("p", "Le module Pilotage de projet innovant (PPI) demande de transformer une opportunité en un projet structuré, argumenté et pilotable, puis de le défendre devant un jury (UNILASALLE, 2026). "
         "Ce dossier sert de référence commune à l'équipe et prépare le dossier écrit et l'oral du concours Uni4Challenge du lundi 25 janvier 2027. "
-        "La partie 1 explique le recentrage du projet ; les parties suivantes reprennent, dans l'ordre du module, chacune des méthodes appliquées à Terroir Direct."),
-  ("h1", "1. Du projet PrestaConnect à Terroir Direct : le recentrage"),
+        "La partie 1 explique le recentrage du projet ; les parties suivantes reprennent, dans l'ordre du module, chacune des méthodes appliquées à Providelly."),
+  ("h1", "1. Du projet PrestaConnect à Providelly : le recentrage"),
   ("h2", "1.1. Pourquoi recentrer le projet"),
   ("p", INTRO_RECENTRAGE),
   ("puces", [
@@ -80,20 +80,20 @@ DOSSIER = {
   ]),
   ("h2", "1.2. Ce qui change et ce qui est conservé"),
   ("p", "Le tableau n°1 compare les deux versions du projet. Le recentrage resserre la cible et le problème sans renier le travail déjà fait : le socle de données publiques et la logique de demande de rendez-vous sont conservés."),
-  ("tableau", "Tableau n°1 : Du projet PrestaConnect au projet Terroir Direct", TABLE_RECENTRAGE, [2, 4, 5]),
+  ("tableau", "Tableau n°1 : Du projet PrestaConnect au projet Providelly", TABLE_RECENTRAGE, [2, 4, 5]),
   ("h2", "1.3. État du produit en ligne"),
-  ("p", "Terroir Direct est en ligne (hébergement Cloudflare, offre gratuite) et s'installe sur téléphone comme une application (application web progressive, consultable hors connexion). L'annuaire réunit **plus de 50 000 entreprises réelles** des métiers de bouche, issues du répertoire SIRENE, réparties sur **une trentaine de départements** et une douzaine de régions, avec l'Oise comme territoire pilote. "
+  ("p", "Providelly est en ligne (hébergement Cloudflare, offre gratuite) et s'installe sur téléphone comme une application (application web progressive, consultable hors connexion). L'annuaire réunit **plus de 50 000 entreprises réelles** des métiers de bouche, issues du répertoire SIRENE, réparties sur **une trentaine de départements** et une douzaine de régions, avec l'Oise comme territoire pilote. "
         "Chaque fiche affiche le SIREN, l'activité, la taille, la date de création et la certification Bio. Le visiteur peut demander un rendez-vous à un établissement (besoin, date, créneau) et reçoit un code de suivi ; l'établissement peut compléter sa fiche (disponibilités, services, régimes), publiée après vérification ; un tableau de bord d'administration suit les indicateurs du projet."),
   ("h1", "2. Qualifier l'innovation (PPI1)"),
-  ("tableau", "Tableau n°2 : Qualification de l'innovation Terroir Direct", [
-    ["Grille du cours", "Position de Terroir Direct"],
+  ("tableau", "Tableau n°2 : Qualification de l'innovation Providelly", [
+    ["Grille du cours", "Position de Providelly"],
     ["Type (Manuel d'Oslo)", "Innovation de service (annuaire vérifié et demande de rendez-vous) et de commercialisation (nouveau canal direct entre artisan de bouche et particulier). Un peu de procédé : chaîne de traitement des données publiques."],
     ["Intensité", "Innovation incrémentale sur un marché existant ; la nouveauté tient à la combinaison « confiance vérifiable + demande de rendez-vous » dans une verticale non couverte."],
     ["Dilemme", "On ne crée pas de besoin : on rend visible et joignable une offre locale qui existe déjà, mais qui est peu outillée numériquement."],
     ["Risque principal", "Que les artisans ne répondent pas aux demandes : d'où une phase pilote où l'équipe relaie elle-même les demandes (§ 11)."],
   ], [3, 8]),
   ("h1", "3. Canevas d'opportunité révisé (PPI3)"),
-  ("tableau", "Tableau n°3 : Canevas d'opportunité de Terroir Direct", [
+  ("tableau", "Tableau n°3 : Canevas d'opportunité de Providelly", [
     ["Rubrique", "Contenu"],
     ["L'idée", "Un service web qui réunit les artisans de bouche d'un territoire, vérifiés par des données officielles, et permet de leur adresser une demande de rendez-vous ou de commande sur-mesure."],
     ["Le problème", "« Comment pourrions-nous permettre à un particulier de trouver, près de chez lui, un artisan de bouche fiable et de lui adresser une demande précise en moins de cinq minutes ? »"],
@@ -106,7 +106,7 @@ DOSSIER = {
   ("p", "Le marché visé est la mise en relation entre artisans de bouche et particuliers, en France, avec un pilote dans l'Oise. L'artisanat commercial alimentaire compte environ 38 000 entreprises de boulangerie-pâtisserie et de charcuterie pour environ 16 Md€ de chiffre d'affaires (AGRESTE, 2024). "
         "Les prix alimentaires ont augmenté de 11,8 % en moyenne en 2023 (INSEE, 2024), ce qui pèse sur les marges, et les défaillances d'entreprises restent à un niveau record (ALTARES, 2026). Le bilan 2024 note toutefois une amélioration dans la boulangerie (ALTARES, 2025) : la fragilité du secteur est réelle mais doit être citée avec sa date."),
   ("h2", "4.2. Le plan de veille"),
-  ("tableau", "Tableau n°4 : Plan de veille de Terroir Direct", [
+  ("tableau", "Tableau n°4 : Plan de veille de Providelly", [
     ["Veille", "Questions", "Sources", "Fréquence"],
     ["Concurrentielle", "Qui relie déjà particuliers et artisans de bouche ? Avec quel modèle ?", "Sites officiels (La Belle Assiette, GoCater, Pourdebon, La Ruche qui dit Oui !, Agrilocal), avis clients", "Mensuelle"],
     ["Économique", "Combien d'artisans, quelle santé financière ?", "Agreste, INSEE, Altares, CMA France", "Trimestrielle"],
@@ -134,10 +134,10 @@ DOSSIER = {
   ]),
   ("h1", "6. Cadre projet et objectif SMART (PPI11)"),
   ("tableau", "Tableau n°6 : De la situation de départ à l'objectif", [
-    ["Niveau", "Terroir Direct"],
+    ["Niveau", "Providelly"],
     ["Situation de départ", "Un annuaire en ligne d'entreprises réelles, un parcours de demande de rendez-vous fonctionnel, mais aucune preuve d'usage auprès de clients et d'artisans."],
     ["Finalité", "Rapprocher les particuliers des artisans de bouche de leur territoire et soutenir le commerce alimentaire de proximité."],
-    ["But", "Faire de Terroir Direct l'outil de référence pour trouver un artisan de bouche fiable et lui adresser une demande, sur un territoire pilote."],
+    ["But", "Faire de Providelly l'outil de référence pour trouver un artisan de bouche fiable et lui adresser une demande, sur un territoire pilote."],
     ["Objectifs", "Valider le problème des deux côtés, faire compléter des fiches, faire aboutir des demandes, présenter les preuves au jury."],
   ], [3, 8]),
   ("tableau", "Tableau n°7 : Objectif SMART", [
@@ -170,13 +170,13 @@ DOSSIER = {
     ["Entretiens, tests, dossier et pitch", "Métiers hors alimentation"],
   ], [1, 1]),
   ("tableau", "Tableau n°10 : Contraintes Qualité – Coûts – Délais", [
-    ["Contrainte", "Pour Terroir Direct"],
+    ["Contrainte", "Pour Providelly"],
     ["Qualité", "Fiches exactes, sources citées, publication des compléments après vérification, RGPD (consentement, durée de conservation), accessibilité."],
     ["Coûts", "Budget quasi nul : hébergement et base de données sur offres gratuites."],
     ["Délais", "Tests avant le 15/01/2027 ; oral le 25/01/2027 ; périodes en entreprise entre les séances."],
   ], [2, 8]),
   ("h1", "9. Synthèse QQOQCCP (PPI15)"),
-  ("tableau", "Tableau n°11 : QQOQCCP de Terroir Direct", [
+  ("tableau", "Tableau n°11 : QQOQCCP de Providelly", [
     ["Question", "Réponse"],
     ["Pourquoi ?", "Trouver un artisan de bouche fiable et le joindre pour une demande précise reste incertain ; côté artisan, les demandes arrivent par téléphone, mal qualifiées. Cinq pourquoi : la confiance repose sur des avis déclaratifs → les marqueurs officiels (SIRENE, Bio, agrément) ne sont pas affichés → ils sont dispersés dans des bases publiques → aucun outil ne les relie à une prise de contact → les artisans de bouche sont peu outillés numériquement."],
     ["Qui ?", "Commanditaire : l'équipe (concours). Utilisateurs : particuliers et artisans de bouche. Bénéficiaires : les deux, et le commerce de proximité."],
@@ -187,7 +187,7 @@ DOSSIER = {
     ["Combien ?", "Environ 60 € décaissés et environ 150 heures d'équipe (§ 14)."],
   ], [2, 9]),
   ("h1", "10. Analyse stratégique"),
-  ("tableau", "Tableau n°12 : SWOT de Terroir Direct", [
+  ("tableau", "Tableau n°12 : SWOT de Providelly", [
     ["Forces", "Faiblesses"],
     ["S1 service en ligne et fonctionnel · S2 données publiques gratuites et vérifiables · S3 coûts quasi nuls · S4 lien direct avec la majeure", "W1 aucune preuve d'usage à ce jour · W2 fiches encore peu complétées par les artisans · W3 agrément sanitaire et labels pas encore intégrés · W4 technique portée par une personne"],
     ["Opportunités", "Menaces"],
@@ -235,7 +235,7 @@ DOSSIER = {
   ("tableau", "Tableau n°16 : Lots de travail et RACI", [
     ["Lot", "Réalise (R)", "Approuve (A)", "Consultés (C)", "Informés (I)"],
     ["L1 Entretiens particuliers et artisans", "Sabrina EL MAZIANI, Wissam KHALDI", "Chef de projet", "CMA de l'Oise", "Équipe"],
-    ["L2 Produit Terroir Direct", "Antoine VEILLOT", "Chef de projet", "Lilian COUSIN", "Équipe"],
+    ["L2 Produit Providelly", "Antoine VEILLOT", "Chef de projet", "Lilian COUSIN", "Équipe"],
     ["L3 Recrutement des artisans pilotes, tests et indicateurs", "Lilian COUSIN", "Chef de projet", "Artisans pilotes", "Équipe"],
     ["L4 Dossier écrit Uni4Challenge", "Illian AOUICH", "Chef de projet", "Pôle Entrepreneuriat", "Enseignants"],
     ["L5 Pitch et oral", "Loïc GOUSSANOU", "Chef de projet", "Intervenants PPI", "Équipe"],
@@ -282,7 +282,7 @@ DOSSIER = {
   ("h1", "17. Dossier et pitch Uni4Challenge"),
   ("puces", [
     "Le problème, illustré par une citation de client et d'artisan recueillie en entretien.",
-    "Le recentrage : de PrestaConnect à Terroir Direct, en une diapositive.",
+    "Le recentrage : de PrestaConnect à Providelly, en une diapositive.",
     "La solution et une démonstration en direct (avec vidéo de secours).",
     "L'innovation et la concurrence ; la veille, le SWOT.",
     "Le projet : périmètre, objectif SMART, planning, budget, risques.",
@@ -299,7 +299,7 @@ DOSSIER = {
     "Déposer les livrables intermédiaires sur Moodle avec le nommage PPI[x]-[Livrable]-[Noms] (dépôt par le référent du groupe).",
   ]),
   ("h1", "Conclusion"),
-  ("p", "Le recentrage de PrestaConnect vers Terroir Direct répond aux deux faiblesses identifiées par la veille et le cadrage : le lien avec la majeure et un marché généraliste saturé. Le projet dispose désormais d'un produit en ligne cohérent avec son cahier des charges, d'un objectif SMART mesurable dans l'outil et d'un plan de validation. La priorité des prochaines semaines n'est plus technique : elle consiste à obtenir des preuves d'usage auprès des artisans et des particuliers de l'Oise."),
+  ("p", "Le recentrage de PrestaConnect vers Providelly répond aux deux faiblesses identifiées par la veille et le cadrage : le lien avec la majeure et un marché généraliste saturé. Le projet dispose désormais d'un produit en ligne cohérent avec son cahier des charges, d'un objectif SMART mesurable dans l'outil et d'un plan de validation. La priorité des prochaines semaines n'est plus technique : elle consiste à obtenir des preuves d'usage auprès des artisans et des particuliers de l'Oise."),
  ],
  "references": [R[k] for k in ("afnor", "agencebio", "agreste", "agrilocal", "altares24", "altares25", "cma", "cnil", "ccf", "api_entreprises", "etalab", "gocater", "inao", "insee_prix", "insee_sirene", "lba", "ocde", "ce853", "pourdebon", "ruche", "uls_charte", "uls_ppi")],
 }
@@ -308,22 +308,22 @@ DOSSIER = {
 PPI11 = {
  "fichier": "PPI11-Cadrage-AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VEILLOT",
  "titre": "Cadrage du projet : périmètre, contraintes et objectif SMART",
- "sous_titre": "Projet innovant Terroir Direct",
+ "sous_titre": "Projet innovant Providelly",
  "type_livrable": "Livrable intermédiaire PPI11",
- "resume": ("Cette note cadre le projet Terroir Direct, service web qui relie les particuliers aux artisans de bouche vérifiés de leur territoire. Elle rappelle le recentrage "
+ "resume": ("Cette note cadre le projet Providelly, service web qui relie les particuliers aux artisans de bouche vérifiés de leur territoire. Elle rappelle le recentrage "
             "depuis le projet initial PrestaConnect, puis fixe la finalité, le but et l'objectif SMART, les parties prenantes, le périmètre (inclus et exclu) et les contraintes "
             "de qualité, de coûts et de délais. Elle sert de référence à l'équipe jusqu'à l'oral Uni4Challenge."),
- "mots_cles": "cadrage ; périmètre ; objectif SMART ; contraintes QCD ; métiers de bouche ; Terroir Direct.",
- "abstract": ("This note frames Terroir Direct, a web service connecting consumers with verified food craftspeople in their area. It recalls the refocusing from the initial "
+ "mots_cles": "cadrage ; périmètre ; objectif SMART ; contraintes QCD ; métiers de bouche ; Providelly.",
+ "abstract": ("This note frames Providelly, a web service connecting consumers with verified food craftspeople in their area. It recalls the refocusing from the initial "
               "PrestaConnect project, then sets the purpose, goal and SMART objective, stakeholders, scope (in and out) and quality, cost and time constraints."),
  "keywords": "project framing ; scope ; SMART objective ; constraints ; food craftspeople.",
  "blocs": [
   ("h1", "Introduction"),
   ("p", INTRO_RECENTRAGE + " Cette note applique au nouveau projet la méthode de cadrage du module (UNILASALLE, 2026) et les lignes directrices de la norme NF ISO 21500 (AFNOR, 2012)."),
   ("h1", "1. Le projet recentré"),
-  ("tableau", "Tableau n°1 : Du projet PrestaConnect au projet Terroir Direct", TABLE_RECENTRAGE[:6], [2, 4, 5]),
+  ("tableau", "Tableau n°1 : Du projet PrestaConnect au projet Providelly", TABLE_RECENTRAGE[:6], [2, 4, 5]),
   ("h1", "2. Finalité, but et objectif SMART"),
-  ("p", "**Finalité** : rapprocher les particuliers des artisans de bouche de leur territoire et soutenir le commerce alimentaire de proximité. **But** : faire de Terroir Direct l'outil de référence pour trouver un artisan de bouche fiable et lui adresser une demande, dans l'Oise."),
+  ("p", "**Finalité** : rapprocher les particuliers des artisans de bouche de leur territoire et soutenir le commerce alimentaire de proximité. **But** : faire de Providelly l'outil de référence pour trouver un artisan de bouche fiable et lui adresser une demande, dans l'Oise."),
   ("tableau", "Tableau n°2 : Objectif SMART", DOSSIER["blocs"][[i for i, b in enumerate(DOSSIER["blocs"]) if b[0] == "tableau" and b[1].startswith("Tableau n°7")][0]][2], [3, 8]),
   ("h1", "3. Parties prenantes"),
   ("tableau", "Tableau n°3 : Parties prenantes et besoins", DOSSIER["blocs"][[i for i, b in enumerate(DOSSIER["blocs"]) if b[0] == "tableau" and b[1].startswith("Tableau n°8")][0]][2], [3, 1, 4, 2, 3]),
@@ -337,7 +337,7 @@ PPI11 = {
     "**Facteurs internes** : équipe en alternance, compétences techniques concentrées sur une personne, absence de budget.",
   ]),
   ("h1", "Conclusion"),
-  ("p", "Le projet Terroir Direct est désormais cadré : un problème précis, une cible liée à la majeure, un périmètre explicite et un objectif mesurable dans l'outil lui-même. Ce cadrage sera revu au jalon GO / NO GO de la semaine 51, à la lumière des entretiens."),
+  ("p", "Le projet Providelly est désormais cadré : un problème précis, une cible liée à la majeure, un périmètre explicite et un objectif mesurable dans l'outil lui-même. Ce cadrage sera revu au jalon GO / NO GO de la semaine 51, à la lumière des entretiens."),
  ],
  "references": [R[k] for k in ("afnor", "altares25", "insee_sirene", "uls_charte", "uls_ppi")],
 }
@@ -346,13 +346,13 @@ PPI11 = {
 PPI15 = {
  "fichier": "PPI15-Synthese-QQOQCCP-AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VEILLOT",
  "titre": "Synthèse du cadre projet : QQOQCCP et carte mentale",
- "sous_titre": "Projet innovant Terroir Direct",
+ "sous_titre": "Projet innovant Providelly",
  "type_livrable": "Livrable intermédiaire PPI15",
- "resume": ("Cette synthèse présente les choix actuels du projet Terroir Direct après les travaux dirigés : la méthode QQOQCCP, en commençant par le « Pourquoi » et "
+ "resume": ("Cette synthèse présente les choix actuels du projet Providelly après les travaux dirigés : la méthode QQOQCCP, en commençant par le « Pourquoi » et "
             "la méthode des cinq pourquoi, puis une carte mentale qui relie problème, cible, solution, périmètre, objectif SMART, ressources et risques. Elle intègre le "
             "recentrage depuis le projet PrestaConnect vers les métiers de bouche."),
- "mots_cles": "QQOQCCP ; cinq pourquoi ; carte mentale ; synthèse ; Terroir Direct.",
- "abstract": ("This summary presents the current choices of the Terroir Direct project: the QQOQCCP method, starting with the why and the five whys, then a mind map "
+ "mots_cles": "QQOQCCP ; cinq pourquoi ; carte mentale ; synthèse ; Providelly.",
+ "abstract": ("This summary presents the current choices of the Providelly project: the QQOQCCP method, starting with the why and the five whys, then a mind map "
               "linking problem, target, solution, scope, SMART objective, resources and risks. It includes the refocusing from PrestaConnect to food craftspeople."),
  "keywords": "QQOQCCP ; five whys ; mind map ; project summary ; food craftspeople.",
  "blocs": [
@@ -368,7 +368,7 @@ PPI15 = {
     "Pourquoi ? Parce que les artisans de bouche, peu outillés numériquement, ne sont pas une cible prioritaire des plateformes existantes (cause racine).",
   ]),
   ("h1", "2. QQOQCCP"),
-  ("tableau", "Tableau n°1 : QQOQCCP du projet Terroir Direct", DOSSIER["blocs"][[i for i, b in enumerate(DOSSIER["blocs"]) if b[0] == "tableau" and b[1].startswith("Tableau n°11")][0]][2], [2, 9]),
+  ("tableau", "Tableau n°1 : QQOQCCP du projet Providelly", DOSSIER["blocs"][[i for i, b in enumerate(DOSSIER["blocs"]) if b[0] == "tableau" and b[1].startswith("Tableau n°11")][0]][2], [2, 9]),
   ("h1", "3. Carte mentale du projet"),
   ("p", "La carte mentale (cf. tableau n°2) part du problème central et déploie les branches qui structurent le projet. Elle est restituée ici sous forme de tableau pour rester lisible à l'impression."),
   ("tableau", "Tableau n°2 : Carte mentale — branches autour du problème central", [
@@ -395,7 +395,7 @@ PPI15 = {
 VEILLE = {
  "fichier": "2627_GROUPE3_FISA4-ALIM_BVS_PLAN-DE-VEILLE",
  "titre": "Plan de veille et intelligence économique",
- "sous_titre": "Projet innovant Terroir Direct — filière des métiers de bouche",
+ "sous_titre": "Projet innovant Providelly — filière des métiers de bouche",
  "type_livrable": "Livrable PPI2 / PPI10 — plan de veille, version 3",
  "resume": ("Ce plan de veille accompagne le recentrage du projet sur les métiers de bouche. Il définit les questions à suivre, les sources fiables et leur fréquence, "
             "présente les chiffres clés du marché et la cartographie des acteurs, puis qualifie chaque information (source primaire, fiabilité, impact sur le projet) "
@@ -406,7 +406,7 @@ VEILLE = {
  "keywords": "competitive intelligence ; monitoring plan ; food craftspeople ; information qualification.",
  "blocs": [
   ("h1", "Introduction"),
-  ("p", "La version 1 du plan de veille portait sur le projet généraliste PrestaConnect. Elle a montré un marché de la mise en relation saturé et une fiabilité non résolue ; la version 2 a exploré la filière alimentaire. Cette version 3 accompagne le projet recentré, Terroir Direct, et suit la démarche du cours : ciblage, sourcing, collecte, analyse et diffusion (UNILASALLE, 2026)."),
+  ("p", "La version 1 du plan de veille portait sur le projet généraliste PrestaConnect. Elle a montré un marché de la mise en relation saturé et une fiabilité non résolue ; la version 2 a exploré la filière alimentaire. Cette version 3 accompagne le projet recentré, Providelly, et suit la démarche du cours : ciblage, sourcing, collecte, analyse et diffusion (UNILASALLE, 2026)."),
   ("h1", "1. Ciblage : questions et sources"),
   ("tableau", "Tableau n°1 : Plan de veille", DOSSIER["blocs"][[i for i, b in enumerate(DOSSIER["blocs"]) if b[0] == "tableau" and b[1].startswith("Tableau n°4")][0]][2], [2, 4, 5, 2]),
   ("p", "Outils de collecte : alertes sur les sites officiels (Altares, Agreste, INSEE), flux des actualités CNIL et DGCCRF, consultation mensuelle des sites des concurrents, et suivi des jeux de données sur data.gouv.fr."),

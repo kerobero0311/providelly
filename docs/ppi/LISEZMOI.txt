@@ -1,8 +1,8 @@
-RENDUS PPI — TERROIR DIRECT (Groupe 3, FISA 4 Alimentation & Santé)
+RENDUS PPI — PROVIDELLY (Groupe 3, FISA 4 Alimentation & Santé)
 =================================================================
 Membres : Illian AOUICH, Lilian COUSIN, Sabrina EL MAZIANI, Loïc GOUSSANOU, Wissam KHALDI, Antoine VEILLOT
 Mis à jour le 02/12/2026. Le projet initial PrestaConnect a été recentré sur les métiers de bouche :
-Terroir Direct. Chaque rendu explique ce recentrage. Les originaux PrestaConnect restent dans
+Providelly. Chaque rendu explique ce recentrage. Les originaux PrestaConnect restent dans
 PrestaConnect\Dossier-Uni4Challenge (non modifiés).
 
 CONTENU
@@ -18,11 +18,11 @@ CONTENU
    Plan de veille v3 (PPI2 / PPI10), sources qualifiées et bibliographie normée.
 5. 2627_GROUPE3_FISA4-ALIM_BVS_VEILLE-IE (.pptx / .pdf)
    Support de veille marché (6 diapositives), nom du projet mis à jour.
-6. 2627_GROUPE3_FISA4-ALIM_BVS_PITCH-TERROIR-DIRECT.pptx
+6. 2627_GROUPE3_FISA4-ALIM_BVS_PITCH-PROVIDELLY.pptx
    Pitch de l'oral du 25/01/2027 (10 diapositives). Diapositive « Les preuves » à compléter.
 7. DECLARATION-USAGE-IA.txt — obligatoire dans le dossier du concours, à compléter par l'équipe.
 8. PPI3-Canevas-Opportunite-Revise-[Noms] (.pptx / .pdf) — ajouté le 03/12/2026
-   Canevas d'opportunité de Terroir Direct au format de l'annexe PPI3 (remplace Groupe3_CanvaOpportunité du 27/11).
+   Canevas d'opportunité de Providelly au format de l'annexe PPI3 (remplace Groupe3_CanvaOpportunité du 27/11).
 9. 2627_GROUPE3_FISA4-ALIM_BVS_RECENTRAGE-AFP (.pptx / .pdf) — ajouté le 03/12/2026
    Présentation du recentrage en AFP (jalon J1, semaine 49), 9 diapositives, décisions à prendre en séance.
 10. FISA 4 - Groupe 3_Plan de veille V2.pdf — ajouté le 03/12/2026
