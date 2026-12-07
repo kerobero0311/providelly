@@ -1,4 +1,4 @@
-// Terroir Direct — console d'administration (lecture seule, protégée par jeton).
+// Providelly — console d'administration (lecture seule, protégée par jeton).
 (function () {
   "use strict";
   const $ = (s) => document.querySelector(s);
@@ -172,7 +172,7 @@
     const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "terroir-direct-" + current + ".csv";
+    a.download = "providelly-" + current + ".csv";
     a.click();
     URL.revokeObjectURL(a.href);
   }

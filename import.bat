@@ -1,6 +1,6 @@
 @echo off
 REM ============================================================
-REM  Terroir Direct - import de VRAIES entreprises (open data SIRENE)
+REM  Providelly - import de VRAIES entreprises (open data SIRENE)
 REM  Usage : import.bat 60   (departement, defaut 60 = Oise)
 REM ============================================================
 cd /d "%~dp0"

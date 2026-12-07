@@ -1,4 +1,4 @@
-/* Terroir Direct — front : annuaire réel (API SIRENE), fiches, demande de RDV avec suivi, fiche complétée par l'établissement.
+/* Providelly — front : annuaire réel (API SIRENE), fiches, demande de RDV avec suivi, fiche complétée par l'établissement.
    Les artisans fictifs ci-dessous ne servent que de secours si l'API est indisponible (aperçu local). */
 (function () {
   "use strict";
@@ -584,13 +584,13 @@
         </div>
         ${CONSENT}
         <button class="btn" type="submit">Envoyer la demande</button>
-        <p class="modal__note">Phase pilote : votre demande est transmise à l'établissement par l'équipe Terroir Direct. Vous recevez un <b>code de suivi</b> pour connaître sa réponse.</p>
+        <p class="modal__note">Phase pilote : votre demande est transmise à l'établissement par l'équipe Providelly. Vous recevez un <b>code de suivi</b> pour connaître sa réponse.</p>
       </form>`);
   }
   function openClaim() {
     const metiers = (FACET_METIERS.length ? FACET_METIERS : [...new Set(ARTISANS.map((a) => a.metier))].sort());
     open("Inscrire mon établissement", `
-      <p class="modal__note">Rejoignez l'annuaire vérifié de Terroir Direct. Nous rapprochons votre demande du répertoire SIRENE avant publication.</p>
+      <p class="modal__note">Rejoignez l'annuaire vérifié de Providelly. Nous rapprochons votre demande du répertoire SIRENE avant publication.</p>
       <form onsubmit="return TD.sendForm(event,'inscription',null)">
         <div class="field"><label for="ins-nom">Nom de l'établissement</label><input id="ins-nom" name="etablissement" required></div>
         <div class="field-row">
@@ -661,7 +661,7 @@
       <div class="legal">
         <p><b>Vérifié à partir de sources officielles :</b> l'existence et l'activité de l'entreprise (SIREN actif au répertoire SIRENE de l'INSEE), son activité déclarée (code NAF), son adresse, et la certification Bio quand elle figure dans les données publiques.</p>
         <p><b>Ce que l'activité déclarée ne prouve pas :</b> le code NAF indique l'activité déclarée, pas le savoir-faire. Par exemple, l'appellation « boulanger » est réservée à qui pétrit, façonne et cuit le pain sur place (Code de la consommation, art. L. 122-17) : nous ne l'affirmons pas à partir du seul code d'activité.</p>
-        <p><b>Hygiène :</b> Terroir Direct ne contrôle pas l'hygiène des établissements et n'en est pas garant. Les artisans appliquent les règles sanitaires du commerce de détail (règlement (CE) 852/2004, arrêté du 21 décembre 2009). Les résultats des contrôles officiels sont publiés par l'État sur <a href="https://alim-confiance.gouv.fr/" target="_blank" rel="noopener">alim-confiance.gouv.fr</a>.</p>
+        <p><b>Hygiène :</b> Providelly ne contrôle pas l'hygiène des établissements et n'en est pas garant. Les artisans appliquent les règles sanitaires du commerce de détail (règlement (CE) 852/2004, arrêté du 21 décembre 2009). Les résultats des contrôles officiels sont publiés par l'État sur <a href="https://alim-confiance.gouv.fr/" target="_blank" rel="noopener">alim-confiance.gouv.fr</a>.</p>
         <p><b>Agrément sanitaire :</b> la plupart des boulangeries, boucheries ou pâtisseries qui vendent directement aux particuliers n'ont pas besoin d'agrément : son absence n'est pas un défaut.</p>
         <p><b>Informations complétées par l'établissement</b> (horaires, disponibilités, services, régimes) : publiées après relecture par l'équipe ; elles engagent l'établissement, notamment pour les allergènes.</p>
       </div>
@@ -791,7 +791,7 @@
   function goAnnuaire() { location.hash = "annuaire"; }
   function share(id) {
     const url = location.origin + location.pathname + "#artisan/" + id;
-    if (navigator.share) { navigator.share({ title: "Terroir Direct", url }).catch(() => {}); }
+    if (navigator.share) { navigator.share({ title: "Providelly", url }).catch(() => {}); }
     else if (navigator.clipboard) { navigator.clipboard.writeText(url).then(() => alert("Lien copié : " + url)); }
     else { prompt("Lien à copier :", url); }
   }
@@ -870,7 +870,7 @@
       <div class="ap-panel ap-avis">
         <h3>Avis clients</h3>
         ${a.real
-          ? '<p class="modal__note">Terroir Direct ne publie pas d\'avis pour l\'instant : la confiance repose sur les données officielles (SIRENE, Agence Bio). <a href="#verification" onclick="TD.openVerification();return false;">Ce que nous vérifions</a>.</p>'
+          ? '<p class="modal__note">Providelly ne publie pas d\'avis pour l\'instant : la confiance repose sur les données officielles (SIRENE, Agence Bio). <a href="#verification" onclick="TD.openVerification();return false;">Ce que nous vérifions</a>.</p>'
           : (reviewsHTML ? reviewsHTML + '<p class="modal__note">Avis fictifs de démonstration, non contrôlés.</p>' : '<p class="modal__note">Pas encore d\'avis.</p>')}
       </div>
       <p class="ap-report"><button class="linklike" onclick="TD.signaler(${a.id})">⚑ Signaler une information inexacte ou un contenu illicite sur cette fiche</button></p>

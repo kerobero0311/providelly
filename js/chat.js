@@ -1,4 +1,4 @@
-/* Terroir Direct — chat visiteur ↔ admin (fil identifié par un jeton en localStorage, sans compte). */
+/* Providelly — chat visiteur ↔ admin (fil identifié par un jeton en localStorage, sans compte). */
 (function () {
   "use strict";
   const KEY = "td_chat_thread";

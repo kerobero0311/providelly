@@ -35,7 +35,7 @@ test("sitemap.xml : page d'accueil canonique, dates au format AAAA-MM-JJ", () =>
 
 test("llms.txt : titre, résumé, liens absolus vers le site", () => {
   const llms = lire("llms.txt");
-  assert.match(llms, /^# Terroir Direct\n\n> /);
+  assert.match(llms, /^# Providelly\n\n> /);
   const liens = [...llms.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]);
   assert.ok(liens.length >= 5);
   for (const l of liens) assert.ok(l.startsWith(canonical), l);
