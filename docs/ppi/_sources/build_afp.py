@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Supports PPI de la séance AFP (semaine 49) : py -I docs/ppi/_sources/build_afp.py
-- PPI3 : canevas d'opportunité révisé de Terroir Direct, au format de l'annexe du module (PPTX + PDF) ;
-- Présentation du recentrage PrestaConnect -> Terroir Direct (jalon J1 du dossier de pilotage) (PPTX + PDF).
+- PPI3 : canevas d'opportunité révisé de Providelly, au format de l'annexe du module (PPTX + PDF) ;
+- Présentation du recentrage PrestaConnect -> Providelly (jalon J1 du dossier de pilotage) (PPTX + PDF).
 Gabarit PPTX : le pitch du groupe (mêmes thème et format 16:9). Bibliothèque standard uniquement."""
 import os, re, sys, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -10,7 +10,7 @@ import charte
 ICI = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(ICI)                                   # docs/ppi
 HTMLDIR = os.path.join(ICI, "html")
-GABARIT = os.path.join(OUT, "2627_GROUPE3_FISA4-ALIM_BVS_PITCH-TERROIR-DIRECT.pptx")
+GABARIT = os.path.join(OUT, "2627_GROUPE3_FISA4-ALIM_BVS_PITCH-PROVIDELLY.pptx")
 NOMS = "AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VEILLOT"
 EQUIPE = " · ".join(charte.MEMBRES)
 os.makedirs(HTMLDIR, exist_ok=True)
@@ -42,7 +42,7 @@ CANEVAS = {
 }
 
 AVANT_APRES = [
-    ("", "PrestaConnect (canevas du 27/11)", "Terroir Direct (recentré)"),
+    ("", "PrestaConnect (canevas du 27/11)", "Providelly (recentré)"),
     ("Cible", "Tous les artisans, B2C et B2B", "Artisans de bouche et particuliers"),
     ("Problème", "Simplifier la prise de rendez-vous avec un artisan", "Trouver un artisan de bouche fiable et lui adresser une demande précise"),
     ("Lien majeure", "Indirect (services généraux)", "Direct : filière alimentaire, hygiène, qualité"),
@@ -70,7 +70,7 @@ HYPOTHESES = [
 ]
 
 DIAPOS = [
-    ("titre", "Terroir Direct — le recentrage du projet",
+    ("titre", "Providelly — le recentrage du projet",
      ["De PrestaConnect aux artisans de bouche vérifiés", "Point d'étape en AFP · semaine 49 · Pilotage de projet innovant",
       "Groupe 3 · FISA 4 Alimentation & Santé · UniLaSalle Beauvais", EQUIPE]),
     ("puces", "D'où l'on part : PrestaConnect",
@@ -87,7 +87,7 @@ DIAPOS = [
      "Conservé : le socle de données publiques officielles, la logique de demande de rendez-vous, le pilote dans l'Oise, l'équipe et la méthode."),
     ("canevas", "Canevas d'opportunité révisé (PPI3)", "Format de l'annexe PPI3 du module — remplace le canevas PrestaConnect du 27/11"),
     ("puces", "Où en est le produit",
-     ["Terroir Direct est en ligne (hébergement Cloudflare, offre gratuite).",
+     ["Providelly est en ligne (hébergement Cloudflare, offre gratuite).",
       "Plus de 50 000 entreprises réelles des métiers de bouche issues du répertoire SIRENE ; l'Oise comme territoire pilote.",
       "Fiche vérifiée (SIREN, activité, taille, Bio) ; demande de rendez-vous avec code de suivi ; fiche complétée par l'artisan, publiée après vérification.",
       "Hors périmètre : paiement, livraison, B2B, applications natives. La priorité n'est plus technique : il faut des preuves d'usage."]),
@@ -96,7 +96,7 @@ DIAPOS = [
     ("tableau", "Jalons jusqu'à l'oral", JALONS,
      "Chemin critique : entretiens → recrutement des artisans → tests → dossier. La semaine 52 sert de marge."),
     ("puces", "À décider aujourd'hui",
-     ["Valider le recentrage et un seul nom : Terroir Direct (PrestaConnect n'apparaît plus que pour expliquer le parcours).",
+     ["Valider le recentrage et un seul nom : Providelly (PrestaConnect n'apparaît plus que pour expliquer le parcours).",
       "Désigner le chef de projet (colonne « Approuve » du RACI) et le référent qui dépose sur Moodle (nommage PPI[x]-[Livrable]-[Noms]).",
       "Confirmer les lots : L1 entretiens (S. EL MAZIANI, W. KHALDI), L2 produit (A. VEILLOT), L3 artisans pilotes (L. COUSIN), L4 dossier (I. AOUICH), L5 oral (L. GOUSSANOU).",
       "Lancer les 5 + 5 entretiens pour le GO / NO GO de la semaine 51."]),
@@ -165,7 +165,7 @@ def titre(ids, t, sous=None):
 
 def pied(ids, n, total):
     return boite(ids, 609600, 6400000, 10972800, 300000,
-                 [_para("Terroir Direct · Groupe 3 · Pilotage de projet innovant · UniLaSalle Beauvais · %d/%d" % (n, total), 900, GRIS)], inset=0)
+                 [_para("Providelly · Groupe 3 · Pilotage de projet innovant · UniLaSalle Beauvais · %d/%d" % (n, total), 900, GRIS)], inset=0)
 
 
 def formes_canevas(ids, y0=1150000, bas=6300000):
@@ -327,7 +327,7 @@ def ecrire_html(diapos, dst):
         elif kind == "canevas":
             h.append('<div class="ti">%s<div class="st">%s</div></div>%s' % (esc(t), esc(d[2]), canevas_html()))
         if kind != "titre":
-            h.append('<div class="pi">Terroir Direct · Groupe 3 · Pilotage de projet innovant · UniLaSalle Beauvais · %d/%d</div>' % (k, n))
+            h.append('<div class="pi">Providelly · Groupe 3 · Pilotage de projet innovant · UniLaSalle Beauvais · %d/%d</div>' % (k, n))
         h.append("</div>")
     h.append("</body></html>")
     open(dst, "w", encoding="utf-8").write("".join(h))
@@ -342,6 +342,6 @@ def produire(diapos, base, titre_doc):
 
 
 if __name__ == "__main__":
-    canevas = [("canevas", "Canevas d'opportunité — Terroir Direct", "Groupe 3 · " + EQUIPE)]
-    produire(canevas, "PPI3-Canevas-Opportunite-Revise-" + NOMS, "Terroir Direct — canevas d'opportunité révisé (PPI3)")
-    produire(DIAPOS, "2627_GROUPE3_FISA4-ALIM_BVS_RECENTRAGE-AFP", "Terroir Direct — présentation du recentrage (AFP)")
+    canevas = [("canevas", "Canevas d'opportunité — Providelly", "Groupe 3 · " + EQUIPE)]
+    produire(canevas, "PPI3-Canevas-Opportunite-Revise-" + NOMS, "Providelly — canevas d'opportunité révisé (PPI3)")
+    produire(DIAPOS, "2627_GROUPE3_FISA4-ALIM_BVS_RECENTRAGE-AFP", "Providelly — présentation du recentrage (AFP)")

@@ -1,13 +1,13 @@
-# Communication — Terroir Direct
+# Communication — Providelly
 
-Lien : https://terroir-direct.erroir-irect.workers.dev
+Lien : https://providelly.erroir-irect.workers.dev
 Public visé : particuliers qui cherchent un artisan de bouche de confiance (commande, retrait, traiteur), artisans
 qui veulent être trouvés, étudiants et enseignants (projet PPI10, UniLaSalle Beauvais, Groupe 3).
 
 ## Pitch
 
 - **En 10 mots :** les artisans de bouche vérifiés, près de chez vous.
-- **En 30 mots :** Terroir Direct réunit 56 878 artisans de bouche (boulangers, bouchers, fromagers, primeurs…)
+- **En 30 mots :** Providelly réunit 56 878 artisans de bouche (boulangers, bouchers, fromagers, primeurs…)
   vérifiés au répertoire officiel SIRENE. On trouve, on demande un rendez-vous ou une commande sur-mesure, on suit
   la réponse de l'artisan avec un code. Sans compte, sans commission, sans paiement en ligne.
 
@@ -19,7 +19,7 @@ qui veulent être trouvés, étudiants et enseignants (projet PPI10, UniLaSalle 
 
 > Votre boulanger, votre fromager, votre boucher : comment savoir qu'il est vraiment artisan ?
 >
-> Terroir Direct répond avec des données officielles plutôt qu'avec des avis. Chaque artisan vient du répertoire
+> Providelly répond avec des données officielles plutôt qu'avec des avis. Chaque artisan vient du répertoire
 > SIRENE de l'INSEE, et son « Passeport de Confiance » affiche ce qui se vérifie : entreprise active, activité,
 > taille, date de création, et la certification Bio (Agence Bio). L'agrément sanitaire, le Label Rouge et les AOP
 > arrivent ensuite.
@@ -30,7 +30,7 @@ qui veulent être trouvés, étudiants et enseignants (projet PPI10, UniLaSalle 
 >
 > Projet né d'une veille marché de la filière alimentaire (PPI10, UniLaSalle Beauvais).
 >
-> → terroir-direct.erroir-irect.workers.dev
+> → providelly.erroir-irect.workers.dev
 
 ## Post court (Instagram, X, TikTok)
 
@@ -39,11 +39,11 @@ qui veulent être trouvés, étudiants et enseignants (projet PPI10, UniLaSalle 
 
 ## Message aux artisans
 
-> Bonjour, votre entreprise figure dans Terroir Direct, l'annuaire des artisans de bouche vérifiés par les données
+> Bonjour, votre entreprise figure dans Providelly, l'annuaire des artisans de bouche vérifiés par les données
 > officielles (SIRENE). Votre fiche est gratuite : vous pouvez la compléter (disponibilités, services, horaires),
 > publiée après vérification, et recevoir des demandes de rendez-vous ou de commande sur-mesure. Pendant la phase
 > pilote, notre équipe vous transmet chaque demande ; le client suit votre réponse avec un code. Pas de commission,
-> pas de paiement en ligne : le client règle chez vous. Lien : terroir-direct.erroir-irect.workers.dev
+> pas de paiement en ligne : le client règle chez vous. Lien : providelly.erroir-irect.workers.dev
 
 ## Visuels conseillés
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""PPI13 « La solution » : remplit le canevas du module (matrice de S. JOSSO) pour Terroir Direct.
+"""PPI13 « La solution » : remplit le canevas du module (matrice de S. JOSSO) pour Providelly.
 Usage : py -I docs/ppi/_sources/build_ppi13.py
 Lit le canevas vide du module (copie gardée dans _sources/canevas-PPI13-vide.pptx) et écrit la version remplie
 dans docs/ppi. ATTENTION : la version de référence est celle du dossier OneDrive du groupe (retouchée à la main
@@ -64,8 +64,8 @@ def zone(ident, nom, x0, y0, x1, y1, lignes, sz=TAILLE):
 # Coordonnées en px du rendu 2010 x 1130 (voir les cases du canevas).
 ZONES = [
     ("Réponse nom", 1256, 104, 1710, 190, [
-        "**Projet :** Terroir Direct (anciennement PrestaConnect, recentré sur les métiers de bouche).",
-        "**Solution :** le site Terroir Direct, artisans de bouche vérifiés et demande de rendez-vous suivie.",
+        "**Projet :** Providelly (anciennement PrestaConnect, recentré sur les métiers de bouche).",
+        "**Solution :** le site Providelly, artisans de bouche vérifiés et demande de rendez-vous suivie.",
     ], 1200),
     ("Réponse solution", 822, 532, 1238, 798, [
         "Un site web gratuit qui réunit les **artisans de bouche** de l'Oise (boulangers, bouchers, traiteurs, fromagers…), "

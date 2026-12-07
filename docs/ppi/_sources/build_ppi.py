@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Génère les livrables PPI de Terroir Direct dans docs/ppi/ : py -I docs/ppi/_sources/build_ppi.py
+"""Génère les livrables PPI de Providelly dans docs/ppi/ : py -I docs/ppi/_sources/build_ppi.py
 - Documents à la charte (DOCX + PDF) depuis contenu.py ;
 - Pitch Uni4Challenge (PPTX) et veille IE (PPTX + PDF) adaptés depuis les gabarits du groupe.
 Les originaux du projet PrestaConnect ne sont que lus, jamais modifiés."""
@@ -32,13 +32,13 @@ def documents():
 
 # ------------------------------------------------------------------ pitch (10 diapositives)
 PITCH = [
- ("Terroir Direct", ["Les artisans de bouche vérifiés, près de chez vous", "", "Groupe 3 · FISA 4 Alimentation & Santé · Uni4Challenge 2026-2027",
+ ("Providelly", ["Les artisans de bouche vérifiés, près de chez vous", "", "Groupe 3 · FISA 4 Alimentation & Santé · Uni4Challenge 2026-2027",
    "Illian AOUICH · Lilian COUSIN · Sabrina EL MAZIANI · Loïc GOUSSANOU · Wissam KHALDI · Antoine VEILLOT"], True),
  ("Le problème", ["Pour une commande spéciale (entremets sans gluten, plateau traiteur), on ne sait pas quel artisan proche est fiable.",
    "La confiance repose sur des avis déclaratifs ; les preuves officielles (registre, Bio, agrément) ne sont affichées nulle part.",
    "Côté artisan : des demandes floues par téléphone, et une clientèle à renouveler (défaillances record en 2025, Altares).",
    "Question : comment trouver un artisan de bouche fiable et lui adresser une demande précise en moins de 5 minutes ?"], False),
- ("De PrestaConnect à Terroir Direct", ["Départ : PrestaConnect, mise en relation avec tous les artisans (plomberie, coiffure…).",
+ ("De PrestaConnect à Providelly", ["Départ : PrestaConnect, mise en relation avec tous les artisans (plomberie, coiffure…).",
    "La veille : marché généraliste saturé, fiabilité non résolue, lien faible avec notre majeure.",
    "Le recentrage : les métiers de bouche, où aucun acteur ne combine annuaire vérifié et demande de rendez-vous.",
    "Conservé : données publiques officielles, logique de rendez-vous, pilote dans l'Oise."], False),
@@ -69,7 +69,7 @@ PITCH = [
  ("Impact et demande au jury", ["Impact : visibilité gratuite pour les artisans de bouche, circuit court, moins de déplacements.",
    "Prochaine étape : élargir aux Hauts-de-France et afficher l'agrément sanitaire.",
    "Notre demande : des contacts d'artisans et de la CMA de l'Oise pour le pilote.",
-   "Merci — démonstration en direct sur Terroir Direct."], False),
+   "Merci — démonstration en direct sur Providelly."], False),
 ]
 
 
@@ -89,7 +89,7 @@ def _paras(lines, is_title):
 
 def pitch():
     src = os.path.join(PRESTA, "Pitch-PrestaConnect-Groupe3.pptx")
-    dst = os.path.join(OUT, "2627_GROUPE3_FISA4-ALIM_BVS_PITCH-TERROIR-DIRECT.pptx")
+    dst = os.path.join(OUT, "2627_GROUPE3_FISA4-ALIM_BVS_PITCH-PROVIDELLY.pptx")
     zin = zipfile.ZipFile(src)
     with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
         for item in zin.infolist():
@@ -102,7 +102,7 @@ def pitch():
                 x = re.sub(r'(name="Corps".*?<a:lstStyle/>).*?(</p:txBody>)', lambda k: k.group(1) + _paras(lines, is_t) + k.group(2), x, count=1, flags=re.S)
                 data = x.encode("utf-8")
             elif item.filename == "docProps/core.xml":
-                data = re.sub(rb"<dc:title>.*?</dc:title>", "<dc:title>Terroir Direct — pitch Uni4Challenge</dc:title>".encode("utf-8"), data)
+                data = re.sub(rb"<dc:title>.*?</dc:title>", "<dc:title>Providelly — pitch Uni4Challenge</dc:title>".encode("utf-8"), data)
             zout.writestr(item, data)
     assert b"PrestaConnect" not in b"".join(zipfile.ZipFile(dst).read(n) for n in zipfile.ZipFile(dst).namelist() if n.startswith("ppt/slides/") and n.endswith(".xml")).replace("De PrestaConnect".encode(), b"").replace("Départ : PrestaConnect".encode(), b"")
     print("OK pitch")
@@ -110,10 +110,10 @@ def pitch():
 
 # ------------------------------------------------------------------ veille IE (PPTX + HTML/PDF) : nom du projet
 def _veille_txt(t):
-    t = t.replace("Opportunité PrestaConnect", "Opportunité Terroir Direct")
-    t = t.replace("proches de PrestaConnect", "proches de Terroir Direct")
-    t = t.replace("pour PrestaConnect", "pour Terroir Direct")
-    return t.replace("PrestaConnect", "Terroir Direct")
+    t = t.replace("Opportunité PrestaConnect", "Opportunité Providelly")
+    t = t.replace("proches de PrestaConnect", "proches de Providelly")
+    t = t.replace("pour PrestaConnect", "pour Providelly")
+    return t.replace("PrestaConnect", "Providelly")
 
 
 def veille_ie():

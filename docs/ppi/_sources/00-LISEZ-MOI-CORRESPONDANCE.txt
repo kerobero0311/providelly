@@ -1,6 +1,6 @@
-﻿CORRESPONDANCE — dossier partagé du groupe ↔ rendus Terroir Direct (mis à jour le 03/12/2026)
+﻿CORRESPONDANCE — dossier partagé du groupe ↔ rendus Providelly (mis à jour le 03/12/2026)
 =========================================================================================
-Ce sous-dossier contient les rendus PPI du projet recentré Terroir Direct. Les fichiers du dossier
+Ce sous-dossier contient les rendus PPI du projet recentré Providelly. Les fichiers du dossier
 parent ne sont PAS modifiés : ils restent la trace de la version PrestaConnect / Artisan'Connect.
 
 Fichier du dossier partagé (ancien)        → Version à jour dans ce sous-dossier
@@ -12,7 +12,7 @@ Plan de veille V2 Groupe 3.pptx            → 2627_GROUPE3_FISA4-ALIM_BVS_VEILL
 (aucun)                                    → PPI11-Cadrage-[Noms] (.docx/.pdf)
 (aucun)                                    → PPI15-Synthese-QQOQCCP-[Noms] (.docx/.pdf)
 (aucun)                                    → 2627_GROUPE3_FISA4-ALIM_BVS_DOSSIER-PILOTAGE (.docx/.pdf)
-(aucun)                                    → 2627_GROUPE3_FISA4-ALIM_BVS_PITCH-TERROIR-DIRECT.pptx
+(aucun)                                    → 2627_GROUPE3_FISA4-ALIM_BVS_PITCH-PROVIDELLY.pptx
 (aucun)                                    → 2627_GROUPE3_FISA4-ALIM_BVS_RECENTRAGE-AFP (.pptx/.pdf)
 PPI 5 / PPI 6 TD Agribalyse, Ecobalyse     → TD inchangés (l'éco-conception du service est traitée au § 5 du dossier)
 
@@ -39,7 +39,7 @@ Source de travail : Claude\Projects\TerroirDirect\docs\ppi (générateurs dans _
 
 AJOUT DU 04/12 — PPI13 « La solution » (validation de la solution)
 - PPI13-Solution-...-VEILLOT.pptx / .pdf : le canevas « La solution » déposé à la racine (matrice du module)
-  rempli pour Terroir Direct : nom, solution, fonctionnalités et technologies, risques et incertitudes,
+  rempli pour Providelly : nom, solution, fonctionnalités et technologies, risques et incertitudes,
   facteurs de différenciation, impact et indicateurs. Contenus repris du dossier de pilotage (objectif SMART,
   tableau des risques, cartographie des acteurs). Le canevas vide de la racine n'a pas été modifié.
 - À relire en équipe : les noms de concurrents cités sont à recouper sur leur site avant l'oral.

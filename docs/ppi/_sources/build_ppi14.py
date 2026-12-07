@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""PPI14 « Veille réglementaire et technologique » de Terroir Direct (séance du 04/12/2026) :
+"""PPI14 « Veille réglementaire et technologique » de Providelly (séance du 04/12/2026) :
 py -I docs/ppi/_sources/build_ppi14.py
 Complète les axes « Réglementaire » et « Technologique » du plan de veille V2 (PPI10). DOCX + PDF à la charte.
 Points vérifiés le 04/12/2026 sur les sources citées ; tout article de loi est à relire dans sa version en vigueur
@@ -37,21 +37,21 @@ NOMS = "AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VEILLOT"
 PPI14 = {
  "fichier": "PPI14-Veille-Reglementaire-Technologique-" + NOMS,
  "titre": "Veille réglementaire et technologique",
- "sous_titre": "Projet innovant Terroir Direct",
+ "sous_titre": "Projet innovant Providelly",
  "type_livrable": "Livrable intermédiaire PPI14 — complète le plan de veille V2",
- "resume": ("Cette note complète les axes « Réglementaire » et « Technologique » du plan de veille de Terroir Direct, service web qui relie les particuliers aux "
+ "resume": ("Cette note complète les axes « Réglementaire » et « Technologique » du plan de veille de Providelly, service web qui relie les particuliers aux "
             "artisans de bouche vérifiés de leur territoire. Elle recense les textes qui s'appliquent aux artisans affichés (hygiène, agrément sanitaire, "
             "information sur les allergènes, appellation de boulanger) et au service lui-même (plateforme en ligne, RGPD, règlement sur les services numériques), "
             "puis les données ouvertes et les technologies dont dépend le site. Chaque signal est relié à une décision pour le projet."),
  "mots_cles": "veille réglementaire ; veille technologique ; agrément sanitaire ; Alim'confiance ; RGPD ; plateforme en ligne ; données ouvertes.",
- "abstract": ("This note completes the regulatory and technology axes of the Terroir Direct watch plan. It lists the rules applying to the listed food craftspeople "
+ "abstract": ("This note completes the regulatory and technology axes of the Providelly watch plan. It lists the rules applying to the listed food craftspeople "
               "(hygiene, sanitary approval, allergen information, baker title) and to the service itself (online platform duties, GDPR, Digital Services Act), "
               "then the open data and technologies the site relies on. Each signal is linked to a project decision."),
  "keywords": "regulatory watch ; technology watch ; sanitary approval ; GDPR ; online platform ; open data.",
  "blocs": [
   ("h1", "Introduction"),
   ("p", "Le plan de veille V2 (PPI10) avait fixé six axes ; les axes « Réglementaire » et « Technologique » étaient seulement esquissés et renvoyés à la séance PPI14. "
-        "Ils sont décisifs pour Terroir Direct à double titre. D'une part, la promesse du service est une **confiance vérifiable** : elle repose sur des marqueurs "
+        "Ils sont décisifs pour Providelly à double titre. D'une part, la promesse du service est une **confiance vérifiable** : elle repose sur des marqueurs "
         "officiels (existence au répertoire SIRENE, certification Bio, agrément sanitaire, contrôles d'hygiène) qu'il faut afficher sans les déformer. D'autre part, "
         "le site est une **plateforme de mise en relation** qui collecte des données personnelles : il a lui-même des obligations. Cette note applique la démarche de "
         "veille du module (UNILASALLE, 2026) : identifier les sources, extraire les signaux, en tirer des décisions."),
@@ -66,10 +66,10 @@ PPI14 = {
   ("p", "Un membre de l'équipe est désigné responsable de chaque axe (à décider en séance AFP) ; les signaux sont consignés dans le plan de veille avec leur date et leur source."),
   ("h1", "2. Veille réglementaire"),
   ("h2", "2.1 Textes qui concernent les artisans affichés"),
-  ("p", "Terroir Direct ne fabrique, ne stocke ni ne vend de denrées : il n'est pas exploitant du secteur alimentaire. Mais les informations qu'il affiche sur les artisans "
+  ("p", "Providelly ne fabrique, ne stocke ni ne vend de denrées : il n'est pas exploitant du secteur alimentaire. Mais les informations qu'il affiche sur les artisans "
         "doivent être exactes et ne rien laisser croire de plus que ce que prouvent les sources officielles."),
-  ("tableau", "Tableau n°2 : Réglementation des denrées et conséquences pour Terroir Direct", [
-    ["Texte", "Ce qu'il impose", "Conséquence pour Terroir Direct", "Décision"],
+  ("tableau", "Tableau n°2 : Réglementation des denrées et conséquences pour Providelly", [
+    ["Texte", "Ce qu'il impose", "Conséquence pour Providelly", "Décision"],
     ["Règlement (CE) 852/2004 (hygiène générale)", "Obligations d'hygiène pour tout exploitant du secteur alimentaire", "Concerne les artisans, pas le site", "Aucune action ; ne jamais présenter le site comme garant de l'hygiène"],
     ["Règlement (CE) 853/2004, arrêté du 8 juin 2006", "Agrément sanitaire CE pour les établissements qui fournissent d'autres établissements en produits d'origine animale ; dispense possible pour le commerce de détail, sous conditions (article 12 de l'arrêté : au plus 30 % de la production, livraisons dans un rayon de 80 km, plafonds de quantité, déclaration préalable au préfet)", "La majorité des boulangers ou bouchers de détail n'ont pas d'agrément, sans être en faute", "Afficher l'agrément comme un **plus** (traiteurs, charcutiers), jamais son absence comme un défaut"],
     ["Arrêté du 21 décembre 2009 (commerce de détail)", "Règles sanitaires du commerce de détail et de la remise directe au consommateur", "Cadre des artisans affichés et des retraits de commande", "Citer le texte dans la page « Comment nous vérifions »"],
@@ -79,7 +79,7 @@ PPI14 = {
   ], [3, 4, 4, 4]),
   ("h2", "2.2 Textes qui concernent le service lui-même"),
   ("tableau", "Tableau n°3 : Obligations du service en ligne", [
-    ["Texte", "Ce qu'il impose", "État sur Terroir Direct", "Décision"],
+    ["Texte", "Ce qu'il impose", "État sur Providelly", "Décision"],
     ["Article L. 111-7 du Code de la consommation (rédaction issue de la loi SREN du 21 mai 2024) et décret n° 2017-1434", "Information loyale, claire et transparente sur les modalités de classement et sur toute rémunération qui influence le classement. Depuis 2024, le texte vise les places de marché en ligne et les comparateurs en ligne : un annuaire de mise en relation sans transaction n'en relève pas forcément", "Résultats filtrés par métier et lieu, classés par nom ou par distance (« autour de moi ») ; aucun référencement payant ; critères non expliqués", "Ajouter par précaution une page « Comment sont classés les résultats »"],
     ["Avis en ligne (article L. 111-7-2 du Code de la consommation)", "Dire si les avis publiés sont contrôlés et comment", "Le site ne publie pas d'avis", "Choix assumé : la confiance vient des données officielles ; à revoir si des avis sont ajoutés"],
     ["RGPD (règlement (UE) 2016/679) et recommandations de la CNIL", "Base légale, information, minimisation, durée de conservation, sécurité, sous-traitants", "Case de consentement et mention « Données personnelles & mentions » en place ; purge des demandes possible depuis l'administration (365 jours par défaut), mais manuelle ; hébergeur Cloudflare", "Tenir le registre des traitements ; programmer la purge (tâche planifiée) au lieu d'un geste manuel"],
@@ -114,7 +114,7 @@ PPI14 = {
   ("p", "Mise à jour du plan de veille : l'axe **Réglementaire** passe de « à approfondir » à « en place » (sources, fréquence et six signaux suivis) ; l'axe **Technologique** "
         "est complété par la liste des jeux de données à intégrer (établissements agréés, Alim'confiance) et par la surveillance des quotas de l'hébergeur."),
   ("h1", "Conclusion"),
-  ("p", "La réglementation ne bloque pas Terroir Direct : elle l'oriente. Elle confirme l'intérêt d'un service fondé sur des marqueurs officiels, en ajoute un nouveau "
+  ("p", "La réglementation ne bloque pas Providelly : elle l'oriente. Elle confirme l'intérêt d'un service fondé sur des marqueurs officiels, en ajoute un nouveau "
         "(Alim'confiance) et impose trois chantiers légers avant le pilote : transparence du classement, purge programmée des données et contrôle des données SIRENE non diffusibles. Côté technique, "
         "le site reste gratuit à faire fonctionner tant que le trafic du pilote reste modeste, à condition de surveiller les quotas de la base de données."),
  ],
