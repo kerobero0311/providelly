@@ -170,6 +170,11 @@ body.detail-open .foot{display:block}
 .a-card__photo{position:relative;margin:-20px -20px 10px;height:150px;overflow:hidden;border-radius:16px 16px 0 0;cursor:pointer}
 .a-card__photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
 .a-card__photo:hover img{transform:scale(1.05)}
+/* sans vraie photo : fond neutre (jamais de photo type) */
+.photo-vide{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:46px;background:linear-gradient(135deg,#eef3e6,#dfe9d2);filter:saturate(.9)}
+.ap-cover--vide{height:140px}
+.ap-cover--vide .photo-vide{font-size:60px}
+.ap-cover__cap a{color:#fff;text-decoration:underline}
 .a-card__cat{position:absolute;left:10px;bottom:10px;background:rgba(35,48,31,.82);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
 /* chat */
 .chat-btn{position:fixed;right:20px;bottom:20px;width:58px;height:58px;border-radius:50%;border:0;background:var(--green);color:#fff;font-size:24px;cursor:pointer;box-shadow:0 10px 24px rgba(35,48,31,.35);z-index:90}
@@ -289,3 +294,62 @@ fieldset.field legend{font-size:13px;font-weight:600;color:var(--muted);margin-b
 .toolbox a{color:var(--green);font-weight:600}.toolbox__note{font-size:13px;color:var(--muted);margin-top:10px}
 .hyg{white-space:nowrap}.hyg small{font-weight:400;color:var(--muted)}
 .hyg--1,.hyg--2{color:var(--green)}.hyg--3{color:#8a5a00}.hyg--4{color:#9c3b36}
+
+/* ===== Rendu visuel (09/12) : hero avec fiche animée, types d'artisans, cartes, apparitions ===== */
+.hero{position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -120px -160px auto;width:520px;height:520px;border-radius:50%;
+  background:radial-gradient(circle,rgba(198,128,63,.16),transparent 65%);pointer-events:none}
+.hero__inner{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:48px;align-items:center;position:relative;z-index:1}
+.hero__proof li{background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:999px;padding:7px 14px;backdrop-filter:blur(4px)}
+.hero__proof{gap:10px}
+.hero__visual{position:relative;min-height:480px}
+.hv-card{position:absolute;inset:20px 30px auto 30px;background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;
+  box-shadow:0 30px 60px rgba(35,48,31,.16);transform:rotate(-2deg);animation:hvFlotte 7s ease-in-out infinite}
+.hv-card__photo{height:150px;position:relative;background:
+  radial-gradient(circle at 30% 30%,rgba(255,255,255,.35),transparent 40%),linear-gradient(135deg,#d9a46a,#8a5a2b 55%,#2f5d3a)}
+.hv-card__emoji{position:absolute;right:22px;top:18px;font-size:64px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.25))}
+.hv-card__tag{position:absolute;left:14px;bottom:12px;background:rgba(35,48,31,.85);color:#fff;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:999px}
+.hv-card__body{padding:18px 20px 20px}
+.hv-card__head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hv-card__head b{font-family:'Fraunces',serif;font-size:21px}
+.hv-ok{background:#e7f2e6;color:var(--green);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.hv-card__job{color:var(--muted);font-size:13.5px;margin:4px 0 12px}
+.hv-rows{list-style:none;display:grid;gap:8px;font-size:14px}
+.hv-rows li{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:10px;padding:8px 10px}
+.hv-rows b{color:var(--green)}
+.hv-btn{margin-top:14px;background:var(--green);color:#fff;text-align:center;font-weight:700;border-radius:999px;padding:11px;font-size:14px}
+.hv-float{position:absolute;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13px;font-weight:600;
+  box-shadow:0 14px 30px rgba(35,48,31,.14);white-space:nowrap;opacity:0;animation:hvArrive .7s ease forwards}
+.hv-float--1{left:-14px;bottom:-6px;animation-delay:.9s}
+.hv-float--2{right:-12px;top:150px;color:var(--green);animation-delay:1.8s}
+.hv-float--3{right:6px;top:0;animation-delay:2.6s}
+@keyframes hvFlotte{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(-1deg) translateY(-10px)}}
+@keyframes hvArrive{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.metiers{display:flex;gap:10px;overflow-x:auto;padding:30px 2px 6px;scrollbar-width:thin;position:relative;z-index:1}
+.metier-chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font:600 14px 'Inter',sans-serif;
+  color:var(--ink);cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+.metier-chip span{font-size:17px;margin-right:4px}
+.metier-chip:hover,.metier-chip:focus-visible{transform:translateY(-2px);border-color:var(--ochre);box-shadow:0 8px 18px rgba(198,128,63,.18)}
+/* cartes de l'annuaire */
+.a-card{transition:transform .25s,box-shadow .25s}
+.a-card:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(35,48,31,.13)}
+.a-card__photo{background:linear-gradient(110deg,#ece6d8 30%,#f6f2ea 50%,#ece6d8 70%);background-size:220% 100%;animation:chargement 1.6s linear infinite}
+.a-card__photo:has(img),.a-card__photo:has(.photo-vide){animation:none}
+@keyframes chargement{to{background-position:-220% 0}}
+/* apparitions au défilement */
+.apparait{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.apparait.vu{opacity:1;transform:none}
+/* les stats de la section artisans restent en haut */
+.pro{align-items:start}
+@media(max-width:960px){
+  .hero__inner{grid-template-columns:1fr}
+  .hero__visual{min-height:0;max-width:440px;width:100%;margin:0 auto;padding:26px 0 34px}
+  .hv-card{position:relative;inset:auto;margin:0 10px}
+  .hv-float--2{top:120px}
+}
+@media(max-width:560px){
+  .hero{padding:44px 0 36px}
+  .hv-float{font-size:12px;padding:8px 11px}
+  .hero__proof{flex-direction:row}
+}
+@media(prefers-reduced-motion:reduce){.hv-card,.a-card__photo{animation:none}.hv-float{animation:none;opacity:1}}

@@ -6,6 +6,7 @@
 import qrcode from "qrcode-generator";
 import { esc, slug, siteUrl, isSiren, today, rateLimited } from "./commun.js";
 import { lireVitrine } from "./comptes.js";
+import { avecPhoto } from "./photos.js";
 import { supportGeneral, FORMATS, PUBLICS } from "./supports.js";
 
 const PAR_SITEMAP = 40000;
@@ -170,7 +171,7 @@ function pageEtablissement(env, url, { a, ov, v }) {
 <meta property="og:type" content="business.business"><meta property="og:title" content="${esc(a.nom)} — ${esc(a.metier || "")}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canon)}"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Providelly">${couv ? `<meta property="og:image" content="${esc(couv)}">` : `<meta property="og:image" content="${base}/assets/partage-1200x630.png">`}
 <meta name="theme-color" content="#2f5d3a"><link rel="icon" href="/icons/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/styles.css?v=2026120805"><link rel="stylesheet" href="/css/espace.css?v=2026120805">
+<link rel="stylesheet" href="/css/styles.css?v=2026120901"><link rel="stylesheet" href="/css/espace.css?v=2026120901">
 <script type="application/ld+json">${ldJson(ld)}</script><script type="application/ld+json">${ldJson(fil)}</script>${faqLd ? `<script type="application/ld+json">${ldJson(faqLd)}</script>` : ""}
 </head><body>${ENTETE(base)}<main>${corps}</main>${PIED}
 <script>fetch("/api/vue",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({siren:${JSON.stringify(a.siren)}})}).catch(function(){});</script>
@@ -255,7 +256,7 @@ export async function routesSeo(request, env, url) {
   }
 
   if (path === "/sitemap.xml") {
-    const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM artisans_reels WHERE actif=1").first();
+    const c = await env.DB.prepare(`SELECT COUNT(*) AS n FROM artisans_reels WHERE actif=1 AND ${avecPhoto()}`).first();
     const n = Math.max(1, Math.ceil(((c && c.n) || 0) / PAR_SITEMAP)), j = today();
     let s = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<sitemap><loc>${base}/sitemap-pages.xml</loc></sitemap>\n`;
     for (let i = 1; i <= n; i++) s += `<sitemap><loc>${base}/sitemaps/etablissements-${i}.xml</loc><lastmod>${j}</lastmod></sitemap>\n`;
@@ -266,7 +267,7 @@ export async function routesSeo(request, env, url) {
     const i = Number(ms[1]);
     const cache = typeof caches !== "undefined" ? caches.default : null;
     if (cache) { const hit = await cache.match(request); if (hit) return hit; }
-    const r = await env.DB.prepare("SELECT a.siren, a.nom, substr(COALESCE(v.maj_le, a.maj_le),1,10) AS maj FROM artisans_reels a LEFT JOIN vitrines v ON v.siren=a.siren WHERE a.actif=1 ORDER BY a.siren LIMIT ? OFFSET ?")
+    const r = await env.DB.prepare(`SELECT a.siren, a.nom, substr(COALESCE(v.maj_le, a.maj_le),1,10) AS maj FROM artisans_reels a LEFT JOIN vitrines v ON v.siren=a.siren WHERE a.actif=1 AND ${avecPhoto("a")} ORDER BY a.siren LIMIT ? OFFSET ?`)
       .bind(PAR_SITEMAP, (i - 1) * PAR_SITEMAP).all();
     if (!r.results.length && i > 1) return new Response("Introuvable.", { status: 404 });
     let s = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
@@ -282,7 +283,9 @@ export async function routesSeo(request, env, url) {
     if (!d) return page404(base);
     const bon = slug(d.a.nom);
     if ((me[2] || "") !== bon) return new Response(null, { status: 301, headers: { location: `/etablissement/${me[1]}-${bon}` } });
-    return html(pageEtablissement(env, url, d));
+    // sans vraie photo : page toujours joignable (liens et QR codes déjà diffusés) mais retirée de Google
+    const vue = await env.DB.prepare(`SELECT 1 AS ok FROM artisans_reels WHERE siren=? AND ${avecPhoto()}`).bind(me[1]).first();
+    return html(pageEtablissement(env, url, d), 200, vue ? {} : { "x-robots-tag": "noindex" });
   }
   // Supports généraux (particuliers, artisans) imprimés avec l'adresse providelly.fr
   if (path === "/supports/providelly") {

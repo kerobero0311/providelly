@@ -15,6 +15,7 @@ function freshEnv(extra = {}) {
   db.raw.exec("INSERT INTO artisans_reels (siren, nom, metier, ville, departement, region, cp, adresse, lat, lon) VALUES " +
     "('123456789','Boulangerie Test','Boulanger-pâtissier','Beauvais','60','Hauts-de-France','60000','1 rue X',49.43,2.08)," +
     "('987654321','Boucherie <Lyon>','Boucher-charcutier','Lyon','69','Auvergne-Rhône-Alpes','69001','',null,null)");
+  db.raw.exec("INSERT INTO photos_reelles (siren, contenu) VALUES ('123456789', '{\"src\":\"panoramax\",\"t\":\"https://p.test/a.jpg\",\"s\":\"https://p.test/a.jpg\"}'), ('987654321', '{\"src\":\"panoramax\",\"t\":\"https://p.test/b.jpg\",\"s\":\"https://p.test/b.jpg\"}')"); // vraies photos : sinon masquées
   return Object.assign({ DB: db, ADMIN_TOKEN: "t", ASSETS: { fetch: async () => new Response("static") } }, extra);
 }
 const get = async (env, path) => {

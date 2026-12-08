@@ -117,18 +117,45 @@
     { nom: "Cave Nature Bordelaise", metier: "Caviste", ville: "Bordeaux", region: "Nouvelle-Aquitaine", labels: ["Bio", "Nature"], regimes: ["Bio", "Végan"], services: ["Livraison", "Click & collect", "Sur place"], occasions: ["Cadeau"], agrement: false, score: 80, note: 4.6, avis: 47, dist: 4, specialite: "Vins bio et nature du Sud-Ouest" }
   ];
 
-  // --- Photos (Unsplash, illustratives) par catégorie ---
-  const PHOTO_IDS = {
-    bread: ["1509440159596-0249088772ff", "1549931319-a545dcf3bc73"], pastry: ["1486427944299-d1955d23e34d", "1464195244916-405fa0a82545"],
-    chocolate: ["1511381939415-e44015466834", "1481391319762-47dff72954d9"], meat: ["1529692236671-f1f6cf9683ba", "1607623814075-e51df1bdc82f"],
-    cheese: ["1452195100486-9cc805987862", "1486297678162-eb2a19b0a32d"], fish: ["1510130387422-82bed34b37e9", "1519708227418-c8fd9a32b7a2"],
-    veg: ["1488459716781-31db52582fe9", "1542838132-92c53300491e"], chef: ["1556910103-1c02745aae4d", "1414235077428-338989a2e8c0"],
-    coffee: ["1442512595331-e89e73853f31", "1497935586351-b67a49e012bf"], beer: ["1535958636474-b021ee887b13", "1436076863939-06870fe779c2"],
-    honey: ["1587049352846-4a222e784d38", "1558642452-9d2a7deb7f62"], jam: ["1472476443507-c7a5948772fc", "1606923829579-0cb981a83e2e"],
-    oil: ["1474979266404-7eaacbcd87c5"], icecream: ["1501443762994-82bd5dace89a", "1497034825429-c343d7c6a68f"],
-    wine: ["1510812431401-41d2bd2722f3", "1506377247377-2a5b3b417ebb"], market: ["1486297678162-eb2a19b0a32d", "1534723452862-4c874018d66d"]
-  };
-  const photoUrl = (cat, w, seed) => { const a = PHOTO_IDS[cat] || PHOTO_IDS.market; return `https://images.unsplash.com/photo-${a[seed % a.length]}?w=${w}&q=65&auto=format&fit=crop`; };
+  // --- Photos : uniquement de VRAIES photos, jamais de photo « type » ---
+  // 1) photo publiée par l'établissement (vitrine ou fiche complétée) ; 2) photo de rue Panoramax qui montre
+  // l'adresse (auteur et licence affichés) ; 3) sinon un fond neutre. Voir src/photos.js.
+  const EMOJI_CAT = { bread: "🥖", pastry: "🥐", chocolate: "🍫", meat: "🥩", cheese: "🧀", fish: "🐟", veg: "🥕", chef: "🍲", coffee: "☕", beer: "🍺", honey: "🍯", jam: "🍓", oil: "🫒", icecream: "🍨", wine: "🍷", market: "🧺" };
+  const PHOTOS = {}; // siren -> photo | null (réponse de /api/photos)
+  function photoDe(a) {
+    if (a.thumb) return { src: "fiche", t: a.thumb, s: a.photo || a.thumb };
+    return a.siren ? (PHOTOS[a.siren] || null) : null;
+  }
+  function imgPhoto(a, grand) {
+    const p = photoDe(a);
+    if (!p) return `<span class="photo-vide" aria-hidden="true">${EMOJI_CAT[a.cat] || "🧺"}</span>`;
+    return `<img src="${esc(grand ? p.s : p.t)}" alt="${grand ? esc((p.src === "panoramax" ? "Vue de la rue à l'adresse de " : "Photo de ") + a.nom) : ""}" loading="lazy" referrerpolicy="no-referrer">`;
+  }
+  function creditPhoto(p) {
+    if (!p) return "";
+    if (p.src !== "panoramax") return "Photo de l'établissement";
+    const date = p.date ? " (" + esc(p.date.split("-").reverse().join("/")) + ")" : "";
+    return `Vue de la rue : <a href="${esc(p.lien)}" target="_blank" rel="noopener">${esc(p.auteur)} · Panoramax</a>${date} · <a href="${esc(p.licence_url)}" target="_blank" rel="noopener">${esc(p.licence)}</a>`;
+  }
+  function vignetteCarte(a) { return imgPhoto(a, false) + `<span class="a-card__cat">${esc(a.metier)}</span>`; }
+  function couvertureFiche(a) { const p = photoDe(a); return imgPhoto(a, true) + (p ? `<span class="ap-cover__cap">${creditPhoto(p)}</span>` : ""); }
+  function majPhoto(siren) {
+    const a = byId(Number(siren)); if (!a) return;
+    document.querySelectorAll(`[data-photo="${siren}"]`).forEach((el) => {
+      if (el.classList.contains("ap-cover")) { el.innerHTML = couvertureFiche(a); el.classList.toggle("ap-cover--vide", !photoDe(a)); }
+      else el.innerHTML = vignetteCarte(a);
+    });
+  }
+  async function chargerPhotos(liste) {
+    const manquantes = [...new Set(liste.filter((a) => a && a.real && a.siren && !a.thumb && !(a.siren in PHOTOS)).map((a) => a.siren))];
+    for (let i = 0; i < manquantes.length; i += 40) {
+      const lot = manquantes.slice(i, i + 40);
+      let d = null;
+      try { d = await fetch("/api/photos?s=" + lot.join(",")).then((r) => r.json()); } catch (e) { d = null; }
+      if (!d || !d.ok) continue; // réessayé au prochain affichage
+      lot.forEach((s) => { PHOTOS[s] = d.photos[s] || null; majPhoto(s); });
+    }
+  }
   let OVERRIDES = {};
   function applyOverride(a) {
     const o = OVERRIDES[a.id]; if (!o) return;
@@ -173,8 +200,7 @@
   function enrich(a) {
     const h = hash(a.nom + (a.siren || ""));
     a.cat = catOf(a.metier);
-    const ps = Math.floor(h / 7);
-    a.photo = photoUrl(a.cat, 640, ps); a.thumb = photoUrl(a.cat, 320, ps);
+    a.photo = a.photo || ""; a.thumb = a.thumb || ""; // vraies photos seulement (voir chargerPhotos)
     if (a.real) {
       a.effEtiq = effLabel(a.effectif);
       a.specialite = a.specialite || (a.metier + (a.ville ? " · " + a.ville : ""));
@@ -338,6 +364,7 @@
     const base = total.toLocaleString("fr-FR") + (total > 1 ? " entreprises vérifiées (SIREN)" : " entreprise vérifiée (SIREN)") + (state.dep ? " · territoire pilote : Oise" : "");
     const rc = document.querySelector("#resCount"); if (rc) rc.textContent = total > rows.length ? `${base} · ${rows.length} affichés` : base;
     grid.innerHTML = rows.length ? rows.map((a) => cardHTML(ensureEnriched(a))).join("") : `<p class="noresult">Aucun résultat pour ces critères.</p>`;
+    chargerPhotos(rows);
     const lm = document.querySelector("#loadMore"); if (lm) lm.style.display = SRV.done ? "none" : "inline-flex";
   }
   async function fetchMarkers() {
@@ -444,6 +471,8 @@
       const off = (a.lat && a.lon) ? 0 : ((k - 1) % 8) * 0.02;
       L.marker([c[0] + off, c[1] + off]).bindPopup(popupHTML(a)).addTo(markersLayer);
     });
+    const pts = []; markersLayer.eachLayer((m) => pts.push(m.getLatLng()));
+    if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 13 });
     const note = $("#mapNote");
     if (note) note.textContent = list.length > MAXM ? `Carte : ${MAXM} premiers résultats affichés (sur ${list.length}). Affinez les filtres pour cibler une zone.` : "";
   }
@@ -452,7 +481,7 @@
   function stars(n) { const full = Math.round(n); return "★".repeat(full) + "☆".repeat(5 - full); }
   function cardHTML(a) {
     ensureEnriched(a);
-    const labels = a.labels.map((l) => `<span class="tag">${esc(l)}</span>`).join("") + (a._edited ? `<span class="tag tag--pro">Fiche complétée par l'établissement</span>` : "");
+    const labels = a.labels.filter((l) => !(a.real && l === "SIREN vérifié")).map((l) => `<span class="tag">${esc(l)}</span>`).join("") + (a._edited ? `<span class="tag tag--pro">Fiche complétée par l'établissement</span>` : "");
     const regimes = a.regimes.map((r) => `<span class="tag tag--diet">${esc(r)}</span>`).join("");
     const badge = a.real
       ? `<span class="badge badge--ok" title="Entreprise vérifiée (SIREN actif)">✓ Vérifiée</span>`
@@ -467,21 +496,24 @@
     const line2L = a.real ? `${a.bio ? "🌱 Bio · " : ""}SIREN vérifié${a.effEtiq ? " · " + a.effEtiq : ""}` : `Score Terroir <b>${a.score}/100</b>`;
     const line2R = a.real ? `Dépt ${a.departement}` : a.services.slice(0, 2).join(" · ");
     return `<article class="a-card">
-      <div class="a-card__photo" role="button" tabindex="0" onclick="TD.goArtisan(${a.id})"><img src="${esc(a.thumb)}" alt="" loading="lazy"><span class="a-card__cat">${esc(a.metier)}</span></div>
+      <div class="a-card__photo" data-photo="${esc(a.siren || "")}" role="button" tabindex="0" onclick="TD.goArtisan(${a.id})">${vignetteCarte(a)}</div>
       <div class="a-card__top">
         <div><div class="a-card__name">${esc(a.nom)} ${petit}</div><div class="a-card__job">${esc(a.metier)} · ${esc(a.ville)}${a.region ? " (" + esc(a.region) + ")" : ""}</div></div>
         ${badge}
       </div>
-      <p class="a-card__spec">${esc(a.specialite)}</p>
+      ${a.real && a.specialite === a.metier + (a.ville ? " · " + a.ville : "") ? "" : `<p class="a-card__spec">${esc(a.specialite)}</p>`}
       <div class="a-card__labels">${labels}${regimes}</div>
-      <div class="a-card__meta">
+      ${a.real ? `<div class="a-card__meta">
+        <span>${[a.effEtiq, a.date_creation ? "depuis " + String(a.date_creation).slice(0, 4) : ""].filter(Boolean).join(" · ") || "Dépt " + esc(a.departement)}</span>
+        <span>${locHTML}</span>
+      </div>` : `<div class="a-card__meta">
         <span class="a-card__rate">${rateHTML}</span>
         <span>${locHTML}</span>
       </div>
       <div class="a-card__meta">
         <span class="a-card__score">${line2L}</span>
         <span class="a-card__svc">${esc(line2R)}</span>
-      </div>
+      </div>`}
       <div class="a-card__actions">
         <button class="btn" onclick="TD.openRdv(${a.id})">📅 Rendez-vous</button>
         <button class="btn btn--ghost" onclick="TD.goArtisan(${a.id})">Profil</button>
@@ -726,7 +758,7 @@
         <p><b>Vos données :</b> lors d'une demande de rendez-vous, d'une inscription ou d'une modification, nous collectons uniquement ce que vous saisissez (email, téléphone facultatif, besoin) afin de traiter la demande et de la transmettre à l'établissement concerné (base : votre consentement). Elles ne sont ni revendues ni utilisées à des fins publicitaires, et sont supprimées au plus tard 12 mois après la demande.</p>
         <p><b>Comptes (facultatifs) :</b> si vous vous connectez (Google, Microsoft ou lien par email), nous conservons votre email, votre nom s'il est transmis, vos demandes et vos favoris, et déposons un cookie de session strictement nécessaire (30 jours). Google et Microsoft nous transmettent seulement votre identifiant, votre email et votre nom. Un établissement dont l'espace a été ouvert (après vérification par l'équipe) voit les coordonnées des demandes qui lui sont adressées, pour y répondre.</p>
         <p><b>Vos droits :</b> accès, rectification, effacement et retrait du consentement à tout moment via la messagerie du site (bouton 💬). Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
-        <p><b>Hébergeur :</b> Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, États-Unis — +1 650 319 8930 (Cloudflare Workers et base D1). Cartes © contributeurs OpenStreetMap. Photos d'illustration : Unsplash.</p>
+        <p><b>Hébergeur :</b> Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, États-Unis — +1 650 319 8930 (Cloudflare Workers et base D1). Cartes © contributeurs OpenStreetMap. Photos : publiées par les établissements eux-mêmes, ou vues de rue issues de Panoramax (photothèque libre, auteur et licence indiqués sous chaque photo ; CC-BY-SA 4.0 ou Licence ouverte). Aucune photo n'est reprise des sites, réseaux sociaux ou de Google Maps sans l'accord de l'établissement ; pour faire retirer une photo, écrivez-nous.</p>
         <p><b>Mentions légales (LCEN, art. 1-1) :</b> site édité à titre non professionnel par une équipe étudiante ; conformément au II de l'article 1-1 de la loi n° 2004-575, l'identité des éditeurs est communiquée à l'hébergeur. Contact et signalement d'un contenu : messagerie du site (bouton 💬) ou lien « Signaler » sur chaque fiche.</p>
         <p><b>Classement :</b> voir <a href="#classement" onclick="TD.openClassement();return false;">Comment sont classés les résultats</a>. Aucun référencement payant.</p>
       </div>
@@ -855,6 +887,16 @@
     return false;
   }
 
+  // Bandeau des types d'artisans (accueil)
+  function parMetier(m) {
+    state.metier = m; state.q = "";
+    const qm = $("#q-metier"); if (qm) qm.value = m;
+    const fm = $("#f-metier"); if (fm) fm.value = m;
+    const fs = $("#f-search"); if (fs) fs.value = "";
+    rerender();
+    document.querySelector("#annuaire").scrollIntoView({ behavior: "smooth" });
+  }
+
   // --- Page profil dédiée (routage par hash) ---
   const page = document.getElementById("artisanPage");
   let miniMap = null;
@@ -912,7 +954,7 @@
     const siteB = a.site ? `<a href="https://${esc(a.site.replace(/^https?:\/\//, ""))}" target="_blank" rel="noopener">${esc(a.site)}</a>` : todo;
     page.innerHTML = `<div class="wrap">
       <button class="ap-back" onclick="TD.goAnnuaire()">← Retour à l'annuaire</button>
-      <div class="ap-cover"><img src="${esc(a.photo)}" alt="${esc(a.metier)}"><span class="ap-cover__cap">Photo d'illustration</span></div>
+      <div class="ap-cover${photoDe(a) ? "" : " ap-cover--vide"}" data-photo="${esc(a.siren || "")}">${couvertureFiche(a)}</div>
       <div class="ap-head">
         <div>
           <h1 class="ap-title">${esc(a.nom)}</h1>
@@ -968,9 +1010,9 @@
           : (reviewsHTML ? reviewsHTML + '<p class="modal__note">Avis fictifs de démonstration, non contrôlés.</p>' : '<p class="modal__note">Pas encore d\'avis.</p>')}
       </div>
       <p class="ap-report"><button class="linklike" onclick="TD.signaler(${a.id})">⚑ Signaler une information inexacte ou un contenu illicite sur cette fiche</button></p>
-      ${a.real ? '<p class="modal__note" style="margin-top:14px">Données officielles (INSEE/SIRENE). Photo d\'illustration. Contacts, horaires et spécialités à compléter par l\'établissement.</p>' : '<p class="modal__note" style="margin-top:14px">Coordonnées, photos et avis fictifs — données de démonstration.</p>'}
+      ${a.real ? '<p class="modal__note" style="margin-top:14px">Données officielles (INSEE/SIRENE). Contacts, horaires et spécialités à compléter par l\'établissement.</p>' : '<p class="modal__note" style="margin-top:14px">Coordonnées et avis fictifs — données de démonstration.</p>'}
     </div>`;
-    if (a.real) { loadHygiene(a); loadVitrine(a); majFavori(a.siren); }
+    if (a.real) { loadHygiene(a); loadVitrine(a); majFavori(a.siren); chargerPhotos([a]); }
     // mini-carte
     if (miniMap) { miniMap.remove(); miniMap = null; }
     const c = (a.lat && a.lon) ? [a.lat, a.lon] : CITY_COORDS[a.ville];
@@ -1096,7 +1138,12 @@
   }
   window.addEventListener("hashchange", route);
 
-  window.TD = { quiVend, annuler, favori, openRdv, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire, loadMore, share, openEdit, sendModif, near, openSuivi, checkSuivi, openPrivacy, openClassement, openVerification, signaler, pilote };
+  (function apparitions() {
+    if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("vu"); io.unobserve(e.target); } }), { threshold: .12 });
+    document.querySelectorAll(".section .wrap > *").forEach((el) => { el.classList.add("apparait"); io.observe(el); });
+  })();
+  window.TD = { parMetier, quiVend, annuler, favori, openRdv, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire, loadMore, share, openEdit, sendModif, near, openSuivi, checkSuivi, openPrivacy, openClassement, openVerification, signaler, pilote };
   initMap();
   render();
   route();

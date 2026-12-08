@@ -22,6 +22,7 @@ function freshEnv() {
   db.raw.exec("INSERT INTO artisans_reels (siren, nom, metier, ville, departement, region, lat, lon) VALUES " +
     "('123456789','Boulangerie Test','Boulanger-pâtissier','Beauvais','60','Hauts-de-France',49.43,2.08)," +
     "('987654321','Boucherie Lyon','Boucher-charcutier','Lyon','69','Auvergne-Rhône-Alpes',45.76,4.84)");
+  db.raw.exec("INSERT INTO photos_reelles (siren, contenu) VALUES ('123456789', '{\"src\":\"panoramax\",\"t\":\"https://p.test/a.jpg\",\"s\":\"https://p.test/a.jpg\"}'), ('987654321', '{\"src\":\"panoramax\",\"t\":\"https://p.test/b.jpg\",\"s\":\"https://p.test/b.jpg\"}')"); // vraies photos : sinon masquées
   return envWith(db);
 }
 

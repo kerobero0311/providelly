@@ -2,6 +2,7 @@
 import { SERVICES, REGIMES, QUALITE, isAgrement, CRENEAUX, sanitizeChamps, json, isEmail, clean, isSiren, safeEq, readJson, notify, rateLimited, tooMany, noConsent, STATUTS_RDV, LIB_STATUT, siteUrl, icsEvenement, icsCalendrier, reponseFichier } from "./commun.js";
 import { routesComptes, routesAdminComptes, utilisateurCourant, prevenirArtisan, repondreDemande, filMessages, ajouterMessage, offresDuMoment, rechercheProduits, rappelsDeLaVeille } from "./comptes.js";
 import { routesSeo } from "./seo.js";
+import { photosReelles, avecPhoto } from "./photos.js";
 export { sanitizeChamps, STATUTS_RDV, SERVICES, REGIMES, QUALITE, isAgrement, CRENEAUX };
 const ALIMCONFIANCE = "https://dgal.opendatasoft.com/api/explore/v2.1/catalog/datasets/export_alimconfiance/records";
 
@@ -200,7 +201,7 @@ export default {
           const per = Math.min(1000, Math.max(1, Number(u.get("per_page")) || 24));
           const page = Math.max(1, Number(u.get("page")) || 1);
           const dep = clean(u.get("dep") || "", 3), metier = clean(u.get("metier") || "", 60), region = clean(u.get("region") || "", 60), q = clean(u.get("q") || "", 80);
-          const where = [], binds = [];
+          const where = [avecPhoto()], binds = []; // seulement les entreprises avec une vraie photo
           if (dep) { where.push("departement=?"); binds.push(dep); }
           if (metier) { where.push("metier=?"); binds.push(metier); }
           if (region) { where.push("region=?"); binds.push(region); }
@@ -244,6 +245,14 @@ export default {
           } catch (e) { return json({ ok: false, error: "Source Alim'confiance indisponible pour le moment." }, 502); }
         }
 
+        // Vraies photos des établissements : vitrine, sinon photo de rue Panoramax (auteur et licence fournis)
+        if (path === "/api/photos" && request.method === "GET") {
+          const sirens = String(url.searchParams.get("s") || "").split(",").map((x) => x.trim()).filter(Boolean);
+          if (!sirens.length) return json({ ok: false, error: "SIREN manquant." }, 400);
+          if (await rateLimited(env, request, "pho", 60)) return tooMany();
+          return json({ ok: true, photos: await photosReelles(env, sirens) });
+        }
+
         if (path === "/api/artisan" && request.method === "GET") {
           const siren = clean(url.searchParams.get("siren") || "", 14);
           if (!isSiren(siren)) return json({ ok: false, error: "SIREN invalide." }, 400);
@@ -253,9 +262,9 @@ export default {
         }
 
         if (path === "/api/facets" && request.method === "GET") {
-          const tot = await env.DB.prepare("SELECT COUNT(*) AS n FROM artisans_reels").first();
-          const reg = await env.DB.prepare("SELECT region FROM artisans_reels WHERE region<>'' GROUP BY region ORDER BY region").all();
-          const met = await env.DB.prepare("SELECT metier FROM artisans_reels WHERE metier<>'' GROUP BY metier ORDER BY metier").all();
+          const tot = await env.DB.prepare(`SELECT COUNT(*) AS n FROM artisans_reels WHERE ${avecPhoto()}`).first();
+          const reg = await env.DB.prepare(`SELECT region FROM artisans_reels WHERE region<>'' AND ${avecPhoto()} GROUP BY region ORDER BY region`).all();
+          const met = await env.DB.prepare(`SELECT metier FROM artisans_reels WHERE metier<>'' AND ${avecPhoto()} GROUP BY metier ORDER BY metier`).all();
           return json({ ok: true, total: tot.n, regions: reg.results.map((x) => x.region), metiers: met.results.map((x) => x.metier) });
         }
 
