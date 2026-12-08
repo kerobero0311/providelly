@@ -56,8 +56,8 @@ export async function rateLimited(env, request, bucket, limit) {
 export const tooMany = () => json({ ok: false, error: "Trop de requêtes — réessayez dans une minute." }, 429);
 export const noConsent = () => json({ ok: false, error: "Merci d'accepter l'utilisation de vos données pour traiter la demande." }, 400);
 
-export const STATUTS_RDV = ["nouvelle", "acceptee", "refusee", "traitee"];
-export const LIB_STATUT = { nouvelle: "en attente de réponse", acceptee: "acceptée par l'artisan", refusee: "déclinée par l'artisan", traitee: "clôturée" };
+export const STATUTS_RDV = ["nouvelle", "acceptee", "refusee", "traitee", "annulee"];
+export const LIB_STATUT = { nouvelle: "en attente de réponse", acceptee: "acceptée par l'artisan", refusee: "déclinée par l'artisan", traitee: "clôturée", annulee: "annulée par le client" };
 
 // Adresse publique du site (canonical, liens dans les emails) : SITE_URL si configuré (domaine OVH), sinon l'origine.
 export const siteUrl = (env, url) => String(env.SITE_URL || url.origin).replace(/\/$/, "");

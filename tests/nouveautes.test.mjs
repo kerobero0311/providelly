@@ -178,3 +178,72 @@ test("demande : le besoin peut porter une commande composée (1 500 caractères)
   assert.equal(r.status, 200);
   assert.equal(env.DB.raw.prepare("SELECT length(besoin) AS n FROM demandes_rdv").get().n, Math.min(long.trim().length, 1500));
 });
+
+// ---------- Lot 3 : annulation, devis imprimable, offres du moment, actus des favoris, messages de l'équipe ----------
+test("annulation par le client : code + origine exigés, une seule fois, artisan prévenu dans le fil", async () => {
+  const env = freshEnv();
+  const cookie = await artisanConnecte(env);
+  const d = await demande(env, "123456789", "an@exemple.fr", "8.8.8.8");
+  await call(env, "/api/espace/demandes/devis", { method: "POST", cookie, body: { id: d.id, montant: 30, detail: "Pièce montée" } });
+  const sansOrigine = await worker.fetch(new Request(ORIGINE + "/api/rdv/annuler", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: d.code }) }), env, { waitUntil() {} });
+  assert.equal(sansOrigine.status, 403);
+  const r = await call(env, "/api/rdv/annuler", { method: "POST", body: { code: d.code, motif: "Changement de date" } });
+  assert.equal(r.status, 200);
+  const row = env.DB.raw.prepare("SELECT statut, devis_statut FROM demandes_rdv WHERE id=?").get(d.id);
+  assert.deepEqual({ ...row }, { statut: "annulee", devis_statut: "refuse" });
+  assert.equal((await call(env, "/api/rdv/annuler", { method: "POST", body: { code: d.code } })).status, 409);
+  const fil = await call(env, "/api/espace/messages?id=" + d.id, { cookie });
+  assert.match(fil.data.items[0].texte, /annulée par le client.*Changement de date/);
+  assert.equal((await call(env, "/api/espace/demandes?statut=annulee", { cookie })).data.items.length, 1);
+});
+
+test("devis imprimable : seulement s'il existe, sans coordonnées du client, non indexé", async () => {
+  const env = freshEnv();
+  const cookie = await artisanConnecte(env);
+  const d = await demande(env, "123456789", "secret@exemple.fr", "9.9.9.1");
+  assert.equal((await brut(env, "/devis/" + d.code)).status, 404);
+  await call(env, "/api/espace/demandes/devis", { method: "POST", cookie, body: { id: d.id, montant: "45,5", detail: "Pièce montée <b>30 parts</b>" } });
+  const r = await brut(env, "/devis/" + d.code);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get("x-robots-tag"), "noindex");
+  const t = await r.text();
+  assert.ok(t.includes("45,50 € TTC") && t.includes("Boulangerie Test") && t.includes("SIREN 123456789"));
+  assert.ok(t.includes("&lt;b&gt;30 parts"), "contenu échappé");
+  assert.ok(!t.includes("secret@exemple.fr"));
+});
+
+test("offres du moment et actus des favoris : offres en cours seulement, vitrine masquée exclue", async () => {
+  const env = freshEnv();
+  const cookie = await artisanConnecte(env);
+  await call(env, "/api/espace/vitrine", { method: "POST", cookie, body: { vitrine: {
+    offres: [{ type: "promo", titre: "Galette -20 %", prix: "16", prix_barre: "20", jusquau: inDays(10) }, { titre: "Passée", jusquau: inDays(-1) }],
+    articles: [{ titre: "Nouveau four", texte: "Pain plus croustillant", date: inDays(-3) }] } } });
+  let o = await call(env, "/api/offres");
+  assert.deepEqual(o.data.items.map((x) => x.titre), ["Galette -20 %"]);
+  assert.equal(o.data.items[0].page, "/etablissement/123456789-boulangerie-test");
+  assert.equal((await call(env, "/api/offres?departement=69")).data.items.length, 0);
+  // particulier : favori puis actus
+  const r = env.DB.raw.prepare("INSERT INTO utilisateurs (fournisseur, sub, email) VALUES ('email','p@e.fr','p@e.fr')").run();
+  const l = await call(env, "/api/admin/comptes/lien", { method: "POST", admin: true, body: { utilisateur_id: Number(r.lastInsertRowid) } });
+  const s = await brut(env, "/api/compte/session", { method: "POST", body: { jeton: new URL(l.data.lien).hash.match(/jeton=([^&]+)/)[1] } });
+  const pc = s.headers.get("set-cookie").match(/__Host-pv_session=([^;]*)/)[1];
+  await call(env, "/api/compte/favoris", { method: "POST", cookie: pc, body: { siren: "123456789" } });
+  const a = await call(env, "/api/compte/actus", { cookie: pc });
+  assert.deepEqual(a.data.items.map((x) => x.genre).sort(), ["article", "offre"]);
+  // vitrine masquée : plus d'offres publiques
+  await call(env, "/api/admin/vitrines/masquer", { method: "POST", admin: true, body: { siren: "123456789", masquee: true } });
+  assert.equal((await call(env, "/api/offres")).data.items.length, 0);
+});
+
+test("messages de l'équipe : jeton admin exigé ; l'équipe écrit sans marquer lus les messages des autres", async () => {
+  const env = freshEnv();
+  const cookie = await artisanConnecte(env);
+  const d = await demande(env, "123456789", "eq@exemple.fr", "9.9.9.2");
+  await call(env, "/api/rdv/messages", { method: "POST", body: { code: d.code, texte: "Question du client" } });
+  assert.equal((await call(env, "/api/admin/messages?id=" + d.id)).status, 401);
+  const w = await call(env, "/api/admin/messages", { method: "POST", admin: true, body: { id: d.id, texte: "L'équipe transmet à l'artisan." } });
+  assert.deepEqual(w.data.items.map((m) => m.auteur), ["client", "equipe"]);
+  assert.equal((await call(env, "/api/espace/demandes", { cookie })).data.items[0].non_lus, 2, "toujours non lus pour l'artisan");
+  const c = await call(env, "/api/rdv/messages?code=" + d.code);
+  assert.equal(c.data.items[1].auteur, "equipe");
+});

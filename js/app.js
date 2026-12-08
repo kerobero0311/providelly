@@ -656,6 +656,7 @@
         <b>${esc(it.artisan)}</b> — ${esc(it.type || "demande")}<br>
         Date souhaitée : ${esc(dateFr(it.date_souhaitee))}${it.creneau ? " (" + esc(it.creneau) + ")" : ""}<br>
         État : <b>${esc(it.libelle)}</b>${it.reponse ? `<br>Message de l'artisan : « ${esc(it.reponse)} »` : ""}</div>
+        <p style="margin-top:10px">${it.devis_montant != null ? `<a class="btn btn--sm btn--ghost" href="/devis/${encodeURIComponent(code)}" target="_blank" rel="noopener">🖨 Voir / imprimer le devis</a> ` : ""}${["nouvelle", "acceptee"].includes(it.statut) ? `<button class="btn btn--sm btn--ghost" type="button" onclick="TD.annuler('${esc(code)}')">Annuler ma demande</button>` : ""}</p>
         <div id="suiviFil" style="margin-top:12px"></div>
         ${(it.statut === "acceptee" || it.statut === "traitee") && it.date_souhaitee >= today() ? `<p style="margin-top:10px"><a class="btn btn--sm" href="/api/rdv/ics?code=${encodeURIComponent(code)}" download>📅 Ajouter à mon agenda</a></p>` : ""}
         ${it.devis_statut ? `<div class="devis" style="margin-top:10px"><b>${esc({ propose: "Devis proposé", accepte: "Devis accepté", refuse: "Devis refusé" }[it.devis_statut] || "Devis")}</b> — <b class="m">${esc(Number(it.devis_montant).toLocaleString("fr-FR", { minimumFractionDigits: 2 }))} €</b>${it.devis_validite ? ` · valable jusqu'au ${esc(dateFr(it.devis_validite))}` : ""}<p style="white-space:pre-line;margin-top:6px">${esc(it.devis_detail || "")}</p>
@@ -665,6 +666,23 @@
       out.innerHTML = `<div class="modal__ok modal__ok--warn">⚠ ${esc(err.message || err)}</div>`;
     }
     return false;
+  }
+  async function annuler(code) {
+    if (!confirm("Annuler cette demande ? L'artisan en sera prévenu.")) return;
+    const motif = prompt("Motif (facultatif) :", "") || "";
+    const r = await fetch("/api/rdv/annuler", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code, motif }) }).then((x) => x.json()).catch(() => ({}));
+    if (!r.ok) { alert(r.error || "Annulation impossible."); return; }
+    const f = document.querySelector("#modalBody form"); if (f) checkSuivi({ preventDefault() {}, target: f });
+  }
+  // Offres du moment (vitrines des établissements)
+  async function chargerOffres() {
+    const sec = document.getElementById("offres"); if (!sec) return;
+    const d = await fetch("/api/offres").then((r) => r.json()).catch(() => null);
+    if (!d || !d.ok || !d.items.length) return;
+    const euroO = (n) => Number(n).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+    const TY = { promo: "Promotion", offre: "Offre", nouveaute: "Nouveauté", evenement: "Événement" };
+    document.getElementById("offresGrille").innerHTML = d.items.map((o) => `<a class="offre-carte" href="${esc(o.page)}"><small>${esc(TY[o.type] || "Offre")} · ${esc(o.nom)}${o.ville ? " · " + esc(o.ville) : ""}</small><h3>${esc(o.titre)}</h3>${o.description ? `<p>${esc(o.description.slice(0, 140))}</p>` : ""}${o.prix != null ? `<p class="vt-prix">${o.prix_barre != null ? `<s>${euroO(o.prix_barre)}</s> ` : ""}<b>${euroO(o.prix)}</b></p>` : ""}${o.jusquau ? `<small>Jusqu'au ${esc(dateFr(o.jusquau))}</small>` : ""}</a>`).join("");
+    sec.hidden = false;
   }
   // Messages avec l'artisan (le code de suivi sert de clé)
   async function filSuivi(code) {
@@ -1052,10 +1070,11 @@
   }
   window.addEventListener("hashchange", route);
 
-  window.TD = { favori, openRdv, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire, loadMore, share, openEdit, sendModif, near, openSuivi, checkSuivi, openPrivacy, openClassement, openVerification, signaler, pilote };
+  window.TD = { annuler, favori, openRdv, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire, loadMore, share, openEdit, sendModif, near, openSuivi, checkSuivi, openPrivacy, openClassement, openVerification, signaler, pilote };
   initMap();
   render();
   route();
+  chargerOffres();
 
   // Charger les VRAIES entreprises (mode serveur), puis les modifications validées par l'admin.
   loadRealServer().then(() => {

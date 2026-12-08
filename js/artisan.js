@@ -142,8 +142,9 @@
     const actions = [];
     if (d.statut === "nouvelle") actions.push(`<button class="btn" data-action="acceptee">Accepter</button>`, `<button class="btn btn--warn" data-action="refusee">Décliner</button>`);
     if (d.statut === "acceptee") actions.push(`<button class="btn btn--ghost" data-action="traitee">Clôturer</button>`);
+    if (d.devis_statut) actions.push(`<a class="btn btn--ghost" href="/devis/${esc(d.code)}" target="_blank" rel="noopener">🖨 Devis imprimable</a>`);
     actions.push(`<button class="btn btn--ghost" data-action="messages">💬 Messages${d.nb_messages ? " (" + d.nb_messages + ")" : ""}${d.non_lus ? ` <span class="pastille pastille--msg">${d.non_lus} nouveau${d.non_lus > 1 ? "x" : ""}</span>` : ""}</button>`);
-    if (d.statut !== "refusee" && d.statut !== "traitee" && d.devis_statut !== "accepte") actions.push(`<button class="btn btn--ghost" data-action="devis">${d.devis_statut ? "Modifier le devis" : "Proposer un devis"}</button>`);
+    if (!["refusee", "traitee", "annulee"].includes(d.statut) && d.devis_statut !== "accepte") actions.push(`<button class="btn btn--ghost" data-action="devis">${d.devis_statut ? "Modifier le devis" : "Proposer un devis"}</button>`);
     return `<article class="dem" data-id="${d.id}">
       <div class="dem__tete"><b>${esc(d.type || "Demande")}</b>${statut(d.statut)}</div>
       <p class="dem__meta">Souhaitée le <b>${esc(dateFr(d.date_souhaitee))}</b>${d.creneau ? " (" + esc(d.creneau) + ")" : ""} · reçue le ${esc(dateFr(d.cree_le))} · code ${esc(d.code || "—")}${d.regime ? " · " + esc(d.regime) : ""}</p>
