@@ -175,3 +175,8 @@
 .nav__links{gap:20px;font-size:14.5px}
 .nav__links a{white-space:nowrap}
 @media (max-width:1180px){.nav__links a[href="#passeport"],.nav__links a[href="#concept"]{display:none}}
+
+/* Fermeture exceptionnelle, outils des demandes */
+.ferme{background:#fdf1e3;border:1px solid #e9c59c;color:#6b3f12;border-radius:12px;padding:10px 14px;margin:10px 0;font-weight:600;font-size:14.5px}
+.ferme--hero{display:inline-block;background:rgba(253,241,227,.96)}
+.outils-dem{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}

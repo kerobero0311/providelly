@@ -26,6 +26,8 @@
     const choix = $("#choixEtab");
     const demande = new URLSearchParams(location.search).get("siren");
     siren = (actifs.find((e) => e.siren === demande) || actifs[0]).siren;
+    $("#lienCsv").href = q("/api/espace/demandes.csv");
+    $("#lienIcs").href = q("/api/espace/agenda.ics");
     if (actifs.length > 1) {
       choix.hidden = false;
       choix.innerHTML = actifs.map((e) => `<option value="${esc(e.siren)}"${e.siren === siren ? " selected" : ""}>${esc(e.nom || e.siren)}${e.ville ? " — " + esc(e.ville) : ""}</option>`).join("");
@@ -151,6 +153,23 @@
     </article>`;
   }
 
+  // Réponses types : quelques modèles fournis + ceux que l'artisan mémorise (gardés dans ce navigateur)
+  const MODELES = {
+    acceptee: ["C'est noté, je vous attends à la date prévue. Règlement sur place.", "D'accord ! Votre commande sera prête au retrait ; donnez simplement votre code de suivi.", "Accepté. Un acompte de 30 % vous sera demandé en boutique pour valider la commande."],
+    refusee: ["Désolé, nous sommes complets à cette date. Pouvez-vous nous proposer un autre jour ?", "Nous ne réalisons pas ce type de commande, mais merci de votre confiance."],
+    traitee: ["Commande retirée, merci et à bientôt !"]
+  };
+  const mesModeles = () => { try { return JSON.parse(localStorage.getItem("pv_modeles") || "{}"); } catch { return {}; } };
+  function memoriserModele(statut, texte) {
+    if (!texte) return; const m = mesModeles(); m[statut] = [texte, ...(m[statut] || []).filter((x) => x !== texte)].slice(0, 8);
+    try { localStorage.setItem("pv_modeles", JSON.stringify(m)); } catch { /* stockage indisponible */ }
+  }
+  const choixModeles = (statut) => { const liste = [...(mesModeles()[statut] || []), ...(MODELES[statut] || [])]; return liste.length ? `<div class="champ"><label>Réponse type (facultatif)</label><select data-modele><option value="">— Choisir un modèle —</option>${[...new Set(liste)].map((t) => `<option>${esc(t)}</option>`).join("")}</select></div>` : ""; };
+
+  $("#listeDemandes").addEventListener("change", (e) => {
+    const s = e.target.closest("[data-modele]"); if (!s || !s.value) return;
+    const ta = s.closest("form").querySelector("textarea"); ta.value = s.value; ta.dispatchEvent(new Event("input")); ta.focus();
+  });
   $("#listeDemandes").addEventListener("click", (e) => {
     const b = e.target.closest("[data-action]"); if (!b) return;
     const carte = b.closest(".dem"), id = Number(carte.dataset.id), zone = carte.querySelector(".dem__form"), a = b.dataset.action;
@@ -167,7 +186,9 @@
     } else {
       const lib = { acceptee: "Message au client (facultatif) — ex. « D'accord pour samedi 10 h, acompte sur place »", refusee: "Motif ou autre date proposée (facultatif)", traitee: "Note de clôture (facultatif)" }[a];
       zone.innerHTML = `<form class="panneau" style="margin-top:12px" data-form="reponse" data-statut="${a}">
+        ${choixModeles(a)}
         <div class="champ"><label for="r${id}">${esc(lib)}</label><textarea id="r${id}" name="reponse" maxlength="600"></textarea><small><span class="cpt">0</span>/600 caractères</small></div>
+        <div class="cases"><label><input type="checkbox" name="memoriser"> Mémoriser ce message comme réponse type</label></div>
         <div class="dem__actions"><button class="btn${a === "refusee" ? " btn--warn" : ""}" type="submit">${{ acceptee: "Confirmer l'acceptation", refusee: "Confirmer le refus", traitee: "Clôturer la demande" }[a]}</button><button class="btn btn--ghost" type="button" data-annuler>Annuler</button></div>
         <div class="retour" aria-live="polite"></div></form>`;
       const ta = zone.querySelector("textarea"); ta.addEventListener("input", () => { zone.querySelector(".cpt").textContent = ta.value.length; });
@@ -180,7 +201,10 @@
     const btn = f.querySelector("[type=submit]"); btn.disabled = true;
     let d;
     if (f.dataset.form === "devis") d = await api(q("/api/espace/demandes/devis"), { body: { id, montant: f.montant.value.trim().replace(",", "."), detail: f.detail.value.trim(), validite: f.validite.value } });
-    else d = await api(q("/api/espace/demandes/repondre"), { body: { id, statut: f.dataset.statut, reponse: f.reponse.value.trim() } });
+    else {
+      if (f.memoriser && f.memoriser.checked) memoriserModele(f.dataset.statut, f.reponse.value.trim());
+      d = await api(q("/api/espace/demandes/repondre"), { body: { id, statut: f.dataset.statut, reponse: f.reponse.value.trim() } });
+    }
     btn.disabled = false;
     if (!d.ok) { msg(out, "err", esc(d.error || "Erreur")); return; }
     chargerDemandes(); chargerTableau();
@@ -251,6 +275,15 @@
         <h3>Ce que les clients peuvent vous demander</h3>
         <div class="cases"><label><input type="checkbox" name="devis"${V.devis !== false ? " checked" : ""}> Demandes de devis</label><label><input type="checkbox" name="commandes"${V.commandes !== false ? " checked" : ""}> Commandes sur-mesure</label></div>
       </div>
+      <div class="panneau"><h2>Fermeture exceptionnelle</h2>
+        <p class="dem__meta" style="margin-bottom:10px">Congés, inventaire, travaux : un bandeau prévient vos clients sur votre page. Il disparaît tout seul après la date de fin. Les clients peuvent toujours vous écrire.</p>
+        <div class="grille2">
+          ${champ("ferme_du", "Fermé du", V.fermeture && V.fermeture.du, 'type="date"')}
+          ${champ("ferme_au", "Au (inclus)", V.fermeture && V.fermeture.au, 'type="date"')}
+        </div>
+        ${champ("ferme_msg", "Message (facultatif)", V.fermeture && V.fermeture.message, 'maxlength="160" placeholder="Réouverture le 6 janvier avec la galette des rois !"')}
+        <p><button class="linklike" type="button" data-sans-fermeture>Retirer la fermeture</button></p>
+      </div>
       <div class="panneau"><h2>Apparence</h2>
         ${champ("couverture", "Photo de couverture (adresse https)", V.couverture, 'type="url" placeholder="https://…"', "Une image large de votre boutique ou de vos produits. Sans photo, un fond de couleur est utilisé.")}
         <h3>Couleur de la page</h3>
@@ -266,6 +299,7 @@
       <div class="barre-enr"><span id="retourVitrine" aria-live="polite"></span><button class="btn" type="submit">Publier ma vitrine</button></div>`;
   }
   $("#formVitrine").addEventListener("click", (e) => {
+    if (e.target.closest("[data-sans-fermeture]")) { for (const k of ["ferme_du", "ferme_au", "ferme_msg"]) e.currentTarget.elements[k].value = ""; return; }
     const s = e.target.closest(".suppr"); if (s) { s.closest(".ligne-ed").remove(); return; }
     const a = e.target.closest("[data-ajout]"); if (!a) return;
     const cle = a.dataset.ajout, l = $(`[data-liste="${cle}"]`);
@@ -290,6 +324,8 @@
       });
     }
     v.videos = v.videos.map((x) => x.url).filter(Boolean);
+    const du = f.elements.ferme_du.value, au = f.elements.ferme_au.value;
+    v.fermeture = du && au ? { du, au, message: f.elements.ferme_msg.value.trim() } : null;
     return v;
   }
   $("#formVitrine").addEventListener("submit", async (e) => {
@@ -298,6 +334,8 @@
     const v = lireVitrine(e.target);
     const http = [v.site, v.couverture, ...Object.values(v.reseaux), ...v.photos.map((p) => p.url), ...v.liens.map((l) => l.url)].filter((x) => x && !/^https:\/\//i.test(x));
     if (http.length) { out.innerHTML = `<span class="msg msg--err" role="alert">Les adresses doivent commencer par https:// (${esc(http[0])}).</span>`; return; }
+    if (v.fermeture && v.fermeture.au < v.fermeture.du) { out.innerHTML = `<span class="msg msg--err" role="alert">La date de fin de fermeture précède la date de début.</span>`; return; }
+    if ((e.target.elements.ferme_du.value || e.target.elements.ferme_au.value) && !v.fermeture) { out.innerHTML = `<span class="msg msg--err" role="alert">Indiquez les deux dates de fermeture (ou retirez-la).</span>`; return; }
     btn.disabled = true; out.textContent = "Publication…";
     const d = await api(q("/api/espace/vitrine"), { body: { vitrine: v } });
     btn.disabled = false;

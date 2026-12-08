@@ -627,6 +627,7 @@
         <b>${esc(it.artisan)}</b> — ${esc(it.type || "demande")}<br>
         Date souhaitée : ${esc(dateFr(it.date_souhaitee))}${it.creneau ? " (" + esc(it.creneau) + ")" : ""}<br>
         État : <b>${esc(it.libelle)}</b>${it.reponse ? `<br>Message de l'artisan : « ${esc(it.reponse)} »` : ""}</div>
+        ${(it.statut === "acceptee" || it.statut === "traitee") && it.date_souhaitee >= today() ? `<p style="margin-top:10px"><a class="btn btn--sm" href="/api/rdv/ics?code=${encodeURIComponent(code)}" download>📅 Ajouter à mon agenda</a></p>` : ""}
         ${it.devis_statut ? `<div class="devis" style="margin-top:10px"><b>${esc({ propose: "Devis proposé", accepte: "Devis accepté", refuse: "Devis refusé" }[it.devis_statut] || "Devis")}</b> — <b class="m">${esc(Number(it.devis_montant).toLocaleString("fr-FR", { minimumFractionDigits: 2 }))} €</b>${it.devis_validite ? ` · valable jusqu'au ${esc(dateFr(it.devis_validite))}` : ""}<p style="white-space:pre-line;margin-top:6px">${esc(it.devis_detail || "")}</p>
           ${it.devis_statut === "propose" ? `<p class="modal__note">Pour accepter ou refuser ce devis, <a href="/connexion.html?retour=/compte.html">connectez-vous</a> puis ajoutez la demande à votre compte avec ce code. Règlement chez l'artisan uniquement.</p>` : ""}</div>` : ""}`;
     } catch (err) {
@@ -929,6 +930,7 @@
       const offres = (v.offres || []).slice(0, 3).map((o) => `<article class="vt-offre"><h3 style="font-size:16px">${esc(o.titre)}</h3>${o.description ? `<p>${esc(o.description)}</p>` : ""}${o.prix != null ? `<p class="vt-prix">${o.prix_barre != null ? `<s>${euro(o.prix_barre)}</s> ` : ""}<b>${euro(o.prix)}</b></p>` : ""}${o.jusquau ? `<p class="vt-fin">Jusqu'au ${esc(dateFr(o.jusquau))}</p>` : ""}</article>`).join("");
       const produits = (v.produits || []).slice(0, 6).map((p) => `<li><span>${esc(p.nom)}</span><b>${p.prix != null ? euro(p.prix) + (p.unite ? " / " + esc(p.unite) : "") : "sur demande"}</b></li>`).join("");
       box.innerHTML = `<div class="ap-panel ap-vitrine" style="margin-bottom:18px"><h3>La vitrine de l'établissement <span class="badge badge--pro" style="font-size:11px">tenue par l'établissement</span></h3>
+        ${v.fermeture ? `<p class="ferme" role="status">🚧 ${v.fermeture.en_cours ? "Fermé" : "Fermeture exceptionnelle"} du ${esc(dateFr(v.fermeture.du))} au ${esc(dateFr(v.fermeture.au))} inclus${v.fermeture.message ? " — " + esc(v.fermeture.message) : ""}</p>` : ""}
         ${v.accroche ? `<p style="font-size:17px;margin:6px 0">${esc(v.accroche)}</p>` : ""}
         ${v.horaires ? `<p class="modal__note">🕑 ${esc(v.horaires)}</p>` : ""}
         ${offres ? `<div class="vt-offres">${offres}</div>` : ""}

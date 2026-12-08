@@ -5,7 +5,7 @@
 // Un compte n'accède à un établissement qu'après vérification par l'équipe (SIRENE ne donne aucun email).
 import {
   json, clean, isEmail, isSiren, readJson, notify, rateLimited, tooMany, slug, siteUrl, today, isDate, addDays,
-  STATUTS_RDV, LIB_STATUT, SERVICES, REGIMES, sanitizeChamps
+  STATUTS_RDV, LIB_STATUT, SERVICES, REGIMES, sanitizeChamps, icsEvenement, icsCalendrier, reponseFichier, csv
 } from "./commun.js";
 
 const COOKIE = "__Host-pv_session";
@@ -167,6 +167,11 @@ const prix = (x) => { const n = Number(String(x ?? "").replace(",", ".")); retur
 export const RESEAUX = ["instagram", "facebook", "tiktok", "youtube", "linkedin", "x", "pinterest"];
 export const COULEURS = ["vert", "ocre", "bordeaux", "bleu", "ardoise"];
 const OFFRES = ["promo", "offre", "nouveaute", "evenement"];
+// Fermeture exceptionnelle (congés, inventaire…) : du … au … + message court, affichée tant qu'elle n'est pas passée.
+function fermeture(f) {
+  if (!f || typeof f !== "object" || !isDate(f.du) || !isDate(f.au) || f.au < f.du) return null;
+  return { du: f.du, au: f.au, message: clean(String(f.message || ""), 160) };
+}
 // Vidéo : YouTube, Vimeo ou Dailymotion (lecteur intégré, URL normalisée)
 export function video(u) {
   const v = https(u);
@@ -203,7 +208,8 @@ export function sanitizeVitrine(o) {
     specialites: arr("specialites", 8).map((s) => clean(String(s || ""), 40)).filter(Boolean),
     services: arr("services", 10).filter((x) => SERVICES.includes(x)),
     regimes: arr("regimes", 10).filter((x) => REGIMES.includes(x)),
-    devis: o.devis !== false, commandes: o.commandes !== false
+    devis: o.devis !== false, commandes: o.commandes !== false,
+    fermeture: fermeture(o.fermeture)
   };
   const rs = o.reseaux && typeof o.reseaux === "object" ? o.reseaux : {};
   for (const k of RESEAUX) { const v = https(rs[k], 200); if (v) out.reseaux[k] = v; }
@@ -214,6 +220,7 @@ export function vitrinePublique(v, etat) {
   if (!v) return null;
   const auj = today(), p = Object.assign({}, v);
   p.offres = (v.offres || []).filter((o) => !o.jusquau || o.jusquau >= auj);
+  p.fermeture = v.fermeture && v.fermeture.au >= auj ? Object.assign({}, v.fermeture, { en_cours: v.fermeture.du <= auj }) : null;
   if (etat === "limite") {
     Object.assign(p, { produits: [], offres: [], articles: [], videos: [], liens: [], photos: (v.photos || []).slice(0, 3), limitee: true });
   }
@@ -445,6 +452,24 @@ export async function routesComptes(request, env, url, ctx) {
       `Bonjour,\n\n${d.artisan} vous propose un devis pour votre demande ${d.code} :\n\n${detail}\n\nMontant : ${montant.toFixed(2).replace(".", ",")} € (valable jusqu'au ${validite.split("-").reverse().join("/")}).\nRéglé directement chez l'artisan : Providelly ne prend aucun paiement.\n\nConsulter : ${siteUrl(env, url)}/#suivi/${d.code}\n\nL'équipe Providelly`, d.email);
     return json({ ok: true });
   }
+  // Export des demandes (Excel) et agenda des rendez-vous acceptés (Google Agenda, Outlook, téléphone)
+  if (path === "/api/espace/demandes.csv" && M === "GET") {
+    const r = await env.DB.prepare(`SELECT ${CHAMPS_DEMANDE}, email, tel FROM demandes_rdv WHERE siren=? ORDER BY id DESC LIMIT 5000`).bind(siren).all();
+    const lignes = [["Code", "Reçue le", "Objet", "Date souhaitée", "Créneau", "Régime", "Besoin", "Statut", "Réponse", "Devis (€)", "Devis", "Email client", "Téléphone"]];
+    for (const d of r.results) lignes.push([d.code, d.cree_le, d.type, d.date_souhaitee, d.creneau, d.regime, d.besoin, LIB_STATUT[d.statut] || d.statut, d.reponse, d.devis_montant == null ? "" : String(d.devis_montant).replace(".", ","), d.devis_statut || "", d.email, d.tel]);
+    return reponseFichier(csv(lignes), "text/csv", `demandes-providelly-${siren}-${today()}.csv`);
+  }
+  if (path === "/api/espace/agenda.ics" && M === "GET") {
+    const r = await env.DB.prepare("SELECT id, code, type, date_souhaitee, creneau, besoin, regime, email, tel, devis_montant, devis_statut FROM demandes_rdv WHERE siren=? AND statut IN ('acceptee','traitee') AND date_souhaitee >= ? ORDER BY date_souhaitee LIMIT 500")
+      .bind(siren, addDays(today(), -60)).all();
+    const base = siteUrl(env, url);
+    const ev = r.results.filter((d) => isDate(d.date_souhaitee)).map((d) => icsEvenement({
+      uid: "rdv-" + d.id + "@providelly", date: d.date_souhaitee, creneau: d.creneau, titre: (d.type || "Rendez-vous").split(" (")[0] + " — " + d.code,
+      description: [d.besoin, d.regime ? "Régime : " + d.regime : "", "Client : " + (d.email || "") + (d.tel ? " · " + d.tel : ""), d.devis_statut === "accepte" ? "Devis accepté : " + d.devis_montant + " €" : ""].filter(Boolean).join("\n"),
+      url: base + "/artisan.html"
+    }));
+    return reponseFichier(icsCalendrier("Providelly — rendez-vous", ev), "text/calendar", "agenda-providelly.ics");
+  }
   if (path === "/api/espace/vitrine" && M === "GET") {
     return json({ ok: true, vitrine: await lireVitrine(env, siren, false) });
   }
@@ -553,6 +578,31 @@ export async function routesAdminComptes(request, env, url) {
     await env.DB.prepare("INSERT INTO abonnements (siren, formule, pro_jusquau, note) VALUES (?,?,?,?) ON CONFLICT(siren) DO UPDATE SET formule=excluded.formule, pro_jusquau=excluded.pro_jusquau, note=COALESCE(excluded.note, note), maj_le=datetime('now')")
       .bind(siren, b.formule, fin, clean(String(b.note || ""), 300) || null).run();
     return json({ ok: true, pro_jusquau: fin });
+  }
+  // Vue d'ensemble pour l'équipe : comptes, espaces, demandes, devis, vues, abonnements
+  if (path === "/api/admin/stats" && M === "GET") {
+    const un = async (sql, ...b) => (await env.DB.prepare(sql).bind(...b).first()) || {};
+    const [u, u30, ca, cat, d30, dv, vues, vit, pro, fav] = await Promise.all([
+      un("SELECT COUNT(*) AS n FROM utilisateurs"),
+      un("SELECT COUNT(*) AS n FROM utilisateurs WHERE cree_le >= datetime('now','-30 days')"),
+      un("SELECT COUNT(*) AS n FROM comptes_artisans WHERE statut='actif'"),
+      un("SELECT COUNT(*) AS n FROM comptes_artisans WHERE statut='en_attente'"),
+      un("SELECT COUNT(*) AS n, SUM(CASE WHEN statut IN ('acceptee','traitee') THEN 1 ELSE 0 END) AS abouties, SUM(CASE WHEN repondu_par='artisan' THEN 1 ELSE 0 END) AS par_artisan FROM demandes_rdv WHERE cree_le >= datetime('now','-30 days')"),
+      un("SELECT COUNT(*) AS n, SUM(CASE WHEN devis_statut='accepte' THEN 1 ELSE 0 END) AS acceptes, SUM(CASE WHEN devis_statut='accepte' THEN devis_montant ELSE 0 END) AS montant FROM demandes_rdv WHERE devis_statut IS NOT NULL"),
+      un("SELECT COALESCE(SUM(n),0) AS n, COUNT(DISTINCT siren) AS fiches FROM vues_fiches WHERE jour >= ?", addDays(today(), -29)),
+      un("SELECT COUNT(*) AS n, SUM(masquee) AS masquees FROM vitrines"),
+      un("SELECT COUNT(*) AS n FROM abonnements WHERE formule='pro' AND pro_jusquau >= ?", today()),
+      un("SELECT COUNT(*) AS n FROM favoris")
+    ]);
+    const parJour = await env.DB.prepare("SELECT substr(cree_le,1,10) AS jour, COUNT(*) AS n FROM demandes_rdv WHERE cree_le >= datetime('now','-30 days') GROUP BY jour ORDER BY jour").all();
+    const top = await env.DB.prepare("SELECT v.siren, a.nom, a.ville, SUM(v.n) AS n FROM vues_fiches v LEFT JOIN artisans_reels a ON a.siren=v.siren WHERE v.jour >= ? GROUP BY v.siren ORDER BY n DESC LIMIT 10").bind(addDays(today(), -29)).all();
+    return json({ ok: true, stats: {
+      utilisateurs: u.n || 0, utilisateurs_30j: u30.n || 0, espaces_actifs: ca.n || 0, espaces_a_verifier: cat.n || 0,
+      demandes_30j: d30.n || 0, abouties_30j: d30.abouties || 0, repondues_par_artisan_30j: d30.par_artisan || 0,
+      devis: dv.n || 0, devis_acceptes: dv.acceptes || 0, devis_montant_accepte: Math.round((dv.montant || 0) * 100) / 100,
+      vues_30j: vues.n || 0, fiches_vues_30j: vues.fiches || 0, vitrines: vit.n || 0, vitrines_masquees: vit.masquees || 0, pro_actifs: pro.n || 0, favoris: fav.n || 0,
+      demandes_par_jour: parJour.results, top_fiches: top.results
+    } });
   }
   if (path === "/api/admin/vitrines" && M === "GET") {
     const r = await env.DB.prepare("SELECT v.siren, v.masquee, v.maj_le, a.nom, a.ville, length(v.contenu) AS taille FROM vitrines v LEFT JOIN artisans_reels a ON a.siren=v.siren ORDER BY v.maj_le DESC LIMIT 300").all();

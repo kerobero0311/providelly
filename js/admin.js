@@ -41,7 +41,8 @@
     cache.messagerie = c.items || [];
     // Comptes, abonnements, vitrines : tolérant si la migration 0003 n'est pas encore appliquée.
     const sur = (path) => api(path).catch((e) => { if (e.message === "401") throw e; return { items: [] }; });
-    const [co, ab, vi] = await Promise.all([sur("/api/admin/comptes"), sur("/api/admin/abonnements"), sur("/api/admin/vitrines")]);
+    const [co, ab, vi, st] = await Promise.all([sur("/api/admin/comptes"), sur("/api/admin/abonnements"), sur("/api/admin/vitrines"), sur("/api/admin/stats")]);
+    cache.stats = st.stats || null;
     cache.comptes = co.items || []; nbUtilisateurs = co.utilisateurs || 0;
     cache.abonnements = ab.items || []; regles = ab.regles || null;
     cache.vitrines = vi.items || [];
@@ -130,6 +131,7 @@
     if (current === "comptes") { renderComptes(wrap, rows); return; }
     if (current === "abonnements") { renderAbonnements(wrap, rows); return; }
     if (current === "vitrines") { renderVitrines(wrap, rows); return; }
+    if (current === "stats") { renderStats(wrap, cache.stats); return; }
     if (!rows.length) { wrap.innerHTML = `<p class="muted">Aucune entrée pour l'instant.</p>`; return; }
     let html = "<table class='data'><thead><tr>";
     if (current === "demandes") {
@@ -190,6 +192,28 @@
     a.download = "providelly-" + current + ".csv";
     a.click();
     URL.revokeObjectURL(a.href);
+  }
+
+  // ---------- Statistiques (30 derniers jours, sans donnée personnelle) ----------
+  function renderStats(wrap, S) {
+    if (!S) { wrap.innerHTML = `<p class="muted">Statistiques indisponibles.</p>`; return; }
+    const box = (v, t) => `<div class="kpi-box"><b>${esc(String(v))}</b><span>${esc(t)}</span></div>`;
+    const jours = []; for (let i = 29; i >= 0; i--) jours.push(new Date(Date.now() - i * 864e5).toISOString().slice(0, 10));
+    const pj = {}; (S.demandes_par_jour || []).forEach((r) => { pj[r.jour] = r.n; });
+    const max = Math.max(1, ...jours.map((j) => pj[j] || 0));
+    const barres = jours.map((j) => `<div title="${j.split("-").reverse().join("/")} : ${pj[j] || 0}" style="flex:1;background:var(--green);border-radius:3px 3px 0 0;min-height:2px;height:${Math.round(100 * (pj[j] || 0) / max)}%"></div>`).join("");
+    const euroFr = (n) => Number(n || 0).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+    wrap.innerHTML = `<div class="kpis">
+        ${box(S.utilisateurs, "comptes (dont " + S.utilisateurs_30j + " en 30 j)")}${box(S.espaces_actifs, "espaces artisan actifs")}${box(S.espaces_a_verifier, "espaces à vérifier")}
+        ${box(S.demandes_30j, "demandes (30 j)")}${box(S.abouties_30j, "demandes abouties (30 j)")}${box(S.repondues_par_artisan_30j, "réponses directes d'artisans (30 j)")}
+        ${box(S.devis_acceptes + " / " + S.devis, "devis acceptés / proposés")}${box(euroFr(S.devis_montant_accepte), "montant des devis acceptés")}
+        ${box(S.vues_30j, "visites de fiches (30 j, " + S.fiches_vues_30j + " fiches)")}${box(S.vitrines + (S.vitrines_masquees ? " (" + S.vitrines_masquees + " masquées)" : ""), "vitrines publiées")}
+        ${box(S.pro_actifs, "abonnements Pro en cours")}${box(S.favoris, "favoris enregistrés")}
+      </div>
+      <h3 style="margin:18px 0 8px">Demandes par jour (30 j)</h3>
+      <div role="img" aria-label="Demandes par jour sur 30 jours" style="display:flex;align-items:flex-end;gap:3px;height:120px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px">${barres}</div>
+      <h3 style="margin:18px 0 8px">Fiches les plus visitées (30 j)</h3>
+      ${(S.top_fiches || []).length ? `<table class="data"><thead><tr><th>Établissement</th><th>Ville</th><th>Visites</th></tr></thead><tbody>${S.top_fiches.map((r) => `<tr><td><a href="/etablissement/${esc(r.siren)}" target="_blank" rel="noopener">${esc(r.nom || r.siren)}</a></td><td>${esc(r.ville || "")}</td><td>${r.n}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">Aucune visite enregistrée pour l'instant.</p>`}`;
   }
 
   function tab(name) {

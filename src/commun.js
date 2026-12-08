@@ -94,3 +94,38 @@ export function sanitizeChamps(obj) {
   }
   return Object.keys(out).length ? out : null;
 }
+
+// ---------- agenda (.ics) et export CSV ----------
+// Plages horaires indicatives par créneau ; « Indifférent » ou vide = journée entière.
+const PLAGES = { "Matin": ["090000", "120000"], "Midi": ["120000", "140000"], "Après-midi": ["140000", "180000"], "Soir": ["180000", "200000"] };
+const icsTexte = (s) => String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+// Lignes de 75 octets au plus (RFC 5545), repliées par « CRLF + espace ».
+function icsPlier(l) {
+  const out = []; let cur = "", n = 0;
+  for (const ch of l) { const b = new TextEncoder().encode(ch).length; if (n + b > 73) { out.push(cur); cur = " "; n = 1; } cur += ch; n += b; }
+  out.push(cur); return out.join("\r\n");
+}
+export function icsEvenement({ uid, date, creneau, titre, description, lieu, url }) {
+  const d = String(date || "").replace(/-/g, "");
+  const p = PLAGES[creneau];
+  const lendemain = isDate(date) ? addDays(date, 1).replace(/-/g, "") : d;
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+  return [
+    "BEGIN:VEVENT", "UID:" + uid, "DTSTAMP:" + stamp,
+    p ? "DTSTART:" + d + "T" + p[0] : "DTSTART;VALUE=DATE:" + d,
+    p ? "DTEND:" + d + "T" + p[1] : "DTEND;VALUE=DATE:" + lendemain,
+    "SUMMARY:" + icsTexte(titre), description ? "DESCRIPTION:" + icsTexte(description) : "", lieu ? "LOCATION:" + icsTexte(lieu) : "", url ? "URL:" + url : "",
+    "END:VEVENT"
+  ].filter(Boolean).map(icsPlier).join("\r\n");
+}
+export function icsCalendrier(nom, evenements) {
+  const corps = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Providelly//Agenda//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", icsPlier("X-WR-CALNAME:" + icsTexte(nom)), ...evenements, "END:VCALENDAR"].join("\r\n") + "\r\n";
+  return corps;
+}
+export const reponseFichier = (corps, type, nom) => new Response(corps, { headers: {
+  "content-type": type + "; charset=utf-8", "content-disposition": `attachment; filename="${nom}"`, "cache-control": "no-store", "x-content-type-options": "nosniff" } });
+// CSV pour Excel (point-virgule, BOM UTF-8) ; neutralise les formules (=, +, -, @) contre l'injection CSV.
+export function csv(lignes) {
+  const cellule = (v) => { let s = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  return "\uFEFF" + lignes.map((l) => l.map(cellule).join(";")).join("\r\n") + "\r\n";
+}
