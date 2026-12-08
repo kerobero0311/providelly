@@ -10,7 +10,7 @@ Chaque session prend **le premier lot non coché**, le réalise, coche la case, 
 - **Publication** : voir la ligne « Publication autorisée » ci-dessous. Tant qu'elle vaut `non`, on commit en local seulement :
   ni `git push`, ni `wrangler deploy`, ni `wrangler d1 execute --remote`.
 - Jamais de suppression de données D1, jamais de secrets dans le dépôt, jamais de `push --force`.
-- Le dépôt GitHub `kerobero0311/terroir-direct` est **public** : ne pas y ajouter de nouvelles données personnelles (noms d'étudiants, emails, téléphones).
+- Le dépôt GitHub `kerobero0311/providelly` (ex-`terroir-direct`) est **public** : ne pas y ajouter de nouvelles données personnelles (noms d'étudiants, emails, téléphones).
 
 **Publication autorisée : oui** (accord du propriétaire le 02/12/2026 ; migration 0002 appliquée en ligne, docs/ppi gardés dans le dépôt)
 
