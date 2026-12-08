@@ -27,7 +27,7 @@ test("robots.txt : admin et API exclues, sitemap déclaré", () => {
 });
 
 test("sitemap.xml : page d'accueil canonique, dates au format AAAA-MM-JJ", () => {
-  const sm = lire("sitemap.xml");
+  const sm = lire("sitemap-pages.xml");
   assert.match(sm, /^<\?xml version="1.0" encoding="UTF-8"\?>/);
   assert.ok(sm.includes(`<loc>${canonical}</loc>`));
   for (const d of sm.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)) assert.match(d[1], /^\d{4}-\d{2}-\d{2}$/);

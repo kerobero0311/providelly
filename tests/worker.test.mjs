@@ -131,6 +131,7 @@ test("migration 0002 : l'ancienne base accepte le nouveau parcours sans perte", 
   const db = makeDB("./fixtures-schema-v1.sql");
   db.raw.exec("INSERT INTO demandes_rdv (artisan, email) VALUES ('Ancienne', 'a@b.fr')");
   db.raw.exec((await import("node:fs")).readFileSync(new URL("../migrations/0002_suivi_rdv.sql", import.meta.url), "utf8"));
+  db.raw.exec((await import("node:fs")).readFileSync(new URL("../migrations/0003_comptes_espaces.sql", import.meta.url), "utf8"));
   const env = envWith(db);
   const r = await call(env, "/api/rdv", { method: "POST", body: RDV() });
   assert.equal(r.status, 200);

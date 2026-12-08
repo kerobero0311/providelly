@@ -1,43 +1,11 @@
 // Providelly — Worker : API (D1) + service des fichiers statiques.
-// Réponses de l'API jamais mises en cache (suivi, admin) et jamais réinterprétées par le navigateur.
-const json = (data, status = 200) =>
-  new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
-
-const isEmail = (s) => typeof s === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) && s.length <= 160;
-const clean = (s, max = 400) => (typeof s === "string" ? s.trim().slice(0, max) : "");
-const isSiren = (s) => /^\d{9}$/.test(s);
+import { SERVICES, REGIMES, QUALITE, isAgrement, CRENEAUX, sanitizeChamps, json, isEmail, clean, isSiren, safeEq, readJson, notify, rateLimited, tooMany, noConsent, STATUTS_RDV, LIB_STATUT, siteUrl } from "./commun.js";
+import { routesComptes, routesAdminComptes, utilisateurCourant, prevenirArtisan, repondreDemande } from "./comptes.js";
+import { routesSeo } from "./seo.js";
+export { sanitizeChamps, STATUTS_RDV, SERVICES, REGIMES, QUALITE, isAgrement, CRENEAUX };
 const ALIMCONFIANCE = "https://dgal.opendatasoft.com/api/explore/v2.1/catalog/datasets/export_alimconfiance/records";
 
-// Vocabulaires contrôlés (fiche artisan complétée par l'établissement)
-export const SERVICES = ["Sur place", "Click & collect", "Livraison", "À domicile", "Événementiel", "Accessible PMR"];
-export const REGIMES = ["Bio", "Sans gluten", "Végétarien", "Végan", "Halal", "Casher"];
-// Signes de qualité DÉCLARÉS par l'établissement (affichés comme tels, après validation de l'équipe)
-export const QUALITE = ["Label Rouge", "AOP / AOC", "IGP", "Bio (certifié)", "Artisan (qualité artisanale)", "Maître artisan", "Meilleur Ouvrier de France", "Boulanger (appellation)", "Fait maison"];
-// Numéro d'agrément sanitaire européen : FR 60.057.001 CE (séparateurs souples)
-export const isAgrement = (s) => /^FR[ .-]?\d{2}[ .-]?\d{3}[ .-]?\d{3}[ .-]?CE$/i.test(s);
-export const CRENEAUX = ["Matin", "Midi", "Après-midi", "Soir", "Indifférent"];
-export const STATUTS_RDV = ["nouvelle", "acceptee", "refusee", "traitee"];
 
-const CHAMPS_TEXTE = { photo: 400, description: 600, tel: 30, site: 200, horaires: 200, adresse: 200, specialite: 200, disponibilites: 300, email: 160, agrement: 24 };
-export function sanitizeChamps(obj) {
-  if (!obj || typeof obj !== "object") return null;
-  const out = {};
-  for (const k of Object.keys(CHAMPS_TEXTE)) {
-    if (obj[k] == null) continue;
-    const v = clean(String(obj[k]), CHAMPS_TEXTE[k]);
-    if (!v) continue;
-    if (k === "photo" && !/^https?:\/\//i.test(v)) continue; // URL http(s) uniquement
-    if (k === "email" && !isEmail(v)) continue;
-    if (k === "agrement" && !isAgrement(v)) continue;
-    out[k] = v;
-  }
-  for (const [k, vocab] of [["services", SERVICES], ["regimes", REGIMES], ["qualite", QUALITE]]) {
-    if (!Array.isArray(obj[k])) continue;
-    const vals = obj[k].filter((x) => vocab.includes(x));
-    if (vals.length) out[k] = [...new Set(vals)];
-  }
-  return Object.keys(out).length ? out : null;
-}
 
 // Code de suivi lisible (sans caractères ambigus) : TD-XXXX-XXXX
 const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -56,57 +24,22 @@ export function dateOk(s, now = Date.now()) {
   return t >= now - 36 * 3600e3 && t <= now + 366 * 24 * 3600e3;
 }
 
-function safeEq(a, b) {
-  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
-  let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return r === 0;
-}
-
-async function readJson(request) {
-  try {
-    const ct = request.headers.get("content-type") || "";
-    if (!ct.includes("application/json")) return null;
-    const txt = await request.text();
-    if (txt.length > 8000) return null;
-    return JSON.parse(txt);
-  } catch { return null; }
-}
-
-// Email (Resend) — actif seulement si RESEND_API_KEY est configuré. `to` par défaut : l'équipe (NOTIFY_EMAIL).
-async function notify(env, subject, text, to) {
-  const dest = to || env.NOTIFY_EMAIL;
-  if (!env.RESEND_API_KEY || !dest) return;
-  try {
-    await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { "authorization": "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
-      body: JSON.stringify({ from: env.NOTIFY_FROM || "Providelly <onboarding@resend.dev>", to: dest, subject, text })
-    });
-  } catch { /* non bloquant */ }
-}
-
-// Anti-spam : limite par IP et par minute (non bloquant si la base est indisponible).
-async function rateLimited(env, request, bucket, limit) {
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const minute = Math.floor(Date.now() / 60000);
-  const key = bucket + ":" + ip + ":" + minute;
-  try {
-    const row = await env.DB.prepare("SELECT n FROM ratelimit WHERE k=?").bind(key).first();
-    if (row && row.n >= limit) return true;
-    await env.DB.prepare("INSERT INTO ratelimit (k,n,minute) VALUES (?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1").bind(key, minute).run();
-    if (Math.random() < 0.02) { try { await env.DB.prepare("DELETE FROM ratelimit WHERE minute < ?").bind(minute - 5).run(); } catch (e) { /* ignore */ } }
-    return false;
-  } catch (e) { return false; }
-}
-const tooMany = () => json({ ok: false, error: "Trop de requêtes — réessayez dans une minute." }, 429);
-const noConsent = () => json({ ok: false, error: "Merci d'accepter l'utilisation de vos données pour traiter la demande." }, 400);
-
-const LIB_STATUT = { nouvelle: "en attente de réponse", acceptee: "acceptée par l'artisan", refusee: "déclinée par l'artisan", traitee: "clôturée" };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
+
+    // Comptes (Google, Microsoft, lien email), espaces particulier et artisan, vitrines
+    if (path.startsWith("/auth/") || path.startsWith("/api/compte/") || path.startsWith("/api/espace/") || path === "/api/vitrine" || path === "/api/vue") {
+      try { const r = await routesComptes(request, env, url, ctx); if (r) return r; }
+      catch (e) { return json({ ok: false, error: "Erreur serveur." }, 500); }
+    }
+    // Pages d'établissement indexables, sitemaps, QR codes, supports imprimables, fichiers de vérification
+    if (!path.startsWith("/api/")) {
+      try { const r = await routesSeo(request, env, url); if (r) return r; }
+      catch (e) { return new Response("Erreur serveur.", { status: 500 }); }
+    }
 
     if (path.startsWith("/api/")) {
       try {
@@ -128,9 +61,11 @@ export default {
           if (besoin.length < 10) return json({ ok: false, error: "Décrivez votre besoin en quelques mots (10 caractères minimum)." }, 400);
           if (b.consent !== true) return noConsent();
           const code = genCode();
+          const moi = await utilisateurCourant(env, request); // client connecté : la demande rejoint son espace
           const r = await env.DB.prepare(
-            "INSERT INTO demandes_rdv (artisan, siren, type, regime, date_souhaitee, creneau, email, tel, besoin, code, consentement) VALUES (?,?,?,?,?,?,?,?,?,?,1)"
-          ).bind(artisan, siren || null, clean(b.type, 80), clean(b.regime, 80), date, creneau || null, email, tel || null, besoin, code).run();
+            "INSERT INTO demandes_rdv (artisan, siren, type, regime, date_souhaitee, creneau, email, tel, besoin, code, consentement, utilisateur_id) VALUES (?,?,?,?,?,?,?,?,?,?,1,?)"
+          ).bind(artisan, siren || null, clean(b.type, 80), clean(b.regime, 80), date, creneau || null, email, tel || null, besoin, code, moi ? moi.id : null).run();
+          if (ctx) ctx.waitUntil(prevenirArtisan(env, siteUrl(env, url), siren, artisan, clean(b.type, 80)));
           await notify(env, "Nouvelle demande de RDV — " + artisan,
             `Artisan : ${artisan}${siren ? " (SIREN " + siren + ")" : ""}\nCode : ${code}\nType : ${clean(b.type, 80)}\nDate : ${date} ${creneau}\nBesoin : ${besoin}`);
           return json({ ok: true, id: r.meta.last_row_id, code });
@@ -141,7 +76,7 @@ export default {
           if (await rateLimited(env, request, "suivi", 30)) return tooMany();
           const code = clean(url.searchParams.get("code") || "", 12).toUpperCase();
           if (!isCode(code)) return json({ ok: false, error: "Code de suivi invalide (format TD-XXXX-XXXX)." }, 400);
-          const r = await env.DB.prepare("SELECT artisan, type, date_souhaitee, creneau, statut, reponse, cree_le, maj_le FROM demandes_rdv WHERE code=?").bind(code).first();
+          const r = await env.DB.prepare("SELECT artisan, siren, type, date_souhaitee, creneau, statut, reponse, devis_montant, devis_detail, devis_validite, devis_statut, cree_le, maj_le FROM demandes_rdv WHERE code=?").bind(code).first();
           if (!r) return json({ ok: true, found: false });
           return json({ ok: true, found: true, item: Object.assign({}, r, { libelle: LIB_STATUT[r.statut] || r.statut }) });
         }
@@ -314,6 +249,7 @@ export default {
           if (!env.ADMIN_TOKEN || !safeEq(token, env.ADMIN_TOKEN)) {
             return json({ ok: false, error: "Non autorisé." }, 401);
           }
+          { const r = await routesAdminComptes(request, env, url); if (r) return r; }
           if (path === "/api/admin/demandes" && request.method === "GET") {
             const r = await env.DB.prepare("SELECT * FROM demandes_rdv ORDER BY id DESC LIMIT 200").all();
             return json({ ok: true, items: r.results });
@@ -388,15 +324,8 @@ export default {
               if (table === "demandes_rdv") {
                 if (!STATUTS_RDV.includes(statut)) return json({ ok: false, error: "Statut invalide." }, 400);
                 const reponse = clean(b.reponse, 600);
-                await env.DB.prepare("UPDATE demandes_rdv SET statut=?, reponse=COALESCE(NULLIF(?, ''), reponse), maj_le=datetime('now') WHERE id=?").bind(statut, reponse, id).run();
-                // Prévenir le client de la réponse de l'artisan (si l'email est configuré)
-                if (statut === "acceptee" || statut === "refusee") {
-                  const d = await env.DB.prepare("SELECT artisan, email, code, date_souhaitee FROM demandes_rdv WHERE id=?").bind(id).first();
-                  if (d && d.email) {
-                    await notify(env, "Votre demande auprès de " + d.artisan + " : " + LIB_STATUT[statut],
-                      `Bonjour,\n\nVotre demande ${d.code || ""} du ${d.date_souhaitee || ""} auprès de ${d.artisan} a été ${LIB_STATUT[statut]}.\n${reponse ? ("\nMessage : " + reponse + "\n") : ""}\nSuivi : ${url.origin}/#suivi\n\nL'équipe Providelly`, d.email);
-                  }
-                }
+                const ok = await repondreDemande(env, siteUrl(env, url), id, statut, reponse, "admin", null);
+                if (!ok) return json({ ok: false, error: "Introuvable." }, 404);
                 return json({ ok: true });
               }
               if (!["nouvelle", "traitee"].includes(statut)) return json({ ok: false, error: "Statut invalide." }, 400);
