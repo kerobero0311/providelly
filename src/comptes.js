@@ -280,7 +280,7 @@ export async function prevenirArtisan(env, origin, siren, artisan, type) {
 const NB_MESSAGES = (lecteur) => `(SELECT COUNT(*) FROM messages_demandes m WHERE m.demande_id=demandes_rdv.id) AS nb_messages, (SELECT COUNT(*) FROM messages_demandes m WHERE m.demande_id=demandes_rdv.id AND m.auteur<>'${lecteur}' AND m.lu_le IS NULL) AS non_lus`;
 export async function filMessages(env, demandeId, lecteur) {
   const r = await env.DB.prepare("SELECT id, auteur, texte, cree_le FROM messages_demandes WHERE demande_id=? ORDER BY id LIMIT 200").bind(demandeId).all();
-  await env.DB.prepare("UPDATE messages_demandes SET lu_le=datetime('now') WHERE demande_id=? AND auteur<>? AND lu_le IS NULL").bind(demandeId, lecteur).run();
+  if (lecteur !== "equipe") await env.DB.prepare("UPDATE messages_demandes SET lu_le=datetime('now') WHERE demande_id=? AND auteur<>? AND lu_le IS NULL").bind(demandeId, lecteur).run();
   return r.results;
 }
 // d : { id, code, artisan, siren, email, cree_le } ; renvoie un message d'erreur ou null.
@@ -301,6 +301,23 @@ export async function ajouterMessage(env, origin, d, auteur, texteBrut) {
     }
   } catch { /* non bloquant */ }
   return null;
+}
+
+// ---------- offres du moment (accueil) : vitrines visibles, offres non expirées ----------
+export async function offresDuMoment(env, departement) {
+  const r = await env.DB.prepare("SELECT v.siren, v.contenu, a.nom, a.metier, a.ville, a.departement FROM vitrines v JOIN artisans_reels a ON a.siren=v.siren WHERE v.masquee=0" + (departement ? " AND a.departement=?" : "") + " ORDER BY v.maj_le DESC LIMIT 300")
+    .bind(...(departement ? [departement] : [])).all();
+  const auj = today(), out = [];
+  for (const row of r.results) {
+    let v; try { v = JSON.parse(row.contenu); } catch { continue; }
+    const offres = (v.offres || []).filter((o) => !o.jusquau || o.jusquau >= auj);
+    if (!offres.length) continue;
+    if ((await etatAbonnement(env, row.siren, false)).etat === "limite") continue; // vitrine réduite : offres masquées
+    for (const o of offres) out.push({ siren: row.siren, nom: row.nom, metier: row.metier, ville: row.ville, page: "/etablissement/" + row.siren + "-" + slug(row.nom), couleur: v.couleur || "vert", ...o });
+    if (out.length >= 60) break;
+  }
+  out.sort((x, y) => (x.jusquau || "9999") < (y.jusquau || "9999") ? -1 : 1); // celles qui finissent bientôt d'abord
+  return out.slice(0, 24);
 }
 
 const CHAMPS_DEMANDE = "id, artisan, siren, type, regime, date_souhaitee, creneau, besoin, code, statut, reponse, repondu_par, devis_montant, devis_detail, devis_validite, devis_statut, cree_le, maj_le";
@@ -411,6 +428,21 @@ export async function routesComptes(request, env, url, ctx) {
     const c = d.siren && await env.DB.prepare("SELECT u.email FROM comptes_artisans c JOIN utilisateurs u ON u.id=c.utilisateur_id WHERE c.siren=? AND c.statut='actif'").bind(d.siren).first();
     await notify(env, "Devis " + (decision === "accepte" ? "accepté" : "refusé") + " — " + d.code, `Le client a ${decision === "accepte" ? "accepté" : "refusé"} le devis de la demande ${d.code}.\nEspace : ${siteUrl(env, url)}/artisan.html`, c && c.email);
     return json({ ok: true });
+  }
+  // Actus de mes artisans favoris : offres en cours et actualités récentes de leurs vitrines
+  if (path === "/api/compte/actus" && M === "GET") {
+    const f = await env.DB.prepare("SELECT f.siren, a.nom, a.ville FROM favoris f JOIN artisans_reels a ON a.siren=f.siren WHERE f.utilisateur_id=? LIMIT 100").bind(u.id).all();
+    const items = [], limite = addDays(today(), -60);
+    for (const x of f.results) {
+      const v = await lireVitrine(env, x.siren);
+      if (!v) continue;
+      const page = "/etablissement/" + x.siren + "-" + slug(x.nom);
+      for (const o of v.offres || []) items.push({ genre: "offre", nom: x.nom, ville: x.ville, page, titre: o.titre, texte: o.description, prix: o.prix, prix_barre: o.prix_barre, date: o.jusquau || "", type: o.type });
+      for (const a of v.articles || []) if (a.date >= limite) items.push({ genre: "article", nom: x.nom, ville: x.ville, page, titre: a.titre, texte: a.texte.slice(0, 300), date: a.date });
+      if (v.fermeture) items.push({ genre: "fermeture", nom: x.nom, ville: x.ville, page, titre: "Fermeture exceptionnelle", texte: v.fermeture.message || "", date: v.fermeture.du, au: v.fermeture.au });
+    }
+    items.sort((a, b) => (a.genre === "article" ? b.date.localeCompare(a.date) : 0) || (a.genre < b.genre ? -1 : 1));
+    return json({ ok: true, items: items.slice(0, 60), favoris: f.results.length });
   }
   if (path === "/api/compte/favoris" && M === "GET") {
     const r = await env.DB.prepare("SELECT f.siren, a.nom, a.metier, a.ville FROM favoris f LEFT JOIN artisans_reels a ON a.siren=f.siren WHERE f.utilisateur_id=? ORDER BY f.cree_le DESC LIMIT 200").bind(u.id).all();
@@ -637,6 +669,15 @@ export async function routesAdminComptes(request, env, url) {
     return json({ ok: true, pro_jusquau: fin });
   }
   // Vue d'ensemble pour l'équipe : comptes, espaces, demandes, devis, vues, abonnements
+  // L'équipe lit le fil d'une demande et peut y écrire (transmission pendant la phase pilote, artisans sans espace)
+  if (path === "/api/admin/messages" && (M === "GET" || M === "POST")) {
+    const b = M === "POST" ? await readJson(request) : null;
+    const id = Number(M === "POST" ? b && b.id : url.searchParams.get("id"));
+    const d = Number.isInteger(id) && await env.DB.prepare("SELECT id, code, artisan, siren, email, cree_le FROM demandes_rdv WHERE id=?").bind(id).first();
+    if (!d) return json({ ok: false, error: "Demande introuvable." }, 404);
+    if (M === "POST") { const err = await ajouterMessage(env, siteUrl(env, url), d, "equipe", b.texte); if (err) return json({ ok: false, error: err }, 400); }
+    return json({ ok: true, items: await filMessages(env, d.id, "equipe") });
+  }
   if (path === "/api/admin/stats" && M === "GET") {
     const un = async (sql, ...b) => (await env.DB.prepare(sql).bind(...b).first()) || {};
     const [u, u30, ca, cat, d30, dv, vues, vit, pro, fav] = await Promise.all([

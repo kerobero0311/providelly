@@ -1,6 +1,6 @@
 // Providelly — Worker : API (D1) + service des fichiers statiques.
 import { SERVICES, REGIMES, QUALITE, isAgrement, CRENEAUX, sanitizeChamps, json, isEmail, clean, isSiren, safeEq, readJson, notify, rateLimited, tooMany, noConsent, STATUTS_RDV, LIB_STATUT, siteUrl, icsEvenement, icsCalendrier, reponseFichier } from "./commun.js";
-import { routesComptes, routesAdminComptes, utilisateurCourant, prevenirArtisan, repondreDemande, filMessages, ajouterMessage } from "./comptes.js";
+import { routesComptes, routesAdminComptes, utilisateurCourant, prevenirArtisan, repondreDemande, filMessages, ajouterMessage, offresDuMoment } from "./comptes.js";
 import { routesSeo } from "./seo.js";
 export { sanitizeChamps, STATUTS_RDV, SERVICES, REGIMES, QUALITE, isAgrement, CRENEAUX };
 const ALIMCONFIANCE = "https://dgal.opendatasoft.com/api/explore/v2.1/catalog/datasets/export_alimconfiance/records";
@@ -79,6 +79,28 @@ export default {
           const r = await env.DB.prepare("SELECT artisan, siren, type, date_souhaitee, creneau, statut, reponse, devis_montant, devis_detail, devis_validite, devis_statut, cree_le, maj_le FROM demandes_rdv WHERE code=?").bind(code).first();
           if (!r) return json({ ok: true, found: false });
           return json({ ok: true, found: true, item: Object.assign({}, r, { libelle: LIB_STATUT[r.statut] || r.statut }) });
+        }
+
+        // Offres du moment publiées par les établissements (accueil), filtrables par département
+        if (path === "/api/offres" && request.method === "GET") {
+          const dep = clean(url.searchParams.get("departement") || "", 3);
+          return json({ ok: true, items: await offresDuMoment(env, /^(\d{2,3}|2[AB])$/.test(dep) ? dep : "") }, 200, { "cache-control": "public, max-age=60" });
+        }
+
+        // Le client annule sa demande avec son code (avant la date, si elle n'est ni déclinée ni clôturée)
+        if (path === "/api/rdv/annuler" && request.method === "POST") {
+          const o = request.headers.get("origin"); if (!o || o !== url.origin) return json({ ok: false, error: "Origine refusée." }, 403);
+          if (await rateLimited(env, request, "annul", 10)) return tooMany();
+          const b = await readJson(request);
+          const code = clean(String((b && b.code) || ""), 12).toUpperCase();
+          if (!isCode(code)) return json({ ok: false, error: "Code de suivi invalide." }, 400);
+          const d = await env.DB.prepare("SELECT id, code, artisan, siren, email, statut, date_souhaitee, devis_statut, cree_le FROM demandes_rdv WHERE code=?").bind(code).first();
+          if (!d) return json({ ok: false, error: "Aucune demande avec ce code." }, 404);
+          if (!["nouvelle", "acceptee"].includes(d.statut)) return json({ ok: false, error: "Cette demande ne peut plus être annulée." }, 409);
+          await env.DB.prepare("UPDATE demandes_rdv SET statut='annulee', devis_statut=CASE WHEN devis_statut='propose' THEN 'refuse' ELSE devis_statut END, maj_le=datetime('now') WHERE id=?").bind(d.id).run();
+          const motif = clean(String((b && b.motif) || ""), 300);
+          await ajouterMessage(env, siteUrl(env, url), d, "client", "❌ Demande annulée par le client." + (motif ? " Motif : " + motif : ""));
+          return json({ ok: true });
         }
 
         // Fil de messages d'une demande, côté client : le code de suivi sert de clé (comme pour le suivi).

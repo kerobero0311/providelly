@@ -4,7 +4,7 @@
 // /qr.svg?u=/chemin : QR code aux couleurs de Providelly. /supports/<siren>?format=… : affiche, flyer, vitrine à imprimer.
 // Fichiers de vérification : Google Search Console, Bing Webmaster Tools, clé IndexNow (variables d'environnement).
 import qrcode from "qrcode-generator";
-import { esc, slug, siteUrl, isSiren, today } from "./commun.js";
+import { esc, slug, siteUrl, isSiren, today, rateLimited } from "./commun.js";
 import { lireVitrine } from "./comptes.js";
 import { supportGeneral, FORMATS, PUBLICS } from "./supports.js";
 
@@ -68,6 +68,21 @@ export const OUVERTURE_JS = `function pvOuverture(h,fe){if(!h)return null;var p=
 function tableHoraires(h, note, fe) {
   return `<div class="vt-horaires"><h2 class="vt-h">Horaires</h2><p class="ouvert" id="pvOuvert" hidden></p><table><tbody>${Object.keys(NOMS_JOURS).map((j) => `<tr data-j="${j}"><th>${NOMS_JOURS[j]}</th><td>${(h[j] || []).length ? h[j].map(([o, f]) => heureFr(o) + " – " + heureFr(f)).join("<br>") : "Fermé"}</td></tr>`).join("")}</tbody></table>${note ? `<p class="muted" style="margin-top:6px">${esc(note)}</p>` : ""}</div>
 <script>(function(){${OUVERTURE_JS};var r=pvOuverture(${JSON.stringify(h).replace(/</g, "\\u003c")},${JSON.stringify(fe || null).replace(/</g, "\\u003c")});var e=document.getElementById("pvOuvert");if(r&&e){e.textContent=r.t;e.className="ouvert"+(r.o?" ouvert--oui":"");e.hidden=false}})();</script>`;
+}
+
+function pageDevis(base, d) {
+  const etat = { propose: "Proposé — en attente de votre réponse", accepte: "Accepté par le client", refuse: "Refusé" }[d.devis_statut] || "";
+  const ttc = Number(d.devis_montant);
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Devis ${esc(d.code)} — ${esc(d.artisan)}</title>
+<style>body{font:15px/1.5 Inter,Arial,sans-serif;color:#23301f;background:#eee;margin:0}.f{max-width:190mm;margin:20px auto;background:#fff;padding:16mm}.t{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #2f5d3a;padding-bottom:10px}h1{font:700 26px Georgia,serif;color:#2f5d3a;margin:0}h2{font-size:15px;margin:22px 0 6px;color:#2f5d3a;text-transform:uppercase;letter-spacing:.06em}table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px solid #ddd;vertical-align:top}td.m{text-align:right;font-weight:700;font-size:20px}.n{color:#666;font-size:12.5px}.o{text-align:center;margin:14px}@media print{body{background:#fff}.f{margin:0;padding:0}.o{display:none}}</style></head><body>
+<p class="o"><button onclick="print()">Imprimer / enregistrer en PDF</button></p>
+<div class="f"><div class="t"><div><h1>Devis</h1><p>Demande <b>${esc(d.code)}</b><br>reçue le ${frDate(String(d.cree_le).slice(0, 10))}</p></div>
+<div style="text-align:right"><b>${esc(d.artisan)}</b><br>${esc(d.metier || "")}<br>${esc([d.adresse, d.cp, d.ville].filter(Boolean).join(", "))}<br>${d.siren ? "SIREN " + esc(d.siren) : ""}</div></div>
+<h2>Objet</h2><p>${esc(d.type || "Demande")} — date souhaitée : ${frDate(d.date_souhaitee)}${d.creneau ? " (" + esc(d.creneau) + ")" : ""}</p>
+<p style="white-space:pre-line">${esc(d.besoin || "")}</p>
+<h2>Proposition de l'artisan</h2><table><tr><td style="white-space:pre-line">${esc(d.devis_detail || "")}</td><td class="m">${euro(ttc)} TTC</td></tr></table>
+<p>${d.devis_validite ? "Valable jusqu'au <b>" + frDate(d.devis_validite) + "</b>. " : ""}État : <b>${esc(etat)}</b></p>
+<p class="n" style="margin-top:24px">Règlement directement chez l'artisan. Providelly met en relation le client et l'établissement : il n'encaisse aucun paiement et ne perçoit aucune commission. Ce document reprend la proposition saisie par l'établissement ; seules ses conditions de vente font foi. Suivi : ${esc(base)}/#suivi/${esc(d.code)}</p></div></body></html>`;
 }
 
 function pageEtablissement(env, url, { a, ov, v }) {
@@ -150,7 +165,7 @@ function pageEtablissement(env, url, { a, ov, v }) {
 <meta property="og:type" content="business.business"><meta property="og:title" content="${esc(a.nom)} — ${esc(a.metier || "")}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canon)}"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Providelly">${couv ? `<meta property="og:image" content="${esc(couv)}">` : `<meta property="og:image" content="${base}/assets/partage-1200x630.png">`}
 <meta name="theme-color" content="#2f5d3a"><link rel="icon" href="/icons/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/styles.css?v=2026120803"><link rel="stylesheet" href="/css/espace.css?v=2026120803">
+<link rel="stylesheet" href="/css/styles.css?v=2026120804"><link rel="stylesheet" href="/css/espace.css?v=2026120804">
 <script type="application/ld+json">${ldJson(ld)}</script><script type="application/ld+json">${ldJson(fil)}</script>${faqLd ? `<script type="application/ld+json">${ldJson(faqLd)}</script>` : ""}
 </head><body>${ENTETE(base)}<main>${corps}</main>${PIED}
 <script>fetch("/api/vue",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({siren:${JSON.stringify(a.siren)}})}).catch(function(){});</script>
@@ -206,6 +221,14 @@ export async function routesSeo(request, env, url) {
   if (env.BING_SITE_AUTH && path === "/BingSiteAuth.xml") return xml(`<?xml version="1.0"?><users><user>${esc(env.BING_SITE_AUTH)}</user></users>`);
   if (env.INDEXNOW_KEY && path === "/" + env.INDEXNOW_KEY + ".txt") return texte(env.INDEXNOW_KEY);
 
+  // Devis imprimable (ou enregistrable en PDF) : le code de suivi sert de clé, aucune coordonnée du client affichée
+  const md = path.match(/^\/devis\/(TD-[A-Z2-9]{4}-[A-Z2-9]{4})$/);
+  if (md) {
+    if (await rateLimited(env, request, "devisP", 20)) return new Response("Trop de requêtes.", { status: 429 });
+    const d = await env.DB.prepare("SELECT d.*, a.adresse, a.cp, a.ville, a.metier FROM demandes_rdv d LEFT JOIN artisans_reels a ON a.siren=d.siren WHERE d.code=?").bind(md[1]).first();
+    if (!d || d.devis_montant == null) return html("<p>Aucun devis pour ce code.</p>", 404, { "cache-control": "no-store", "x-robots-tag": "noindex" });
+    return html(pageDevis(base, d), 200, { "cache-control": "no-store", "x-robots-tag": "noindex", "referrer-policy": "no-referrer" });
+  }
   if (path === "/qr.svg") {
     const u = url.searchParams.get("u") || "/";
     if (!/^\/(?!\/)[A-Za-z0-9._~\-\/?=&%#]{0,200}$/.test(u)) return new Response("Chemin invalide.", { status: 400 });

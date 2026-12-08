@@ -12,7 +12,7 @@
     $("#profil").innerHTML = `<h2>Connexion</h2><ul class="ap-rows"><li><span>Nom</span><b>${esc(u.nom || "—")}</b></li><li><span>Email</span><b>${esc(u.email || "—")}</b></li><li><span>Connexion via</span><b>${esc(via)}</b></li></ul>`;
     if ((moi.etablissements || []).some((e) => e.statut === "actif")) $("#lienArtisan").textContent = "Ouvrir mon espace artisan →";
     $("#btnDeco").addEventListener("click", deconnexion);
-    onglets((nom) => { if (nom === "favoris") chargerFavoris(); });
+    onglets((nom) => { if (nom === "favoris") chargerFavoris(); if (nom === "actus") chargerActus(); });
     chargerDemandes();
   }
 
@@ -32,9 +32,17 @@
       <p>${esc(d.besoin || "")}</p>
       ${d.reponse ? `<p><b>Réponse de l'artisan :</b> « ${esc(d.reponse)} »</p>` : ""}
       ${devis}
-      ${d.code ? `<div class="dem__actions"><button class="btn btn--ghost" data-messages="${esc(d.code)}">💬 Écrire à l'artisan${d.nb_messages ? " (" + d.nb_messages + ")" : ""}${d.non_lus ? ` <span class="pastille pastille--msg">${d.non_lus} nouveau${d.non_lus > 1 ? "x" : ""}</span>` : ""}</button></div><div class="dem__form"></div>` : ""}
+      ${d.code ? `<div class="dem__actions">${d.devis_montant != null ? `<a class="btn btn--ghost" href="/devis/${esc(d.code)}" target="_blank" rel="noopener">🖨 Devis imprimable</a>` : ""}${["nouvelle", "acceptee"].includes(d.statut) ? `<button class="btn btn--ghost" data-annuler-demande="${esc(d.code)}">Annuler</button>` : ""}<button class="btn btn--ghost" data-messages="${esc(d.code)}">💬 Écrire à l'artisan${d.nb_messages ? " (" + d.nb_messages + ")" : ""}${d.non_lus ? ` <span class="pastille pastille--msg">${d.non_lus} nouveau${d.non_lus > 1 ? "x" : ""}</span>` : ""}</button></div><div class="dem__form"></div>` : ""}
       ${d.statut === "acceptee" && d.code && d.date_souhaitee >= aujourdhui ? `<div class="dem__actions"><a class="btn btn--ghost" href="/api/rdv/ics?code=${encodeURIComponent(d.code)}" download>📅 Ajouter à mon agenda</a></div>` : ""}
     </article>`;
+  }
+
+  async function chargerActus() {
+    const box = $("#listeActus"), d = await api("/api/compte/actus");
+    if (!d.ok) { msg(box, "err", esc(d.error || "Chargement impossible.")); return; }
+    const G = { offre: "🏷 Offre", article: "📰 Actualité", fermeture: "🚧 Fermeture" };
+    box.innerHTML = d.items.length ? d.items.map((x) => `<div class="actu"><small>${G[x.genre]} · <a class="linklike" href="${esc(x.page)}">${esc(x.nom)}</a>${x.ville ? " · " + esc(x.ville) : ""}${x.genre === "fermeture" ? " · du " + esc(dateFr(x.date)) + " au " + esc(dateFr(x.au)) : x.date ? " · " + (x.genre === "offre" ? "jusqu'au " : "") + esc(dateFr(x.date)) : ""}</small><h3 style="font-size:16px;margin:4px 0">${esc(x.titre)}${x.prix != null ? " — " + esc(euro(x.prix)) : ""}</h3>${x.texte ? `<p>${esc(x.texte)}</p>` : ""}</div>`).join("")
+      : `<p class="vide">${d.favoris ? "Vos artisans favoris n'ont rien publié récemment." : "Ajoutez des artisans en favoris (☆ sur leur fiche) pour suivre leurs offres et actualités ici."}</p>`;
   }
 
   async function chargerDemandes() {
@@ -50,6 +58,13 @@
   // Décision sur un devis
   $("#listeDemandes").addEventListener("click", (e) => {
     const f = e.target.closest("[data-annuler]"); if (f) { f.closest(".dem__form").innerHTML = ""; return; }
+    const an = e.target.closest("[data-annuler-demande]");
+    if (an) {
+      if (!confirm("Annuler cette demande ? L'artisan en sera prévenu.")) return;
+      const motif = prompt("Motif (facultatif) :", "") || "";
+      api("/api/rdv/annuler", { body: { code: an.dataset.annulerDemande, motif } }).then((r) => { if (!r.ok) alert(r.error || "Annulation impossible."); chargerDemandes(); });
+      return;
+    }
     const b = e.target.closest("[data-messages]"); if (!b) return;
     const code = b.dataset.messages, zone = b.closest(".dem").querySelector(".dem__form");
     fil(zone, () => api("/api/rdv/messages?code=" + encodeURIComponent(code)), (texte) => api("/api/rdv/messages", { body: { code, texte } }), "client")

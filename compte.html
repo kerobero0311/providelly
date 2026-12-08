@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=2026120803">
-<link rel="stylesheet" href="css/espace.css?v=2026120803">
+<link rel="stylesheet" href="css/styles.css?v=2026120804">
+<link rel="stylesheet" href="css/espace.css?v=2026120804">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -31,6 +31,7 @@
     <div class="esp__menu" role="tablist" aria-label="Rubriques de mon compte" aria-orientation="vertical">
       <button role="tab" data-onglet="demandes" aria-selected="true">Mes demandes <span class="pastille" id="pDevis" hidden></span></button>
       <button role="tab" data-onglet="favoris" aria-selected="false">Mes artisans favoris</button>
+      <button role="tab" data-onglet="actus" aria-selected="false">Actus de mes favoris</button>
       <button role="tab" data-onglet="rattacher" aria-selected="false">Retrouver une demande</button>
       <button role="tab" data-onglet="profil" aria-selected="false">Mon profil</button>
     </div>
@@ -48,6 +49,12 @@
       <h1>Mes artisans favoris</h1>
       <p class="esp__lead">Ajoutez un artisan depuis sa fiche avec le bouton « ☆ Favori ».</p>
       <div id="listeFavoris" aria-live="polite"></div>
+    </section>
+
+    <section data-panneau="actus" role="tabpanel" hidden>
+      <h1>Actus de mes favoris</h1>
+      <p class="esp__lead">Les offres en cours, actualités et fermetures publiées par les artisans que vous suivez.</p>
+      <div class="panneau" id="listeActus" aria-live="polite"><p class="dem__meta">Chargement…</p></div>
     </section>
 
     <section data-panneau="rattacher" role="tabpanel" hidden>
@@ -74,7 +81,7 @@
     </section>
   </main>
 </div>
-<script src="js/espace.js?v=2026120803"></script>
-<script src="js/compte.js?v=2026120803"></script>
+<script src="js/espace.js?v=2026120804"></script>
+<script src="js/compte.js?v=2026120804"></script>
 </body>
 </html>

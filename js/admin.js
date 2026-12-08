@@ -63,7 +63,7 @@
     renderTable();
   }
 
-  const ST = { nouvelle: ["nouvelle", "Nouvelle"], acceptee: ["traitee", "Acceptée"], refusee: ["refusee", "Déclinée"], traitee: ["traitee", "Clôturée"] };
+  const ST = { nouvelle: ["nouvelle", "Nouvelle"], acceptee: ["traitee", "Acceptée"], refusee: ["refusee", "Déclinée"], traitee: ["traitee", "Clôturée"], annulee: ["refusee", "Annulée (client)"] };
   function stBadge(s) {
     const m = ST[s] || ST.nouvelle;
     return `<span class="st st--${m[0]}">${current === "inscriptions" && s === "traitee" ? "Traitée" : m[1]}</span>`;
@@ -73,7 +73,7 @@
     if (r.statut === "nouvelle") h += `<button class="act" onclick="ADMIN.repondre(${r.id},'acceptee')">✓ Acceptée</button><button class="act" onclick="ADMIN.repondre(${r.id},'refusee')">✕ Déclinée</button>`;
     else if (r.statut !== "traitee") h += `<button class="act" onclick="ADMIN.setStatut(${r.id},'traitee')">Clôturer</button>`;
     else h += `<button class="act" onclick="ADMIN.setStatut(${r.id},'nouvelle')">↩ Rouvrir</button>`;
-    return h + `<button class="act act--del" onclick="ADMIN.remove(${r.id})">🗑 Suppr.</button>`;
+    return h + `<button class="act" onclick="ADMIN.messages(${r.id})">💬 Messages</button><button class="act act--del" onclick="ADMIN.remove(${r.id})">🗑 Suppr.</button>`;
   }
   function actions(r) { // inscriptions
     const toggle = (r.statut === "traitee") ? "nouvelle" : "traitee";
@@ -216,6 +216,21 @@
       ${(S.top_fiches || []).length ? `<table class="data"><thead><tr><th>Établissement</th><th>Ville</th><th>Visites</th></tr></thead><tbody>${S.top_fiches.map((r) => `<tr><td><a href="/etablissement/${esc(r.siren)}" target="_blank" rel="noopener">${esc(r.nom || r.siren)}</a></td><td>${esc(r.ville || "")}</td><td>${r.n}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">Aucune visite enregistrée pour l'instant.</p>`}`;
   }
 
+  // Fil de messages d'une demande : l'équipe lit et peut écrire (au client ; l'artisan le voit dans son espace)
+  async function messages(id) {
+    let box = document.getElementById("filAdmin");
+    if (!box) { box = document.createElement("div"); box.id = "filAdmin"; box.className = "fil-admin"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Messages de la demande"); document.body.appendChild(box); }
+    const afficher = (d) => {
+      const A = { client: "Client", artisan: "Artisan", equipe: "Équipe" };
+      box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b>Messages — demande #${id}</b><button class="act" type="button" data-fermer>✕</button></div>
+        <div style="max-height:300px;overflow:auto;margin:10px 0">${(d.items || []).map((m) => `<p style="margin:6px 0;padding:8px 10px;border-radius:10px;background:${m.auteur === "equipe" ? "#e3f0e5" : "#f1ece2"}"><b>${A[m.auteur] || m.auteur}</b> · <span class="muted">${esc(m.cree_le)}</span><br>${esc(m.texte)}</p>`).join("") || '<p class="muted">Aucun message.</p>'}</div>
+        <form><textarea maxlength="1000" required style="width:100%;min-height:70px" aria-label="Message de l'équipe"></textarea><button class="act" type="submit">Envoyer au client (au nom de l'équipe)</button></form>`;
+      box.querySelector("[data-fermer]").onclick = () => box.remove();
+      box.querySelector("form").onsubmit = async (e) => { e.preventDefault(); const t = e.target.querySelector("textarea").value.trim(); if (!t) return; afficher(await post("/api/admin/messages", { id, texte: t })); };
+    };
+    afficher(await api("/api/admin/messages?id=" + id));
+  }
+
   function tab(name) {
     current = name;
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-active", t.dataset.tab === name));
@@ -328,7 +343,7 @@
     await loadAll();
   }
 
-  window.ADMIN = { login, logout, tab, setStatut, repondre, purge, remove, refresh, exportCsv, approveMod, rejectMod, openThread, replyChat, decider, lienConnexion, ouvrirEspace, abonner, masquer };
+  window.ADMIN = { messages, login, logout, tab, setStatut, repondre, purge, remove, refresh, exportCsv, approveMod, rejectMod, openThread, replyChat, decider, lienConnexion, ouvrirEspace, abonner, masquer };
   // reconnexion automatique si un jeton est déjà en session
   if (sessionStorage.getItem(KEY)) {
     loadAll().then(() => { $("#loginView").hidden = true; $("#dashView").hidden = false; $("#logout").hidden = false; })

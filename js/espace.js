@@ -20,7 +20,7 @@
 
   const dateFr = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : (iso || "—"); };
   const euro = (n) => n == null || n === "" ? "—" : Number(n).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
-  const STATUTS = { nouvelle: "En attente", acceptee: "Acceptée", refusee: "Déclinée", traitee: "Clôturée" };
+  const STATUTS = { nouvelle: "En attente", acceptee: "Acceptée", refusee: "Déclinée", traitee: "Clôturée", annulee: "Annulée par le client" };
   const statut = (s) => `<span class="statut statut--${esc(s)}">${esc(STATUTS[s] || s)}</span>`;
   const DEVIS = { propose: "Devis proposé", accepte: "Devis accepté", refuse: "Devis refusé" };
 
