@@ -247,3 +247,64 @@ test("messages de l'équipe : jeton admin exigé ; l'équipe écrit sans marquer
   const c = await call(env, "/api/rdv/messages?code=" + d.code);
   assert.equal(c.data.items[1].auteur, "equipe");
 });
+
+// ---------- Lot 4 : « Qui vend… ? », vCard, liens directs, rappels de la veille ----------
+test("« Qui vend… ? » : produits, offres et spécialités, insensible aux accents, vitrine masquée exclue", async () => {
+  const env = freshEnv();
+  const cookie = await artisanConnecte(env);
+  await call(env, "/api/espace/vitrine", { method: "POST", cookie, body: { vitrine: {
+    produits: [{ nom: "Bûche praliné", prix: "32", unite: "6 parts" }, { nom: "Baguette", prix: "1.2" }],
+    offres: [{ titre: "Bûche glacée offerte", jusquau: inDays(5) }], specialites: ["Pain au levain"] } } });
+  assert.equal((await call(env, "/api/produits?q=b")).status, 400);
+  const r = await call(env, "/api/produits?q=buche");
+  assert.deepEqual(r.data.items.map((x) => x.genre + ":" + x.nom), ["produit:Bûche praliné", "offre:Bûche glacée offerte"]);
+  assert.equal(r.data.items[0].prix, 32);
+  assert.equal((await call(env, "/api/produits?q=levain")).data.items[0].genre, "specialite");
+  assert.equal((await call(env, "/api/produits?q=buche&departement=69")).data.items.length, 0);
+  await call(env, "/api/admin/vitrines/masquer", { method: "POST", admin: true, body: { siren: "123456789", masquee: true } });
+  assert.equal((await call(env, "/api/produits?q=buche")).data.items.length, 0);
+});
+
+test("page d'établissement : fiche contact .vcf, itinéraire, partage, liens directs vers le formulaire", async () => {
+  const env = freshEnv();
+  const cookie = await artisanConnecte(env);
+  await call(env, "/api/espace/vitrine", { method: "POST", cookie, body: { vitrine: { telephone: "03 44 00 00 00", email_contact: "contact@boul.fr", horaires: "Mar-sam 7h-19h; dim 7h-13h" } } });
+  const v = await brut(env, "/vcard/123456789.vcf");
+  assert.equal(v.status, 200);
+  assert.match(v.headers.get("content-type"), /text\/vcard/);
+  const t = await v.text();
+  assert.match(t, /^BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Boulangerie Test/);
+  assert.match(t, /TEL;TYPE=WORK,VOICE:03 44 00 00 00/);
+  assert.match(t, /ADR;TYPE=WORK:;;1 rue Haute;Beauvais;;60000;France/);
+  assert.ok(t.includes("Mar-sam 7h-19h\\; dim"), "point-virgule échappé");
+  assert.equal((await brut(env, "/vcard/000000000.vcf")).status, 404);
+  const page = await (await brut(env, "/etablissement/123456789-boulangerie-test")).text();
+  assert.match(page, /href="\/#artisan\/123456789\/rdv"/);
+  assert.match(page, /href="\/#artisan\/123456789\/devis"/);
+  assert.match(page, /google\.com\/maps\/dir\/\?api=1&destination=1%20rue%20Haute%2060000%20Beauvais/);
+  assert.match(page, /id="pvPartager"/);
+});
+
+test("rappels de la veille : seulement les RDV acceptés du lendemain, client + récapitulatif artisan, rien sans Resend", async () => {
+  const { rappelsDeLaVeille } = await import("../src/comptes.js");
+  const env = freshEnv();
+  const cookie = await artisanConnecte(env);
+  const maintenant = new Date();
+  const demain = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  const mk = async (ip, date) => (await call(env, "/api/rdv", { method: "POST", ip, body: { artisan: "Boulangerie Test", siren: "123456789", type: "Retrait d'une commande", date, creneau: "Matin", email: "r" + ip + "@exemple.fr", besoin: "Retrait du gâteau commandé", consent: true } })).data;
+  const a = await mk("10.0.0.1", demain), b = await mk("10.0.0.2", demain), c = await mk("10.0.0.3", inDays(3));
+  for (const x of [a, c]) await call(env, "/api/espace/demandes/repondre", { method: "POST", cookie, body: { id: x.id, statut: "acceptee" } });
+  void b; // b reste « nouvelle » : pas de rappel
+  assert.deepEqual(await rappelsDeLaVeille(env, "https://pv.test", maintenant), { envoyes: 0, raison: "RESEND_API_KEY absent" });
+  const envoyes = []; const avant = globalThis.fetch;
+  globalThis.fetch = async (u, o) => { envoyes.push(JSON.parse(o.body)); return new Response("{}"); };
+  try {
+    Object.assign(env, { RESEND_API_KEY: "test", NOTIFY_EMAIL: "equipe@exemple.fr" });
+    // Le lendemain « à Paris » : on fixe l'heure à midi UTC pour éviter le changement de jour.
+    const r = await rappelsDeLaVeille(env, "https://pv.test", new Date(new Date().toISOString().slice(0, 10) + "T12:00:00Z"));
+    assert.equal(r.envoyes, 2);
+  } finally { globalThis.fetch = avant; }
+  assert.deepEqual(envoyes.map((e) => e.to), ["r10.0.0.1@exemple.fr", "pro123456789@exemple.fr"]);
+  assert.match(envoyes[0].text, /prévu demain \(matin\)/);
+  assert.match(envoyes[1].subject, /demain \(1\)/);
+});
