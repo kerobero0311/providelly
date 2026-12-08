@@ -5,7 +5,7 @@ Hébergement : **Cloudflare Workers** (statique + API) + **D1** (base SQLite). C
 
 - Site : https://providelly.erroir-irect.workers.dev
 - Admin : https://providelly.erroir-irect.workers.dev/admin
-- Dépôt : https://github.com/kerobero0311/terroir-direct
+- Dépôt : https://github.com/kerobero0311/providelly (ex-terroir-direct, renommé le 08/12/2026)
 
 ## 1. Données RÉELLES et vérifiées
 
