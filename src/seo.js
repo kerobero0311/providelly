@@ -60,6 +60,16 @@ const PIED = `<footer class="foot"><div class="wrap foot__inner"><div><span clas
   <p class="foot__tag">Les artisans de bouche vérifiés, près de chez vous.</p></div>
   <p class="foot__legal">Entreprises : répertoire SIRENE (INSEE, Licence Ouverte). Contenus de la vitrine publiés par l'établissement. <a href="/#confidentialite">Données personnelles &amp; mentions légales</a> · <a href="/#verification">Ce que nous vérifions</a></p></div></footer>`;
 
+const JOURS_LD = { lun: "Monday", mar: "Tuesday", mer: "Wednesday", jeu: "Thursday", ven: "Friday", sam: "Saturday", dim: "Sunday" };
+const NOMS_JOURS = { lun: "Lundi", mar: "Mardi", mer: "Mercredi", jeu: "Jeudi", ven: "Vendredi", sam: "Samedi", dim: "Dimanche" };
+const heureFr = (h) => h.replace(":", " h ").replace(/ h 00$/, " h");
+// Calcul « ouvert maintenant » (heure de Paris), partagé avec js/app.js (même logique).
+export const OUVERTURE_JS = `function pvOuverture(h,fe){if(!h)return null;var p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Paris",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});var J=["mon","tue","wed","thu","fri","sat","sun"],K=["lun","mar","mer","jeu","ven","sam","dim"],N={lun:"lundi",mar:"mardi",mer:"mercredi",jeu:"jeudi",ven:"vendredi",sam:"samedi",dim:"dimanche"};var i=J.indexOf(String(p.weekday).toLowerCase().slice(0,3)),t=p.hour+":"+p.minute,hf=function(x){return x.replace(":"," h ").replace(/ h 00$/," h")};if(fe&&fe.en_cours)return{o:false,t:"Fermé (fermeture exceptionnelle)"};if(i<0)return null;var a=h[K[i]]||[];for(var k=0;k<a.length;k++){if(t>=a[k][0]&&t<a[k][1])return{o:true,t:"Ouvert maintenant · jusqu'à "+hf(a[k][1])}}for(k=0;k<a.length;k++){if(a[k][0]>t)return{o:false,t:"Fermé · ouvre à "+hf(a[k][0])}}for(var d=1;d<=7;d++){var j=K[(i+d)%7];if((h[j]||[]).length)return{o:false,t:"Fermé · ouvre "+(d===1?"demain":N[j])+" à "+hf(h[j][0][0])}}return null}`;
+function tableHoraires(h, note, fe) {
+  return `<div class="vt-horaires"><h2 class="vt-h">Horaires</h2><p class="ouvert" id="pvOuvert" hidden></p><table><tbody>${Object.keys(NOMS_JOURS).map((j) => `<tr data-j="${j}"><th>${NOMS_JOURS[j]}</th><td>${(h[j] || []).length ? h[j].map(([o, f]) => heureFr(o) + " – " + heureFr(f)).join("<br>") : "Fermé"}</td></tr>`).join("")}</tbody></table>${note ? `<p class="muted" style="margin-top:6px">${esc(note)}</p>` : ""}</div>
+<script>(function(){${OUVERTURE_JS};var r=pvOuverture(${JSON.stringify(h).replace(/</g, "\\u003c")},${JSON.stringify(fe || null).replace(/</g, "\\u003c")});var e=document.getElementById("pvOuvert");if(r&&e){e.textContent=r.t;e.className="ouvert"+(r.o?" ouvert--oui":"");e.hidden=false}})();</script>`;
+}
+
 function pageEtablissement(env, url, { a, ov, v }) {
   const base = siteUrl(env, url), canon = `${base}/etablissement/${a.siren}-${slug(a.nom)}`;
   const V = v || { photos: [], videos: [], produits: [], offres: [], articles: [], liens: [], reseaux: {}, specialites: [], services: [], regimes: [] };
@@ -73,6 +83,7 @@ function pageEtablissement(env, url, { a, ov, v }) {
     geo: a.lat && a.lon ? { "@type": "GeoCoordinates", latitude: a.lat, longitude: a.lon } : undefined,
     telephone: tel || undefined, image: couv || undefined, identifier: { "@type": "PropertyValue", propertyID: "SIREN", value: a.siren },
     sameAs: [site, ...Object.values(V.reseaux || {})].filter(Boolean),
+    openingHoursSpecification: V.horaires_semaine ? Object.entries(V.horaires_semaine).flatMap(([j, pl]) => pl.map(([o, f]) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: "https://schema.org/" + JOURS_LD[j], opens: o, closes: f }))) : undefined,
     makesOffer: (V.offres || []).map((o) => ({ "@type": "Offer", name: o.titre, description: o.description || undefined, price: o.prix ?? undefined, priceCurrency: o.prix != null ? "EUR" : undefined, validThrough: o.jusquau || undefined }))
   };
   const fil = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
@@ -80,6 +91,7 @@ function pageEtablissement(env, url, { a, ov, v }) {
     { "@type": "ListItem", position: 2, name: a.metier || "Artisans", item: base + "/#annuaire" },
     { "@type": "ListItem", position: 3, name: a.nom, item: canon }] };
   const ldJson = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
+  const faqLd = (V.faq || []).length ? { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: V.faq.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.r } })) } : null;
   const idApp = Number(a.siren);
   const reseauxLib = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", youtube: "YouTube", linkedin: "LinkedIn", x: "X", pinterest: "Pinterest" };
   const videoSrc = (x) => x.type === "youtube" ? `https://www.youtube-nocookie.com/embed/${x.id}` : x.type === "vimeo" ? `https://player.vimeo.com/video/${x.id}?dnt=1` : `https://www.dailymotion.com/embed/video/${x.id}`;
@@ -111,18 +123,20 @@ function pageEtablissement(env, url, { a, ov, v }) {
         ${V.photos.length ? sec("En images", `<div class="vt-photos">${V.photos.map((p) => `<figure><img src="${esc(p.url)}" alt="${esc(p.legende || a.nom)}" loading="lazy" referrerpolicy="no-referrer">${p.legende ? `<figcaption>${esc(p.legende)}</figcaption>` : ""}</figure>`).join("")}</div>`) : ""}
         ${V.videos.length ? sec("Vidéos", `<div class="vt-videos">${V.videos.map((x) => `<div class="vt-video"><iframe src="${videoSrc(x)}" title="Vidéo de ${esc(a.nom)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`).join("")}</div>`) : ""}
         ${V.articles.length ? sec("Actualités", V.articles.map((x) => `<article class="vt-article"><h3>${esc(x.titre)}</h3><p class="vt-fin">${frDate(x.date)}</p><p class="vt-texte">${esc(x.texte)}</p></article>`).join("")) : ""}
+        ${(V.faq || []).length ? sec("Questions fréquentes", V.faq.map((x) => `<details class="vt-faq"><summary>${esc(x.q)}</summary><p class="vt-texte">${esc(x.r)}</p></details>`).join("")) : ""}
         ${V.limitee ? `<p class="modal__note">Certaines rubriques de cette vitrine sont momentanément masquées.</p>` : ""}
       </div>
       <aside class="vt-side">
         <div class="ap-panel"><h2 class="vt-h">Infos pratiques</h2><ul class="ap-rows">
           <li><span>Adresse</span><b>${esc([a.adresse, a.cp, a.ville].filter(Boolean).join(", ") || "—")}</b></li>
           ${V.adresse_retrait ? `<li><span>Retrait</span><b>${esc(V.adresse_retrait)}</b></li>` : ""}
-          <li><span>Horaires</span><b>${esc(V.horaires || ov.horaires || "—")}</b></li>
+          ${V.horaires_semaine ? "" : `<li><span>Horaires</span><b>${esc(V.horaires || ov.horaires || "—")}</b></li>`}
           ${tel ? `<li><span>Téléphone</span><b><a href="tel:${esc(tel.replace(/[^+0-9]/g, ""))}">${esc(tel)}</a></b></li>` : ""}
           ${V.email_contact ? `<li><span>Email</span><b><a href="mailto:${esc(V.email_contact)}">${esc(V.email_contact)}</a></b></li>` : ""}
           ${site ? `<li><span>Site</span><b><a href="${esc(site)}" rel="noopener nofollow" target="_blank">${esc(site.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a></b></li>` : ""}
           <li><span>SIREN</span><b><a href="https://annuaire-entreprises.data.gouv.fr/entreprise/${esc(a.siren)}" rel="noopener" target="_blank">${esc(a.siren)}</a></b></li>
         </ul>
+        ${V.horaires_semaine ? tableHoraires(V.horaires_semaine, V.horaires, V.fermeture) : ""}
         ${Object.keys(V.reseaux || {}).length || V.liens.length ? `<div class="vt-liens">${Object.entries(V.reseaux || {}).map(([k, u]) => `<a class="vt-lien" href="${esc(u)}" rel="noopener nofollow" target="_blank">${reseauxLib[k] || k}</a>`).join("")}${V.liens.map((l) => `<a class="vt-lien" href="${esc(l.url)}" rel="noopener nofollow" target="_blank">${esc(l.titre)}</a>`).join("")}</div>` : ""}
         ${a.lat && a.lon ? `<p style="margin-top:12px"><a class="linklike" href="https://www.openstreetmap.org/?mlat=${a.lat}&mlon=${a.lon}#map=17/${a.lat}/${a.lon}" target="_blank" rel="noopener">Voir sur la carte ↗</a></p>` : ""}
         </div>
@@ -136,8 +150,8 @@ function pageEtablissement(env, url, { a, ov, v }) {
 <meta property="og:type" content="business.business"><meta property="og:title" content="${esc(a.nom)} — ${esc(a.metier || "")}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canon)}"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Providelly">${couv ? `<meta property="og:image" content="${esc(couv)}">` : `<meta property="og:image" content="${base}/assets/partage-1200x630.png">`}
 <meta name="theme-color" content="#2f5d3a"><link rel="icon" href="/icons/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/styles.css?v=2026120802"><link rel="stylesheet" href="/css/espace.css?v=2026120802">
-<script type="application/ld+json">${ldJson(ld)}</script><script type="application/ld+json">${ldJson(fil)}</script>
+<link rel="stylesheet" href="/css/styles.css?v=2026120803"><link rel="stylesheet" href="/css/espace.css?v=2026120803">
+<script type="application/ld+json">${ldJson(ld)}</script><script type="application/ld+json">${ldJson(fil)}</script>${faqLd ? `<script type="application/ld+json">${ldJson(faqLd)}</script>` : ""}
 </head><body>${ENTETE(base)}<main>${corps}</main>${PIED}
 <script>fetch("/api/vue",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({siren:${JSON.stringify(a.siren)}})}).catch(function(){});</script>
 </body></html>`;

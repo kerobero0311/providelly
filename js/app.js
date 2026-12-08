@@ -563,20 +563,49 @@
   const CONSENT = `<label class="consent"><input type="checkbox" name="consent" required> J'accepte que ces informations soient utilisées pour traiter ma demande et transmises à l'établissement concerné. <a href="#confidentialite" onclick="TD.openPrivacy();return false;">En savoir plus</a></label>`;
   const opts = (arr, empty) => (empty ? `<option value="">${empty}</option>` : "") + arr.map((v) => `<option>${esc(v)}</option>`).join("");
 
+  // Composer une commande à partir des produits de la vitrine (aucun paiement : le total est indicatif).
+  const euroFr = (n) => Number(n).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+  function produitsCommande(a) {
+    const V = VITRINE_FICHE && a && VITRINE_FICHE.siren === a.siren ? VITRINE_FICHE.v : null;
+    return V && V.commandes !== false ? (V.produits || []).filter((p) => p.nom).slice(0, 30) : [];
+  }
+  function panier(a) {
+    const ps = produitsCommande(a); if (!ps.length) return "";
+    return `<div class="field"><p class="label-like"><b>Composer ma commande</b> (facultatif)</p><ul class="panier">${ps.map((p, i) => `<li><span>${esc(p.nom)}${p.prix != null ? ` <small class="muted">${euroFr(p.prix)}${p.unite ? " / " + esc(p.unite) : ""}</small>` : ""}</span><input type="number" min="0" max="99" step="1" value="0" data-qte="${i}" aria-label="Quantité : ${esc(p.nom)}"></li>`).join("")}</ul><p class="panier__total" id="panierTotal" aria-live="polite"></p></div>`;
+  }
+  function lignesPanier(a) {
+    const ps = produitsCommande(a), out = []; let total = 0, complet = true;
+    document.querySelectorAll("#modalBody [data-qte]").forEach((el) => {
+      const q = Math.max(0, Math.min(99, parseInt(el.value, 10) || 0)), p = ps[Number(el.dataset.qte)];
+      if (!q || !p) return;
+      if (p.prix != null) total += q * p.prix; else complet = false;
+      out.push(`- ${q} × ${p.nom}${p.prix != null ? " (" + euroFr(p.prix) + (p.unite ? " / " + p.unite : "") + ")" : ""}`);
+    });
+    return { out, total, complet };
+  }
+  document.addEventListener("input", (e) => {
+    if (!e.target.matches || !e.target.matches("#modalBody [data-qte]")) return;
+    const id = Number((document.querySelector("#modalBody form") || {}).dataset && document.querySelector("#modalBody form").dataset.artisan);
+    const r = lignesPanier(byId(id)), el = document.getElementById("panierTotal");
+    if (el) el.textContent = r.out.length ? `${r.out.length} produit(s) · total indicatif ${euroFr(r.total)}${r.complet ? "" : " (+ produits sur demande)"} — réglé chez l'artisan` : "";
+  });
+
   // Demande de rendez-vous (besoin + créneau) adressée à UN établissement identifié.
   function openRdv(id, typeChoisi) {
     const a = byId(id);
     if (!a) { goAnnuaire(); return; }
     open("Demander un rendez-vous", `
       <p class="modal__note">Avec <strong>${esc(a.nom)}</strong> — ${esc(a.metier)}${a.ville ? " · " + esc(a.ville) : ""}${a.siren ? ` · SIREN ${esc(a.siren)}` : ""}.</p>
+      ${VITRINE_FICHE && VITRINE_FICHE.siren === a.siren && VITRINE_FICHE.v.fermeture ? `<p class="ferme">🚧 Fermeture exceptionnelle du ${esc(dateFr(VITRINE_FICHE.v.fermeture.du))} au ${esc(dateFr(VITRINE_FICHE.v.fermeture.au))} : choisissez une date en dehors de cette période.</p>` : ""}
       ${a.disponibilites ? `<p class="modal__note">🕑 Disponibilités indiquées : <b>${esc(a.disponibilites)}</b></p>` : ""}
-      <form onsubmit="return TD.sendForm(event,'rdv',${a.id})">
+      <form onsubmit="return TD.sendForm(event,'rdv',${a.id})" data-artisan="${a.id}">
         <div class="field"><label for="rdv-type">Objet de la demande</label><select id="rdv-type" name="type" required>${TYPES_RDV.map((v) => `<option${typeChoisi === "devis" && v.indexOf("Demande de devis") === 0 ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></div>
         <div class="field-row">
           <div class="field"><label for="rdv-date">Date souhaitée</label><input id="rdv-date" name="date" type="date" min="${today()}" required></div>
           <div class="field"><label for="rdv-creneau">Créneau</label><select id="rdv-creneau" name="creneau">${opts(CRENEAUX)}</select></div>
         </div>
         <div class="field"><label for="rdv-regime">Régime / allergie à signaler</label><select id="rdv-regime" name="regime"><option value="">Aucun</option>${opts(REGIMES.filter((r) => r !== "Bio").concat(["Allergie (précisée dans le besoin)"]))}</select></div>
+        ${panier(a)}
         <div class="field"><label for="rdv-besoin">Votre besoin</label><textarea id="rdv-besoin" name="besoin" rows="3" minlength="10" required placeholder="Ex. : entremets pour 12 personnes, sans gluten, à retirer samedi matin."></textarea></div>
         <div class="field-row">
           <div class="field"><label for="rdv-email">Votre email</label><input id="rdv-email" name="email" type="email" placeholder="vous@exemple.fr" value="${esc((MOI && MOI.connecte && MOI.utilisateur.email) || "")}" required></div>
@@ -627,13 +656,35 @@
         <b>${esc(it.artisan)}</b> — ${esc(it.type || "demande")}<br>
         Date souhaitée : ${esc(dateFr(it.date_souhaitee))}${it.creneau ? " (" + esc(it.creneau) + ")" : ""}<br>
         État : <b>${esc(it.libelle)}</b>${it.reponse ? `<br>Message de l'artisan : « ${esc(it.reponse)} »` : ""}</div>
+        <div id="suiviFil" style="margin-top:12px"></div>
         ${(it.statut === "acceptee" || it.statut === "traitee") && it.date_souhaitee >= today() ? `<p style="margin-top:10px"><a class="btn btn--sm" href="/api/rdv/ics?code=${encodeURIComponent(code)}" download>📅 Ajouter à mon agenda</a></p>` : ""}
         ${it.devis_statut ? `<div class="devis" style="margin-top:10px"><b>${esc({ propose: "Devis proposé", accepte: "Devis accepté", refuse: "Devis refusé" }[it.devis_statut] || "Devis")}</b> — <b class="m">${esc(Number(it.devis_montant).toLocaleString("fr-FR", { minimumFractionDigits: 2 }))} €</b>${it.devis_validite ? ` · valable jusqu'au ${esc(dateFr(it.devis_validite))}` : ""}<p style="white-space:pre-line;margin-top:6px">${esc(it.devis_detail || "")}</p>
           ${it.devis_statut === "propose" ? `<p class="modal__note">Pour accepter ou refuser ce devis, <a href="/connexion.html?retour=/compte.html">connectez-vous</a> puis ajoutez la demande à votre compte avec ce code. Règlement chez l'artisan uniquement.</p>` : ""}</div>` : ""}`;
+      filSuivi(code);
     } catch (err) {
       out.innerHTML = `<div class="modal__ok modal__ok--warn">⚠ ${esc(err.message || err)}</div>`;
     }
     return false;
+  }
+  // Messages avec l'artisan (le code de suivi sert de clé)
+  async function filSuivi(code) {
+    const z = document.getElementById("suiviFil"); if (!z) return;
+    const afficher = (items) => `<h4 style="margin-bottom:6px">Messages avec l'artisan</h4><div class="fil">${items.length ? items.map((m) => `<div class="bulle${m.auteur === "client" ? " bulle--moi" : ""}">${esc(m.texte)}<small>${esc({ client: "Vous", artisan: "Artisan", equipe: "Équipe Providelly" }[m.auteur] || m.auteur)} · ${esc(new Date(String(m.cree_le).replace(" ", "T") + "Z").toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }))}</small></div>`).join("") : '<p class="modal__note">Une précision, une question ? Écrivez à l\'artisan : il est prévenu par email.</p>'}</div>
+      <form id="suiviMsg"><div class="field"><label for="suivi-msg">Votre message</label><textarea id="suivi-msg" rows="2" maxlength="1000" required></textarea></div><button class="btn btn--sm" type="submit">Envoyer</button> <span id="suiviMsgErr" role="alert"></span></form>`;
+    const lier = () => {
+      const f = document.getElementById("suiviMsg"); if (!f) return;
+      const box = z.querySelector(".fil"); box.scrollTop = box.scrollHeight;
+      f.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const texte = f.querySelector("textarea").value.trim(); if (texte.length < 2) return;
+        const r = await fetch("/api/rdv/messages", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code, texte }) }).then((x) => x.json()).catch(() => ({}));
+        if (!r.ok) { document.getElementById("suiviMsgErr").textContent = "⚠ " + (r.error || "Envoi impossible"); return; }
+        z.innerHTML = afficher(r.items); lier();
+      });
+    };
+    const d = await fetch("/api/rdv/messages?code=" + encodeURIComponent(code)).then((x) => x.json()).catch(() => ({}));
+    if (!d.ok) return;
+    z.innerHTML = afficher(d.items); lier();
   }
   function openPrivacy() {
     open("Données personnelles & mentions", `
@@ -686,7 +737,11 @@
     if (btn) { btn.disabled = true; btn.textContent = "Envoi…"; }
     const data = {};
     form.querySelectorAll("[name]").forEach((el) => { data[el.name] = el.type === "checkbox" ? el.checked : el.value; });
-    if (kind === "rdv") { const a = byId(id); data.artisan = a ? a.nom : ""; if (a && a.siren) data.siren = a.siren; }
+    if (kind === "rdv") {
+      const a = byId(id); data.artisan = a ? a.nom : ""; if (a && a.siren) data.siren = a.siren;
+      const c = lignesPanier(a);
+      if (c.out.length) data.besoin = "Commande :\n" + c.out.join("\n") + "\nTotal indicatif : " + euroFr(c.total) + (c.complet ? "" : " (+ produits sur demande)") + "\n\n" + (data.besoin || "");
+    }
     const endpoint = kind === "rdv" ? "/api/rdv" : "/api/inscription";
     try {
       const res = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
@@ -919,6 +974,22 @@
     if (actif) FAVORIS.add(siren); else FAVORIS.delete(siren);
     majFavori(siren);
   }
+  // « Ouvert maintenant » à partir des horaires de la semaine (heure de Paris) — même logique que src/seo.js.
+  const NJ = { lun: "lundi", mar: "mardi", mer: "mercredi", jeu: "jeudi", ven: "vendredi", sam: "samedi", dim: "dimanche" };
+  const hFr = (x) => x.replace(":", " h ").replace(/ h 00$/, " h");
+  function ouverture(h, fe) {
+    if (!h) return null;
+    const p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).forEach((x) => { p[x.type] = x.value; });
+    const K = Object.keys(NJ), i = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].indexOf(String(p.weekday).toLowerCase().slice(0, 3)), t = p.hour + ":" + p.minute;
+    if (fe && fe.en_cours) return { o: false, t: "Fermé (fermeture exceptionnelle)" };
+    if (i < 0) return null;
+    const auj = h[K[i]] || [];
+    for (const [o, f] of auj) if (t >= o && t < f) return { o: true, t: "Ouvert maintenant · jusqu'à " + hFr(f) };
+    for (const [o] of auj) if (o > t) return { o: false, t: "Fermé · ouvre à " + hFr(o) };
+    for (let d = 1; d <= 7; d++) { const j = K[(i + d) % 7]; if ((h[j] || []).length) return { o: false, t: "Fermé · ouvre " + (d === 1 ? "demain" : NJ[j]) + " à " + hFr(h[j][0][0]) }; }
+    return null;
+  }
+  let VITRINE_FICHE = null; // vitrine de la fiche ouverte (catalogue pour composer une commande)
   // Vitrine tenue par l'établissement (résumé ; la page complète est /etablissement/<siren>)
   async function loadVitrine(a) {
     const box = document.getElementById("vitrineFiche"); if (!box) return;
@@ -926,12 +997,16 @@
       const d = await fetch("/api/vitrine?siren=" + encodeURIComponent(a.siren)).then((r) => r.json());
       fetch("/api/vue", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ siren: a.siren }) }).catch(() => {});
       const v = d && d.vitrine; if (!v) return;
+      VITRINE_FICHE = { siren: a.siren, v };
+      const ouv = ouverture(v.horaires_semaine, v.fermeture);
       const euro = (n) => n == null ? "" : Number(n).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
       const offres = (v.offres || []).slice(0, 3).map((o) => `<article class="vt-offre"><h3 style="font-size:16px">${esc(o.titre)}</h3>${o.description ? `<p>${esc(o.description)}</p>` : ""}${o.prix != null ? `<p class="vt-prix">${o.prix_barre != null ? `<s>${euro(o.prix_barre)}</s> ` : ""}<b>${euro(o.prix)}</b></p>` : ""}${o.jusquau ? `<p class="vt-fin">Jusqu'au ${esc(dateFr(o.jusquau))}</p>` : ""}</article>`).join("");
       const produits = (v.produits || []).slice(0, 6).map((p) => `<li><span>${esc(p.nom)}</span><b>${p.prix != null ? euro(p.prix) + (p.unite ? " / " + esc(p.unite) : "") : "sur demande"}</b></li>`).join("");
       box.innerHTML = `<div class="ap-panel ap-vitrine" style="margin-bottom:18px"><h3>La vitrine de l'établissement <span class="badge badge--pro" style="font-size:11px">tenue par l'établissement</span></h3>
         ${v.fermeture ? `<p class="ferme" role="status">🚧 ${v.fermeture.en_cours ? "Fermé" : "Fermeture exceptionnelle"} du ${esc(dateFr(v.fermeture.du))} au ${esc(dateFr(v.fermeture.au))} inclus${v.fermeture.message ? " — " + esc(v.fermeture.message) : ""}</p>` : ""}
         ${v.accroche ? `<p style="font-size:17px;margin:6px 0">${esc(v.accroche)}</p>` : ""}
+        ${ouv ? `<p class="ouvert${ouv.o ? " ouvert--oui" : ""}">${esc(ouv.t)}</p>` : ""}
+        ${v.horaires_semaine ? `<p class="modal__note">🕑 ${Object.keys(NJ).map((j) => `<b>${NJ[j].slice(0, 3)}.</b> ${(v.horaires_semaine[j] || []).length ? v.horaires_semaine[j].map(([o, f]) => hFr(o) + "–" + hFr(f)).join(", ") : "fermé"}`).join(" · ")}</p>` : ""}
         ${v.horaires ? `<p class="modal__note">🕑 ${esc(v.horaires)}</p>` : ""}
         ${offres ? `<div class="vt-offres">${offres}</div>` : ""}
         ${produits ? `<ul class="ap-rows" style="margin-top:10px">${produits}</ul>` : ""}

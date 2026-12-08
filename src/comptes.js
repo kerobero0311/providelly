@@ -167,6 +167,21 @@ const prix = (x) => { const n = Number(String(x ?? "").replace(",", ".")); retur
 export const RESEAUX = ["instagram", "facebook", "tiktok", "youtube", "linkedin", "x", "pinterest"];
 export const COULEURS = ["vert", "ocre", "bordeaux", "bleu", "ardoise"];
 const OFFRES = ["promo", "offre", "nouveaute", "evenement"];
+// Horaires de la semaine : { lun: [["07:00","13:00"],["15:00","19:30"]], … } — deux plages par jour au plus.
+export const JOURS = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
+const HEURE = /^([01]\d|2[0-3]):[0-5]\d$/;
+function horairesSemaine(h) {
+  if (!h || typeof h !== "object") return null;
+  const out = {};
+  for (const j of JOURS) {
+    const plages = (Array.isArray(h[j]) ? h[j] : []).slice(0, 2)
+      .filter((x) => Array.isArray(x) && HEURE.test(x[0]) && HEURE.test(x[1]) && x[0] < x[1]).map((x) => [x[0], x[1]]);
+    plages.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    if (plages.length === 2 && plages[1][0] < plages[0][1]) plages.pop(); // plages qui se chevauchent : on garde la première
+    if (plages.length) out[j] = plages;
+  }
+  return Object.keys(out).length ? out : null;
+}
 // Fermeture exceptionnelle (congés, inventaire…) : du … au … + message court, affichée tant qu'elle n'est pas passée.
 function fermeture(f) {
   if (!f || typeof f !== "object" || !isDate(f.du) || !isDate(f.au) || f.au < f.du) return null;
@@ -209,7 +224,9 @@ export function sanitizeVitrine(o) {
     services: arr("services", 10).filter((x) => SERVICES.includes(x)),
     regimes: arr("regimes", 10).filter((x) => REGIMES.includes(x)),
     devis: o.devis !== false, commandes: o.commandes !== false,
-    fermeture: fermeture(o.fermeture)
+    fermeture: fermeture(o.fermeture),
+    horaires_semaine: horairesSemaine(o.horaires_semaine),
+    faq: arr("faq", 8).map((x) => ({ q: clean(String((x && x.q) || ""), 150), r: clean(String((x && x.r) || ""), 600) })).filter((x) => x.q && x.r)
   };
   const rs = o.reseaux && typeof o.reseaux === "object" ? o.reseaux : {};
   for (const k of RESEAUX) { const v = https(rs[k], 200); if (v) out.reseaux[k] = v; }
@@ -257,6 +274,33 @@ export async function prevenirArtisan(env, origin, siren, artisan, type) {
     const c = await env.DB.prepare("SELECT u.email FROM comptes_artisans c JOIN utilisateurs u ON u.id=c.utilisateur_id WHERE c.siren=? AND c.statut='actif' AND u.statut='actif'").bind(siren).first();
     if (c && c.email) await notify(env, "Nouvelle demande sur Providelly — " + artisan, `Bonjour,\n\nVous avez reçu une nouvelle demande (${type || "demande"}).\nRépondez depuis votre espace : ${origin}/artisan.html\n\nL'équipe Providelly`, c.email);
   } catch { /* non bloquant */ }
+}
+
+// ---------- fil de messages d'une demande (client ↔ artisan, l'équipe peut intervenir) ----------
+const NB_MESSAGES = (lecteur) => `(SELECT COUNT(*) FROM messages_demandes m WHERE m.demande_id=demandes_rdv.id) AS nb_messages, (SELECT COUNT(*) FROM messages_demandes m WHERE m.demande_id=demandes_rdv.id AND m.auteur<>'${lecteur}' AND m.lu_le IS NULL) AS non_lus`;
+export async function filMessages(env, demandeId, lecteur) {
+  const r = await env.DB.prepare("SELECT id, auteur, texte, cree_le FROM messages_demandes WHERE demande_id=? ORDER BY id LIMIT 200").bind(demandeId).all();
+  await env.DB.prepare("UPDATE messages_demandes SET lu_le=datetime('now') WHERE demande_id=? AND auteur<>? AND lu_le IS NULL").bind(demandeId, lecteur).run();
+  return r.results;
+}
+// d : { id, code, artisan, siren, email, cree_le } ; renvoie un message d'erreur ou null.
+export async function ajouterMessage(env, origin, d, auteur, texteBrut) {
+  const texte = clean(String(texteBrut || ""), 1000);
+  if (texte.length < 2) return "Message vide.";
+  if (d.cree_le && d.cree_le < new Date(Date.now() - 180 * 864e5).toISOString().replace("T", " ").slice(0, 19)) return "Cette demande est trop ancienne pour recevoir des messages.";
+  const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM messages_demandes WHERE demande_id=?").bind(d.id).first();
+  if (n.n >= 200) return "Ce fil a atteint sa limite de messages.";
+  await env.DB.prepare("INSERT INTO messages_demandes (demande_id, auteur, texte) VALUES (?,?,?)").bind(d.id, auteur, texte).run();
+  try {
+    if (auteur === "client") {
+      const c = d.siren && await env.DB.prepare("SELECT u.email FROM comptes_artisans c JOIN utilisateurs u ON u.id=c.utilisateur_id WHERE c.siren=? AND c.statut='actif' AND u.statut='actif'").bind(d.siren).first();
+      if (c && c.email) await notify(env, "Nouveau message du client — " + d.code, `Le client de la demande ${d.code} vous écrit :\n\n« ${texte} »\n\nRépondre : ${origin}/artisan.html`, c.email);
+      else await notify(env, "Message client (espace non ouvert) — " + d.code, `Demande ${d.code} pour ${d.artisan} :\n\n« ${texte} »\n\nÀ transmettre depuis admin.html.`);
+    } else {
+      await notify(env, "Message de " + d.artisan + " — " + d.code, `Bonjour,\n\n${auteur === "equipe" ? "L'équipe Providelly" : d.artisan} vous écrit au sujet de votre demande ${d.code} :\n\n« ${texte} »\n\nRépondre : ${origin}/#suivi/${d.code}\n\nL'équipe Providelly`, d.email);
+    }
+  } catch { /* non bloquant */ }
+  return null;
 }
 
 const CHAMPS_DEMANDE = "id, artisan, siren, type, regime, date_souhaitee, creneau, besoin, code, statut, reponse, repondu_par, devis_montant, devis_detail, devis_validite, devis_statut, cree_le, maj_le";
@@ -347,7 +391,7 @@ export async function routesComptes(request, env, url, ctx) {
 
   // ===== Espace particulier =====
   if (path === "/api/compte/demandes" && M === "GET") {
-    const r = await env.DB.prepare(`SELECT ${CHAMPS_DEMANDE} FROM demandes_rdv WHERE utilisateur_id=? ORDER BY id DESC LIMIT 200`).bind(u.id).all();
+    const r = await env.DB.prepare(`SELECT ${CHAMPS_DEMANDE}, ${NB_MESSAGES("client")} FROM demandes_rdv WHERE utilisateur_id=? ORDER BY id DESC LIMIT 200`).bind(u.id).all();
     return json({ ok: true, items: r.results.map((d) => Object.assign(d, { libelle: LIB_STATUT[d.statut] || d.statut })) });
   }
   // Rattacher une demande faite sans compte : le code de suivi prouve qu'elle est à vous.
@@ -414,11 +458,12 @@ export async function routesComptes(request, env, url, ctx) {
     const parJour = await env.DB.prepare("SELECT substr(cree_le,1,10) AS jour, COUNT(*) AS n FROM demandes_rdv WHERE siren=? AND cree_le >= datetime('now','-30 days') GROUP BY jour").bind(siren).all();
     const decidees = (parStatut.acceptee || 0) + (parStatut.traitee || 0) + (parStatut.refusee || 0);
     const vitrine = await lireVitrine(env, siren, false);
+    const msgs = await env.DB.prepare("SELECT COUNT(*) AS n FROM messages_demandes m JOIN demandes_rdv d ON d.id=m.demande_id WHERE d.siren=? AND m.auteur<>'artisan' AND m.lu_le IS NULL").bind(siren).first();
     return json({
       ok: true, siren, fiche,
       indicateurs: {
         vues_30j: vues.results.reduce((s, r) => s + r.n, 0), vues: vues.results, demandes_par_jour: parJour.results,
-        demandes_30j: d30.n, par_statut: parStatut,
+        demandes_30j: d30.n, par_statut: parStatut, messages_non_lus: msgs.n,
         taux_acceptation: decidees ? Math.round(100 * ((parStatut.acceptee || 0) + (parStatut.traitee || 0)) / decidees) : null,
         delai_reponse_h: delai && delai.h != null ? Math.round(delai.h * 10) / 10 : null,
         devis: dv.results,
@@ -430,7 +475,7 @@ export async function routesComptes(request, env, url, ctx) {
   }
   if (path === "/api/espace/demandes" && M === "GET") {
     const statut = clean(url.searchParams.get("statut") || "", 20);
-    const r = await env.DB.prepare(`SELECT ${CHAMPS_DEMANDE}, email, tel FROM demandes_rdv WHERE siren=?${STATUTS_RDV.includes(statut) ? " AND statut=?" : ""} ORDER BY id DESC LIMIT 300`)
+    const r = await env.DB.prepare(`SELECT ${CHAMPS_DEMANDE}, email, tel, ${NB_MESSAGES("artisan")} FROM demandes_rdv WHERE siren=?${STATUTS_RDV.includes(statut) ? " AND statut=?" : ""} ORDER BY id DESC LIMIT 300`)
       .bind(...(STATUTS_RDV.includes(statut) ? [siren, statut] : [siren])).all();
     return json({ ok: true, items: r.results });
   }
@@ -453,6 +498,18 @@ export async function routesComptes(request, env, url, ctx) {
     return json({ ok: true });
   }
   // Export des demandes (Excel) et agenda des rendez-vous acceptés (Google Agenda, Outlook, téléphone)
+  if (path === "/api/espace/messages" && (M === "GET" || M === "POST")) {
+    const b = M === "POST" ? await readJson(request) : null;
+    const id = Number(M === "POST" ? b && b.id : url.searchParams.get("id"));
+    const d = Number.isInteger(id) && await env.DB.prepare("SELECT id, code, artisan, siren, email, cree_le FROM demandes_rdv WHERE id=? AND siren=?").bind(id, siren).first();
+    if (!d) return json({ ok: false, error: "Demande introuvable." }, 404);
+    if (M === "POST") {
+      if (await rateLimited(env, request, "msgA", 20)) return tooMany();
+      const err = await ajouterMessage(env, siteUrl(env, url), d, "artisan", b.texte);
+      if (err) return json({ ok: false, error: err }, 400);
+    }
+    return json({ ok: true, items: await filMessages(env, d.id, "artisan") });
+  }
   if (path === "/api/espace/demandes.csv" && M === "GET") {
     const r = await env.DB.prepare(`SELECT ${CHAMPS_DEMANDE}, email, tel FROM demandes_rdv WHERE siren=? ORDER BY id DESC LIMIT 5000`).bind(siren).all();
     const lignes = [["Code", "Reçue le", "Objet", "Date souhaitée", "Créneau", "Régime", "Besoin", "Statut", "Réponse", "Devis (€)", "Devis", "Email client", "Téléphone"]];

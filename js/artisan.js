@@ -1,14 +1,15 @@
 /* Providelly — espace artisan : tableau de bord, demandes et devis, vitrine personnalisable, labels, supports imprimables, abonnement. */
 (function () {
   "use strict";
-  const { $, $$, esc, api, dateFr, euro, statut, DEVIS, msg, deconnexion, onglets } = window.ESP;
+  const { $, $$, esc, api, dateFr, euro, statut, DEVIS, msg, deconnexion, onglets, fil } = window.ESP;
+  const JOURS = { lun: "Lundi", mar: "Mardi", mer: "Mercredi", jeu: "Jeudi", ven: "Vendredi", sam: "Samedi", dim: "Dimanche" };
   const SERVICES = ["Sur place", "Click & collect", "Livraison", "À domicile", "Événementiel", "Accessible PMR"];
   const REGIMES = ["Bio", "Sans gluten", "Végétarien", "Végan", "Halal", "Casher"];
   const QUALITE = ["Label Rouge", "AOP / AOC", "IGP", "Bio (certifié)", "Artisan (qualité artisanale)", "Maître artisan", "Meilleur Ouvrier de France", "Boulanger (appellation)", "Fait maison"];
   const COULEURS = { vert: "#2f5d3a", ocre: "#a9652b", bordeaux: "#7a2e3a", bleu: "#2b4f6e", ardoise: "#3c4148" };
   const RESEAUX = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", youtube: "YouTube", linkedin: "LinkedIn", x: "X (Twitter)", pinterest: "Pinterest" };
   const OFFRES = { promo: "Promotion", offre: "Offre", nouveaute: "Nouveauté", evenement: "Événement" };
-  const LIMITES = { photos: 8, videos: 3, liens: 6, produits: 40, offres: 6, articles: 10 };
+  const LIMITES = { photos: 8, videos: 3, liens: 6, produits: 40, offres: 6, articles: 10, faq: 8 };
   const auj = () => new Date().toISOString().slice(0, 10);
 
   let siren = "", tableau = null, filtre = "", vitrineChargee = false, ficheChargee = false;
@@ -88,6 +89,7 @@
     $("#kpis").innerHTML =
       kpi(I.vues_30j, "visites de votre page (30 j)") +
       kpi(I.demandes_30j, "demandes reçues (30 j)") +
+      kpi(I.messages_non_lus || 0, "messages clients non lus", (I.messages_non_lus || 0) > 0) +
       kpi((I.par_statut.nouvelle || 0), "demandes à traiter", (I.par_statut.nouvelle || 0) > 0) +
       kpi(I.taux_acceptation == null ? "—" : I.taux_acceptation + " %", "demandes acceptées") +
       kpi(I.delai_reponse_h == null ? "—" : (I.delai_reponse_h < 48 ? I.delai_reponse_h + " h" : Math.round(I.delai_reponse_h / 24) + " j"), "délai moyen de réponse") +
@@ -140,6 +142,7 @@
     const actions = [];
     if (d.statut === "nouvelle") actions.push(`<button class="btn" data-action="acceptee">Accepter</button>`, `<button class="btn btn--warn" data-action="refusee">Décliner</button>`);
     if (d.statut === "acceptee") actions.push(`<button class="btn btn--ghost" data-action="traitee">Clôturer</button>`);
+    actions.push(`<button class="btn btn--ghost" data-action="messages">💬 Messages${d.nb_messages ? " (" + d.nb_messages + ")" : ""}${d.non_lus ? ` <span class="pastille pastille--msg">${d.non_lus} nouveau${d.non_lus > 1 ? "x" : ""}</span>` : ""}</button>`);
     if (d.statut !== "refusee" && d.statut !== "traitee" && d.devis_statut !== "accepte") actions.push(`<button class="btn btn--ghost" data-action="devis">${d.devis_statut ? "Modifier le devis" : "Proposer un devis"}</button>`);
     return `<article class="dem" data-id="${d.id}">
       <div class="dem__tete"><b>${esc(d.type || "Demande")}</b>${statut(d.statut)}</div>
@@ -173,6 +176,11 @@
   $("#listeDemandes").addEventListener("click", (e) => {
     const b = e.target.closest("[data-action]"); if (!b) return;
     const carte = b.closest(".dem"), id = Number(carte.dataset.id), zone = carte.querySelector(".dem__form"), a = b.dataset.action;
+    if (a === "messages") {
+      fil(zone, () => api(q("/api/espace/messages?id=" + id)), (texte) => api(q("/api/espace/messages"), { body: { id, texte } }), "artisan")
+        .then(() => { const p = b.querySelector(".pastille"); if (p) { p.remove(); chargerTableau(); } });
+      return;
+    }
     if (a === "devis") {
       zone.innerHTML = `<form class="panneau" style="margin-top:12px" data-form="devis">
         <div class="grille2">
@@ -238,6 +246,9 @@
       <input data-k="jusquau" type="date" value="${esc(o.jusquau || "")}" aria-label="Jusqu'au">
       <input class="large" data-k="titre" maxlength="80" placeholder="Titre de l'offre" value="${esc(o.titre || "")}" aria-label="Titre de l'offre">
       <textarea data-k="description" maxlength="300" placeholder="Description" aria-label="Description de l'offre">${esc(o.description || "")}</textarea></div>`,
+    faq: (x) => `<div class="ligne-ed"><button type="button" class="suppr" aria-label="Retirer cette question">×</button>
+      <input data-k="q" maxlength="150" placeholder="Question" value="${esc(x.q || "")}" aria-label="Question">
+      <textarea data-k="r" maxlength="600" placeholder="Réponse" aria-label="Réponse">${esc(x.r || "")}</textarea></div>`,
     articles: (a) => `<div class="ligne-ed"><button type="button" class="suppr" aria-label="Retirer cette actualité">×</button>
       <input data-k="titre" maxlength="100" placeholder="Titre" value="${esc(a.titre || "")}" aria-label="Titre de l'actualité">
       <input data-k="date" type="date" value="${esc(a.date || auj())}" aria-label="Date">
@@ -269,7 +280,15 @@
           ${champ("site", "Site internet", V.site, 'type="url" placeholder="https://…" maxlength="200"')}
           ${champ("adresse_retrait", "Adresse de retrait (si différente)", V.adresse_retrait, 'maxlength="200"')}
         </div>
-        ${zone("horaires", "Horaires", V.horaires, 400, "Ex. : mardi au samedi 7 h – 19 h 30, dimanche 7 h – 13 h.")}
+        <h3>Horaires de la semaine</h3>
+        <p class="dem__meta" style="margin-bottom:8px">Deux plages par jour au plus ; laissez vide les jours de fermeture. Votre page affiche alors « Ouvert maintenant » et Google lit vos horaires.</p>
+        <div class="grille-horaires" role="group" aria-label="Horaires de la semaine">
+          <span></span><small>Ouverture</small><small>Fermeture</small><small>Réouverture</small><small>Fermeture</small>
+          ${Object.entries(JOURS).map(([j, nom]) => { const h = (V.horaires_semaine || {})[j] || []; const t = (i, k, lib) => `<input type="time" data-j="${j}" data-p="${i}" data-b="${k}" value="${esc((h[i] || [])[k === "o" ? 0 : 1] || "")}" aria-label="${nom} — ${lib}">`;
+            return `<b>${nom}</b>${t(0, "o", "ouverture")}${t(0, "f", "fermeture")}${t(1, "o", "réouverture")}${t(1, "f", "fermeture du soir")}`; }).join("")}
+        </div>
+        <p style="margin:6px 0 12px"><button class="linklike" type="button" data-copier-lundi>Copier les horaires du lundi sur mardi → samedi</button></p>
+        ${zone("horaires", "Précisions sur les horaires (facultatif)", V.horaires, 400, "Ex. : fermé les jours fériés, ouvert le dimanche en décembre.")}
         <h3>Services</h3>${cases("services", SERVICES, V.services)}
         <h3>Régimes proposés</h3>${cases("regimes", REGIMES, V.regimes)}
         <h3>Ce que les clients peuvent vous demander</h3>
@@ -294,11 +313,17 @@
       ${liste("photos", "Photos", V.photos, "Adresses https d'images déjà en ligne (votre site, Instagram…). Vous devez en détenir les droits.")}
       ${liste("videos", "Vidéos", vid)}
       ${liste("articles", "Actualités", V.articles)}
+      ${liste("faq", "Questions fréquentes", V.faq, "Ex. : « Faites-vous des gâteaux sans gluten ? », « Combien de jours à l'avance commander une pièce montée ? ». Affichées sur votre page et lisibles par Google.")}
       <div class="panneau"><h2>Réseaux sociaux</h2><div class="grille2">${Object.entries(RESEAUX).map(([k, l]) => champ("r-" + k, l, (V.reseaux || {})[k], 'type="url" placeholder="https://…"')).join("")}</div></div>
       ${liste("liens", "Autres liens", V.liens)}
       <div class="barre-enr"><span id="retourVitrine" aria-live="polite"></span><button class="btn" type="submit">Publier ma vitrine</button></div>`;
   }
   $("#formVitrine").addEventListener("click", (e) => {
+    if (e.target.closest("[data-copier-lundi]")) {
+      const f = e.currentTarget;
+      for (const j of ["mar", "mer", "jeu", "ven", "sam"]) for (const i of [0, 1]) for (const k of ["o", "f"]) f.querySelector(`[data-j="${j}"][data-p="${i}"][data-b="${k}"]`).value = f.querySelector(`[data-j="lun"][data-p="${i}"][data-b="${k}"]`).value;
+      return;
+    }
     if (e.target.closest("[data-sans-fermeture]")) { for (const k of ["ferme_du", "ferme_au", "ferme_msg"]) e.currentTarget.elements[k].value = ""; return; }
     const s = e.target.closest(".suppr"); if (s) { s.closest(".ligne-ed").remove(); return; }
     const a = e.target.closest("[data-ajout]"); if (!a) return;
@@ -324,6 +349,11 @@
       });
     }
     v.videos = v.videos.map((x) => x.url).filter(Boolean);
+    v.horaires_semaine = {};
+    for (const j of Object.keys(JOURS)) {
+      const pl = [0, 1].map((i) => [f.querySelector(`[data-j="${j}"][data-p="${i}"][data-b="o"]`).value, f.querySelector(`[data-j="${j}"][data-p="${i}"][data-b="f"]`).value]).filter(([o, c]) => o && c);
+      if (pl.length) v.horaires_semaine[j] = pl;
+    }
     const du = f.elements.ferme_du.value, au = f.elements.ferme_au.value;
     v.fermeture = du && au ? { du, au, message: f.elements.ferme_msg.value.trim() } : null;
     return v;
@@ -334,6 +364,8 @@
     const v = lireVitrine(e.target);
     const http = [v.site, v.couverture, ...Object.values(v.reseaux), ...v.photos.map((p) => p.url), ...v.liens.map((l) => l.url)].filter((x) => x && !/^https:\/\//i.test(x));
     if (http.length) { out.innerHTML = `<span class="msg msg--err" role="alert">Les adresses doivent commencer par https:// (${esc(http[0])}).</span>`; return; }
+    const incoherent = Object.entries(v.horaires_semaine).find(([, pl]) => pl.some(([o, c]) => o >= c));
+    if (incoherent) { out.innerHTML = `<span class="msg msg--err" role="alert">${esc(JOURS[incoherent[0]])} : l'heure de fermeture doit suivre l'heure d'ouverture.</span>`; return; }
     if (v.fermeture && v.fermeture.au < v.fermeture.du) { out.innerHTML = `<span class="msg msg--err" role="alert">La date de fin de fermeture précède la date de début.</span>`; return; }
     if ((e.target.elements.ferme_du.value || e.target.elements.ferme_au.value) && !v.fermeture) { out.innerHTML = `<span class="msg msg--err" role="alert">Indiquez les deux dates de fermeture (ou retirez-la).</span>`; return; }
     btn.disabled = true; out.textContent = "Publication…";
