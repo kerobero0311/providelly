@@ -1,7 +1,7 @@
 /* Providelly — espace particulier : demandes et devis, favoris, rattachement d'une demande par son code. */
 (function () {
   "use strict";
-  const { $, esc, api, dateFr, euro, statut, DEVIS, msg, deconnexion, onglets } = window.ESP;
+  const { $, esc, api, dateFr, euro, statut, DEVIS, msg, deconnexion, onglets, fil } = window.ESP;
   const aujourdhui = new Date().toISOString().slice(0, 10);
 
   async function demarrer() {
@@ -32,6 +32,7 @@
       <p>${esc(d.besoin || "")}</p>
       ${d.reponse ? `<p><b>Réponse de l'artisan :</b> « ${esc(d.reponse)} »</p>` : ""}
       ${devis}
+      ${d.code ? `<div class="dem__actions"><button class="btn btn--ghost" data-messages="${esc(d.code)}">💬 Écrire à l'artisan${d.nb_messages ? " (" + d.nb_messages + ")" : ""}${d.non_lus ? ` <span class="pastille pastille--msg">${d.non_lus} nouveau${d.non_lus > 1 ? "x" : ""}</span>` : ""}</button></div><div class="dem__form"></div>` : ""}
       ${d.statut === "acceptee" && d.code && d.date_souhaitee >= aujourdhui ? `<div class="dem__actions"><a class="btn btn--ghost" href="/api/rdv/ics?code=${encodeURIComponent(d.code)}" download>📅 Ajouter à mon agenda</a></div>` : ""}
     </article>`;
   }
@@ -47,6 +48,13 @@
   }
 
   // Décision sur un devis
+  $("#listeDemandes").addEventListener("click", (e) => {
+    const f = e.target.closest("[data-annuler]"); if (f) { f.closest(".dem__form").innerHTML = ""; return; }
+    const b = e.target.closest("[data-messages]"); if (!b) return;
+    const code = b.dataset.messages, zone = b.closest(".dem").querySelector(".dem__form");
+    fil(zone, () => api("/api/rdv/messages?code=" + encodeURIComponent(code)), (texte) => api("/api/rdv/messages", { body: { code, texte } }), "client")
+      .then(() => { const p = b.querySelector(".pastille"); if (p) p.remove(); });
+  });
   $("#listeDemandes").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-devis]"); if (!b) return;
     const decision = b.dataset.devis;

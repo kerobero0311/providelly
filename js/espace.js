@@ -59,5 +59,31 @@
     return choisir;
   }
 
-  window.ESP = { esc, $, $$, api, dateFr, euro, statut, STATUTS, DEVIS, msg, deconnexion, onglets };
+  // Fil de messages d'une demande. lire() et ecrire(texte) renvoient { ok, items } ; moi = "client" | "artisan".
+  const heureFr = (t) => { const d = new Date(String(t).replace(" ", "T") + "Z"); return isNaN(d) ? t : d.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }); };
+  const AUTEURS = { client: "Client", artisan: "Artisan", equipe: "Équipe Providelly" };
+  async function fil(zone, lire, ecrire, moi) {
+    const id = "msg" + Math.random().toString(36).slice(2, 8);
+    zone.innerHTML = `<div class="panneau" style="margin-top:12px"><h3>Messages</h3><div class="fil" aria-live="polite"><p class="dem__meta">Chargement…</p></div>
+      <form><div class="champ"><label for="${id}">Votre message</label><textarea id="${id}" maxlength="1000" required></textarea></div>
+      <div class="dem__actions"><button class="btn" type="submit">Envoyer</button><button class="btn btn--ghost" type="button" data-annuler>Fermer</button></div><div class="retour" aria-live="polite"></div></form></div>`;
+    const box = zone.querySelector(".fil"), f = zone.querySelector("form"), ta = f.querySelector("textarea");
+    const afficher = (items) => {
+      box.innerHTML = items.length ? items.map((m) => `<div class="bulle${m.auteur === moi ? " bulle--moi" : ""}">${esc(m.texte)}<small>${esc(AUTEURS[m.auteur] || m.auteur)} · ${esc(heureFr(m.cree_le))}</small></div>`).join("")
+        : `<p class="dem__meta">Aucun message pour l'instant. ${moi === "client" ? "L'artisan" : "Votre client"} est prévenu par email quand vous écrivez.</p>`;
+      box.scrollTop = box.scrollHeight;
+    };
+    const d = await lire();
+    if (d.ok) afficher(d.items); else msg(box, "err", esc(d.error || "Chargement impossible."));
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const t = ta.value.trim(); if (t.length < 2) { ta.focus(); return; }
+      const b = f.querySelector("[type=submit]"); b.disabled = true;
+      const r = await ecrire(t); b.disabled = false;
+      if (!r.ok) { msg(f.querySelector(".retour"), "err", esc(r.error || "Erreur")); return; }
+      ta.value = ""; msg(f.querySelector(".retour"), "", ""); afficher(r.items);
+    });
+    ta.focus();
+  }
+  window.ESP = { esc, $, $$, api, dateFr, euro, statut, STATUTS, DEVIS, msg, deconnexion, onglets, fil };
 })();

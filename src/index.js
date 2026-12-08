@@ -1,6 +1,6 @@
 // Providelly — Worker : API (D1) + service des fichiers statiques.
 import { SERVICES, REGIMES, QUALITE, isAgrement, CRENEAUX, sanitizeChamps, json, isEmail, clean, isSiren, safeEq, readJson, notify, rateLimited, tooMany, noConsent, STATUTS_RDV, LIB_STATUT, siteUrl, icsEvenement, icsCalendrier, reponseFichier } from "./commun.js";
-import { routesComptes, routesAdminComptes, utilisateurCourant, prevenirArtisan, repondreDemande } from "./comptes.js";
+import { routesComptes, routesAdminComptes, utilisateurCourant, prevenirArtisan, repondreDemande, filMessages, ajouterMessage } from "./comptes.js";
 import { routesSeo } from "./seo.js";
 export { sanitizeChamps, STATUTS_RDV, SERVICES, REGIMES, QUALITE, isAgrement, CRENEAUX };
 const ALIMCONFIANCE = "https://dgal.opendatasoft.com/api/explore/v2.1/catalog/datasets/export_alimconfiance/records";
@@ -51,7 +51,7 @@ export default {
           const b = await readJson(request);
           if (!b) return json({ ok: false, error: "Requête invalide." }, 400);
           const artisan = clean(b.artisan, 120), email = clean(b.email, 160), siren = clean(String(b.siren || ""), 9);
-          const date = clean(b.date, 10), creneau = clean(b.creneau, 20), tel = clean(b.tel, 20), besoin = clean(b.besoin, 600);
+          const date = clean(b.date, 10), creneau = clean(b.creneau, 20), tel = clean(b.tel, 20), besoin = clean(b.besoin, 1500);
           if (!artisan) return json({ ok: false, error: "Artisan manquant." }, 400);
           if (siren && !isSiren(siren)) return json({ ok: false, error: "SIREN invalide." }, 400);
           if (!isEmail(email)) return json({ ok: false, error: "Email invalide." }, 400);
@@ -79,6 +79,19 @@ export default {
           const r = await env.DB.prepare("SELECT artisan, siren, type, date_souhaitee, creneau, statut, reponse, devis_montant, devis_detail, devis_validite, devis_statut, cree_le, maj_le FROM demandes_rdv WHERE code=?").bind(code).first();
           if (!r) return json({ ok: true, found: false });
           return json({ ok: true, found: true, item: Object.assign({}, r, { libelle: LIB_STATUT[r.statut] || r.statut }) });
+        }
+
+        // Fil de messages d'une demande, côté client : le code de suivi sert de clé (comme pour le suivi).
+        if (path === "/api/rdv/messages" && (request.method === "GET" || request.method === "POST")) {
+          if (await rateLimited(env, request, "msgC", 20)) return tooMany();
+          const b = request.method === "POST" ? await readJson(request) : null;
+          if (request.method === "POST") { const o = request.headers.get("origin"); if (!o || o !== url.origin) return json({ ok: false, error: "Origine refusée." }, 403); }
+          const code = clean(String((b ? b.code : url.searchParams.get("code")) || ""), 12).toUpperCase();
+          if (!isCode(code)) return json({ ok: false, error: "Code de suivi invalide." }, 400);
+          const d = await env.DB.prepare("SELECT id, code, artisan, siren, email, cree_le FROM demandes_rdv WHERE code=?").bind(code).first();
+          if (!d) return json({ ok: false, error: "Aucune demande avec ce code." }, 404);
+          if (b) { const err = await ajouterMessage(env, siteUrl(env, url), d, "client", b.texte); if (err) return json({ ok: false, error: err }, 400); }
+          return json({ ok: true, items: await filMessages(env, d.id, "client") });
         }
 
         // Ajouter un rendez-vous accepté à son agenda (Google Agenda, Outlook, iPhone) : le code de suivi suffit.

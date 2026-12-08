@@ -177,3 +177,14 @@ CREATE TABLE IF NOT EXISTS favoris (
 
 CREATE INDEX IF NOT EXISTS idx_rdv_siren ON demandes_rdv (siren);
 CREATE INDEX IF NOT EXISTS idx_rdv_util ON demandes_rdv (utilisateur_id);
+
+-- Fil de messages client ↔ artisan sur une demande (migration 0004)
+CREATE TABLE IF NOT EXISTS messages_demandes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  demande_id INTEGER NOT NULL,
+  auteur TEXT NOT NULL,
+  texte TEXT NOT NULL,
+  cree_le TEXT NOT NULL DEFAULT (datetime('now')),
+  lu_le TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_msg_demande ON messages_demandes (demande_id, id);

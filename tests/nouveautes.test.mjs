@@ -123,3 +123,58 @@ test("outils : CSV et .ics", () => {
   assert.match(e, /DTSTART;VALUE=DATE:20261224/);
   assert.match(e, /DTEND;VALUE=DATE:20261225/);
 });
+
+// ---------- Lot 2 : messagerie, horaires structurés, FAQ ----------
+test("messagerie : le client écrit avec son code, l'artisan répond ; lu/non lu ; autre SIREN refusé", async () => {
+  const env = freshEnv();
+  const cookie = await artisanConnecte(env);
+  const d = await demande(env, "123456789", "m@exemple.fr", "5.5.5.5");
+  assert.equal((await call(env, "/api/rdv/messages?code=TD-ZZZZ-ZZZZ")).status, 404);
+  const r0 = await brut(env, "/api/rdv/messages", { method: "POST", body: { code: d.code, texte: "Bonjour" } });
+  assert.equal(r0.status, 200);
+  const sansOrigine = await worker.fetch(new Request(ORIGINE + "/api/rdv/messages", { method: "POST", headers: { "content-type": "application/json", "CF-Connecting-IP": "6.6.6.6" }, body: JSON.stringify({ code: d.code, texte: "x y" }) }), env, { waitUntil() {} });
+  assert.equal(sansOrigine.status, 403);
+  assert.equal((await call(env, "/api/rdv/messages", { method: "POST", body: { code: d.code, texte: " " } })).status, 400);
+  const liste = await call(env, "/api/espace/demandes", { cookie });
+  assert.equal(liste.data.items[0].non_lus, 1);
+  assert.equal((await call(env, "/api/espace/tableau", { cookie })).data.indicateurs.messages_non_lus, 1);
+  const fil = await call(env, "/api/espace/messages?id=" + d.id, { cookie });
+  assert.deepEqual(fil.data.items.map((m) => [m.auteur, m.texte]), [["client", "Bonjour"]]);
+  assert.equal((await call(env, "/api/espace/demandes", { cookie })).data.items[0].non_lus, 0, "lu à l'ouverture");
+  const rep = await call(env, "/api/espace/messages", { method: "POST", cookie, body: { id: d.id, texte: "Avec plaisir, à samedi" } });
+  assert.equal(rep.data.items.length, 2);
+  const cli = await call(env, "/api/rdv/messages?code=" + d.code);
+  assert.equal(cli.data.items[1].auteur, "artisan");
+  assert.ok(!JSON.stringify(cli.data).includes("m@exemple.fr"));
+  // un autre artisan ne voit pas ce fil
+  const autre = await artisanConnecte(env, "987654321");
+  assert.equal((await call(env, "/api/espace/messages?id=" + d.id, { cookie: autre })).status, 404);
+});
+
+test("horaires de la semaine et FAQ : assainis, publiés en JSON-LD, « ouvert maintenant » calculé sur la page", async () => {
+  const v = sanitizeVitrine({
+    horaires_semaine: { lun: [["07:00", "13:00"], ["15:00", "19:30"]], mar: [["19:00", "08:00"]], mer: [["7h", "12:00"]], jeu: [["08:00", "12:00"], ["11:00", "18:00"]], xyz: [["08:00", "09:00"]] },
+    faq: [{ q: "Sans gluten ?", r: "Oui, sur commande 48 h avant." }, { q: "Sans réponse" }]
+  });
+  assert.deepEqual(v.horaires_semaine, { lun: [["07:00", "13:00"], ["15:00", "19:30"]], jeu: [["08:00", "12:00"]] });
+  assert.equal(v.faq.length, 1);
+  assert.equal(sanitizeVitrine({ horaires_semaine: { lun: [] } }).horaires_semaine, null);
+
+  const env = freshEnv();
+  const cookie = await artisanConnecte(env);
+  await call(env, "/api/espace/vitrine", { method: "POST", cookie, body: { vitrine: { horaires_semaine: { sam: [["07:00", "19:00"]] }, faq: [{ q: "Livrez-vous ?", r: "Oui, dans un rayon de 10 km." }] } } });
+  const page = await (await brut(env, "/etablissement/123456789-boulangerie-test")).text();
+  assert.match(page, /"openingHoursSpecification":\[\{"@type":"OpeningHoursSpecification","dayOfWeek":"https:\/\/schema.org\/Saturday","opens":"07:00","closes":"19:00"\}\]/);
+  assert.match(page, /"@type":"FAQPage"/);
+  assert.match(page, /<details class="vt-faq"><summary>Livrez-vous \?<\/summary>/);
+  assert.match(page, /id="pvOuvert"/);
+  assert.match(page, /<th>Dimanche<\/th><td>Fermé<\/td>/);
+});
+
+test("demande : le besoin peut porter une commande composée (1 500 caractères)", async () => {
+  const env = freshEnv();
+  const long = "Commande :\n" + "- 2 × Baguette tradition (1,30 € / pièce)\n".repeat(25);
+  const r = await call(env, "/api/rdv", { method: "POST", ip: "7.7.7.7", body: { artisan: "Boulangerie Test", siren: "123456789", type: "Commande", date: inDays(3), email: "b@exemple.fr", besoin: long, consent: true } });
+  assert.equal(r.status, 200);
+  assert.equal(env.DB.raw.prepare("SELECT length(besoin) AS n FROM demandes_rdv").get().n, Math.min(long.trim().length, 1500));
+});

@@ -180,3 +180,13 @@
 .ferme{background:#fdf1e3;border:1px solid #e9c59c;color:#6b3f12;border-radius:12px;padding:10px 14px;margin:10px 0;font-weight:600;font-size:14.5px}
 .ferme--hero{display:inline-block;background:rgba(253,241,227,.96)}
 .outils-dem{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+
+/* Horaires, « ouvert maintenant », FAQ, messages, commande */
+.vt-horaires{margin-top:14px}.vt-horaires table{width:100%;border-collapse:collapse;font-size:14px}.vt-horaires th{text-align:left;font-weight:600;padding:4px 0;width:42%}.vt-horaires td{padding:4px 0}
+.ouvert{display:inline-block;font-weight:700;font-size:13.5px;border-radius:999px;padding:4px 12px;background:#f3e3e0;color:#7a2e3a;margin:4px 0 8px}.ouvert--oui{background:#e3f0e5;color:#1f4a2a}
+.vt-faq{border-bottom:1px solid var(--line);padding:10px 0}.vt-faq summary{cursor:pointer;font-weight:600}.vt-faq p{margin-top:8px}
+.fil{display:flex;flex-direction:column;gap:8px;margin:10px 0;max-height:340px;overflow:auto}
+.bulle{max-width:85%;padding:8px 12px;border-radius:14px;background:#f1ece2;white-space:pre-line;font-size:14px}.bulle--moi{align-self:flex-end;background:#e3f0e5}.bulle small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
+.panier{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 12px;background:#fff}.panier li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0;list-style:none}.panier input{width:64px}.panier__total{font-weight:700;text-align:right;margin-top:6px}
+.grille-horaires{display:grid;grid-template-columns:90px repeat(4,1fr);gap:6px;align-items:center}.grille-horaires input{width:100%}
+.pastille--msg{background:var(--ochre)}
