@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace artisan — Providelly</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2f5d3a">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css?v=2026120801">
+<link rel="stylesheet" href="css/espace.css?v=2026120801">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header class="nav">
+  <div class="wrap nav__inner">
+    <a class="brand" href="/" aria-label="Providelly — accueil"><span class="brand__mark" aria-hidden="true">◗</span><span class="brand__name">Providelly</span></a>
+    <nav class="nav__links" aria-label="Navigation principale"><a href="/#annuaire">Annuaire</a><a href="/compte.html">Mon compte</a></nav>
+    <a href="/" class="btn btn--sm">Retour au site</a>
+  </div>
+</header>
+
+<!-- Pas encore d'établissement validé : demande de rattachement -->
+<main class="wrap" id="vueRattacher" hidden style="padding-top:34px;padding-bottom:60px;max-width:760px">
+  <h1 tabindex="-1">Votre espace artisan</h1>
+  <p class="esp__lead">Pour gérer la page de votre établissement, indiquez son SIREN. L'équipe Providelly vérifie que vous en êtes bien responsable avant d'ouvrir l'accès (en général sous 48 h ouvrées).</p>
+  <div class="panneau">
+    <form id="formRattacher" novalidate>
+      <div class="champ"><label for="siren">SIREN de l'établissement (9 chiffres)</label><input id="siren" inputmode="numeric" autocomplete="off" placeholder="123 456 789" required>
+        <small>Il figure sur vos factures et sur <a class="linklike" href="https://annuaire-entreprises.data.gouv.fr" target="_blank" rel="noopener">annuaire-entreprises.data.gouv.fr</a>.</small></div>
+      <div class="champ"><label for="preuve">Comment pouvons-nous vérifier ? (facultatif)</label><textarea id="preuve" maxlength="300" placeholder="Ex. : appelez la boutique au numéro affiché, demandez Marie ; ou mon email est contact@ma-boulangerie.fr"></textarea>
+        <small>Nous ne demandons jamais de pièce d'identité ni de mot de passe.</small></div>
+      <button class="btn" type="submit">Demander l'accès</button>
+    </form>
+    <div id="retourRattacher" aria-live="polite"></div>
+  </div>
+  <div id="demandesAcces"></div>
+</main>
+
+<!-- Espace ouvert -->
+<div class="esp" id="contenu" hidden>
+  <aside class="esp__side">
+    <div class="esp__who" id="qui"><b>Chargement…</b></div>
+    <select id="choixEtab" class="esp__etab" aria-label="Établissement géré" hidden></select>
+    <div class="esp__menu" role="tablist" aria-label="Rubriques de l'espace artisan" aria-orientation="vertical">
+      <button role="tab" data-onglet="tableau" aria-selected="true">Tableau de bord</button>
+      <button role="tab" data-onglet="demandes" aria-selected="false">Demandes <span class="pastille" id="pNouvelles" hidden></span></button>
+      <button role="tab" data-onglet="vitrine" aria-selected="false">Ma vitrine</button>
+      <button role="tab" data-onglet="fiche" aria-selected="false">Labels et agrément</button>
+      <button role="tab" data-onglet="supports" aria-selected="false">QR code et affiches</button>
+      <button role="tab" data-onglet="abonnement" aria-selected="false">Abonnement</button>
+    </div>
+    <p style="margin-top:14px"><button class="linklike" type="button" id="btnDeco">Se déconnecter</button></p>
+  </aside>
+
+  <main class="esp__main">
+    <section data-panneau="tableau" role="tabpanel">
+      <h1 id="nomEtab">Tableau de bord</h1>
+      <p class="esp__lead" id="sousEtab"></p>
+      <div id="alerteAbo"></div>
+      <div class="cartes" id="kpis"></div>
+      <div class="panneau">
+        <h2>Les 30 derniers jours</h2>
+        <h3>Visites de votre page</h3>
+        <div class="barres" id="graphVues" role="img"></div>
+        <h3>Demandes reçues</h3>
+        <div class="barres" id="graphDemandes" role="img"></div>
+        <div class="legende"><span><i style="background:var(--green)"></i>visites par jour</span><span><i style="background:var(--ochre)"></i>demandes par jour</span></div>
+      </div>
+      <div class="panneau" id="lienPublic"></div>
+    </section>
+
+    <section data-panneau="demandes" role="tabpanel" hidden>
+      <h1>Demandes</h1>
+      <p class="esp__lead">Rendez-vous, commandes et demandes de devis adressés à votre établissement. Le client est prévenu par email à chaque réponse et suit tout avec son code.</p>
+      <div class="filtres" role="group" aria-label="Filtrer les demandes">
+        <button type="button" data-filtre="" aria-pressed="true">Toutes</button>
+        <button type="button" data-filtre="nouvelle" aria-pressed="false">À traiter</button>
+        <button type="button" data-filtre="acceptee" aria-pressed="false">Acceptées</button>
+        <button type="button" data-filtre="traitee" aria-pressed="false">Clôturées</button>
+        <button type="button" data-filtre="refusee" aria-pressed="false">Déclinées</button>
+      </div>
+      <div id="listeDemandes" aria-live="polite"></div>
+    </section>
+
+    <section data-panneau="vitrine" role="tabpanel" hidden>
+      <h1>Ma vitrine</h1>
+      <p class="esp__lead">Ce que vous écrivez ici est publié directement sur votre page Providelly (et lisible par Google). Vous en êtes responsable : prix, allergènes et offres doivent être exacts.</p>
+      <div id="etatVitrine"></div>
+      <form id="formVitrine" novalidate></form>
+    </section>
+
+    <section data-panneau="fiche" role="tabpanel" hidden>
+      <h1>Labels et agrément</h1>
+      <p class="esp__lead">Ces informations engagent la confiance des clients : elles sont publiées après vérification par l'équipe.</p>
+      <form class="panneau" id="formFiche" novalidate></form>
+      <div id="retourFiche" aria-live="polite"></div>
+    </section>
+
+    <section data-panneau="supports" role="tabpanel" hidden>
+      <h1>QR code et affiches</h1>
+      <p class="esp__lead">Imprimez un support à vos couleurs : vos clients scannent le QR code et arrivent sur votre page pour commander, demander un devis ou voir vos horaires.</p>
+      <div class="supports" id="supports"></div>
+    </section>
+
+    <section data-panneau="abonnement" role="tabpanel" hidden>
+      <h1>Abonnement</h1>
+      <div id="abonnement"></div>
+    </section>
+  </main>
+</div>
+<script src="js/espace.js?v=2026120801"></script>
+<script src="js/artisan.js?v=2026120801"></script>
+</body>
+</html>

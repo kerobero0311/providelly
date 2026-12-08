@@ -2,7 +2,7 @@
 
 Public : particuliers qui cherchent un artisan de bouche de confiance, artisans, réseau UniLaSalle.
 Meilleures périodes : **avant les fêtes** (commandes de fin d'année, traiteur) et **printemps** (marchés, circuit court).
-Rythme : **3 publications par semaine** (mardi, jeudi, samedi). Lien : https://providelly.erroir-irect.workers.dev
+Rythme : **3 publications par semaine** (mardi, jeudi, samedi). Lien : https://providelly.fr
 Message de fond : on **demande** un rendez-vous ou une commande sur-mesure et on **suit** la réponse avec un code ;
 pas de paiement en ligne (voir les règles de `textes.md`).
 

@@ -29,7 +29,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="css/styles.css?v=2026120501">
+<link rel="stylesheet" href="css/styles.css?v=2026120801">
+<link rel="stylesheet" href="css/espace.css?v=2026120801">
 <!-- pwa:debut -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -51,6 +52,7 @@
       <a href="#annuaire">Annuaire</a>
       <a href="#artisans">Pour les artisans</a>
       <a href="#suivi" onclick="TD.openSuivi();return false;">Suivre ma demande</a>
+      <a href="/connexion.html" id="navCompte" class="nav__compte">Se connecter</a>
     </nav>
     <a href="#annuaire" class="btn btn--sm">Trouver un artisan</a>
   </div>
@@ -226,11 +228,13 @@
     <div class="wrap pro">
       <div class="pro__text">
         <h2 class="section__title">Vous êtes artisan de bouche&nbsp;?</h2>
-        <p>Dans un marché sous tension (près de 70 000 défaillances d'entreprises en France en 2025, toutes activités, selon Altares), sécuriser et renouveler sa clientèle est vital. Providelly vous donne un canal direct vers les particuliers — <strong>gratuit et sans commission</strong> pendant la phase pilote.</p>
+        <p>Dans un marché sous tension (près de 70 000 défaillances d'entreprises en France en 2025, toutes activités, selon Altares), sécuriser et renouveler sa clientèle est vital. Providelly vous donne un canal direct vers les particuliers, <strong>sans commission</strong> : gratuit jusqu'à 15 clients servis par mois, puis une formule Pro à prix fixe (tarif affiché dans votre espace, aucun paiement en ligne).</p>
         <ul class="checklist checklist--dark">
           <li>Votre fiche existe déjà (données SIRENE) : complétez-la en 2 minutes — disponibilités, services, horaires.</li>
           <li>Des demandes de rendez-vous qualifiées (besoin, date, créneau) au lieu d'appels à toute heure.</li>
-          <li>Vous acceptez ou déclinez : le client suit la réponse avec son code.</li>
+          <li>Votre espace artisan : vous acceptez ou déclinez, envoyez vos devis ; le client suit la réponse avec son code ou son compte.</li>
+          <li>Une vitrine à votre image : présentation, produits et prix, offres du moment, photos, vidéos, réseaux sociaux ; une page trouvable sur Google.</li>
+          <li>Vos chiffres : visites de votre page, demandes reçues, délai de réponse ; QR code et affiches à imprimer.</li>
           <li>Précommandes de fêtes (bûches, volailles, plateaux) reçues par écrit, avec la date et le créneau.</li>
           <li>Vos atouts mis en avant : Bio, signes de qualité, agrément sanitaire et résultat du contrôle officiel Alim'confiance.</li>
         </ul>
@@ -245,6 +249,7 @@
           <p class="toolbox__note">83&nbsp;% des TPE et PME ont déjà au moins un outil de visibilité en ligne (France Num, 2026) : être trouvé sur Internet devient la norme.</p>
         </div>
         <a href="#" class="btn" onclick="TD.openClaim();return false;">Inscrire mon établissement</a>
+        <a href="/connexion.html?pour=artisan" class="btn btn--ghost" style="margin-left:8px">Ouvrir mon espace artisan</a>
       </div>
       <div class="pro__stat">
         <div class="stat"><b>≈ 38 000</b><span>entreprises de boulangerie-pâtisserie et de charcuterie (Agreste, 2024)</span></div>
@@ -287,7 +292,7 @@
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="js/app.js?v=2026120501"></script>
-<script src="js/chat.js?v=2026120501"></script>
+<script src="js/app.js?v=2026120801"></script>
+<script src="js/chat.js?v=2026120801"></script>
 </body>
 </html>

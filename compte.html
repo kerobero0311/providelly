@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon compte — Providelly</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2f5d3a">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css?v=2026120801">
+<link rel="stylesheet" href="css/espace.css?v=2026120801">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header class="nav">
+  <div class="wrap nav__inner">
+    <a class="brand" href="/" aria-label="Providelly — accueil"><span class="brand__mark" aria-hidden="true">◗</span><span class="brand__name">Providelly</span></a>
+    <nav class="nav__links" aria-label="Navigation principale"><a href="/#annuaire">Annuaire</a><a href="/#artisans">Pour les artisans</a></nav>
+    <a href="/#annuaire" class="btn btn--sm">Trouver un artisan</a>
+  </div>
+</header>
+
+<div class="esp" id="contenu">
+  <aside class="esp__side">
+    <div class="esp__who" id="qui"><b>Chargement…</b></div>
+    <div class="esp__menu" role="tablist" aria-label="Rubriques de mon compte" aria-orientation="vertical">
+      <button role="tab" data-onglet="demandes" aria-selected="true">Mes demandes <span class="pastille" id="pDevis" hidden></span></button>
+      <button role="tab" data-onglet="favoris" aria-selected="false">Mes artisans favoris</button>
+      <button role="tab" data-onglet="rattacher" aria-selected="false">Retrouver une demande</button>
+      <button role="tab" data-onglet="profil" aria-selected="false">Mon profil</button>
+    </div>
+    <p style="margin-top:14px"><a class="linklike" href="/artisan.html" id="lienArtisan">Vous êtes artisan ? Votre espace →</a></p>
+  </aside>
+
+  <main class="esp__main">
+    <section data-panneau="demandes" role="tabpanel">
+      <h1>Mes demandes</h1>
+      <p class="esp__lead">Rendez-vous, commandes et devis envoyés aux artisans. Le règlement se fait toujours chez l'artisan : Providelly ne prend aucun paiement.</p>
+      <div id="listeDemandes" aria-live="polite"></div>
+    </section>
+
+    <section data-panneau="favoris" role="tabpanel" hidden>
+      <h1>Mes artisans favoris</h1>
+      <p class="esp__lead">Ajoutez un artisan depuis sa fiche avec le bouton « ☆ Favori ».</p>
+      <div id="listeFavoris" aria-live="polite"></div>
+    </section>
+
+    <section data-panneau="rattacher" role="tabpanel" hidden>
+      <h1>Retrouver une demande</h1>
+      <p class="esp__lead">Vous avez fait une demande sans être connecté(e) ? Son code de suivi prouve qu'elle est à vous : ajoutez-la à votre compte.</p>
+      <div class="panneau">
+        <form id="formRattacher" novalidate>
+          <div class="champ"><label for="code">Code de suivi</label><input id="code" name="code" required placeholder="TD-AB12-CD34" autocomplete="off" pattern="[Tt][Dd]-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}"></div>
+          <button class="btn" type="submit">Ajouter à mon compte</button>
+        </form>
+        <div id="retourRattacher" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section data-panneau="profil" role="tabpanel" hidden>
+      <h1>Mon profil</h1>
+      <div class="panneau" id="profil"></div>
+      <div class="panneau">
+        <h2>Vos données</h2>
+        <p>Nous conservons votre email, votre nom (s'il est fourni par Google ou Microsoft), vos demandes et vos favoris, uniquement pour faire fonctionner votre compte. Les demandes sont supprimées au plus tard 12 mois après leur envoi.</p>
+        <p style="margin-top:8px">Pour obtenir une copie de vos données ou supprimer votre compte, écrivez à l'équipe depuis la messagerie de la <a class="linklike" href="/">page d'accueil</a> (bouton 💬).</p>
+      </div>
+      <button class="btn btn--ghost" type="button" id="btnDeco">Se déconnecter</button>
+    </section>
+  </main>
+</div>
+<script src="js/espace.js?v=2026120801"></script>
+<script src="js/compte.js?v=2026120801"></script>
+</body>
+</html>
