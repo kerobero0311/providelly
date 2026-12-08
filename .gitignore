@@ -28,3 +28,6 @@ scripts/import_batch.sql
 docs/ppi/_sources/html/
 __pycache__/
 scripts/_photos/
+
+# bande-annonce : images clés de contrôle
+communication/bande-annonce/_images/
