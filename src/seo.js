@@ -6,6 +6,7 @@
 import qrcode from "qrcode-generator";
 import { esc, slug, siteUrl, isSiren, today } from "./commun.js";
 import { lireVitrine } from "./comptes.js";
+import { supportGeneral, FORMATS, PUBLICS } from "./supports.js";
 
 const PAR_SITEMAP = 40000;
 const html = (body, status = 200, extra = {}) => new Response(body, { status, headers: Object.assign({ "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "cache-control": "public, max-age=300" }, extra) });
@@ -225,6 +226,12 @@ export async function routesSeo(request, env, url) {
     const bon = slug(d.a.nom);
     if ((me[2] || "") !== bon) return new Response(null, { status: 301, headers: { location: `/etablissement/${me[1]}-${bon}` } });
     return html(pageEtablissement(env, url, d));
+  }
+  // Supports généraux (particuliers, artisans) imprimés avec l'adresse providelly.fr
+  if (path === "/supports/providelly") {
+    const pub = PUBLICS.includes(url.searchParams.get("public")) ? url.searchParams.get("public") : "particuliers";
+    const format = FORMATS[url.searchParams.get("format")] ? url.searchParams.get("format") : "affiche";
+    return html(supportGeneral(pub, format), 200, { "cache-control": "public, max-age=3600" });
   }
   const mp = path.match(/^\/supports\/(\d{9})$/);
   if (mp) {

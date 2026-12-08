@@ -5,7 +5,7 @@
   "description": "Providelly — artisans de bouche vérifiés : annuaire SIRENE, demande de rendez-vous avec suivi (Cloudflare Worker + D1).",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check src/index.js && node --check src/comptes.js && node --check src/seo.js && node --check src/commun.js && node --check js/app.js && node --check js/admin.js && node --check js/chat.js",
+    "check": "node --check src/index.js && node --check src/comptes.js && node --check src/seo.js && node --check src/supports.js && node --check src/commun.js && node --check js/app.js && node --check js/admin.js && node --check js/chat.js && node --check js/espace.js && node --check js/connexion.js && node --check js/compte.js && node --check js/artisan.js",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
   },

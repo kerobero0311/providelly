@@ -1,10 +1,10 @@
 // Service worker généré par _commun/outils/pwa.mjs — ne pas modifier à la main (relancer l'outil).
 // Pages : réseau d'abord (contenu toujours à jour), copie hors ligne en secours.
 // Fichiers (CSS, JS, images, données) : cache immédiat puis mise à jour en arrière-plan.
-const VERSION = '2026120501';
+const VERSION = 'dbbdcbcedf';
 const CACHE = 'pwa-' + VERSION;
 const PRECACHE = ["./","index.html"];
-const IGNORER = ["/api/","/admin"];
+const IGNORER = ["/api/","/admin","/auth/","/supports/","/qr.svg"];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).catch(() => null).then(() => self.skipWaiting()));
 });

@@ -4,7 +4,9 @@
   const $ = (s) => document.querySelector(s);
   const KEY = "td_admin_token";
   let current = "demandes";
-  let cache = { demandes: [], inscriptions: [], modifications: [], messagerie: [] };
+  let cache = { demandes: [], inscriptions: [], modifications: [], messagerie: [], comptes: [], abonnements: [], vitrines: [] };
+  let regles = null, nbUtilisateurs = 0;
+  const liensGeneres = {}; // liens de connexion générés pendant la session (affichés pour être copiés)
 
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -37,6 +39,12 @@
     cache.inscriptions = i.items || [];
     cache.modifications = m.items || [];
     cache.messagerie = c.items || [];
+    // Comptes, abonnements, vitrines : tolérant si la migration 0003 n'est pas encore appliquée.
+    const sur = (path) => api(path).catch((e) => { if (e.message === "401") throw e; return { items: [] }; });
+    const [co, ab, vi] = await Promise.all([sur("/api/admin/comptes"), sur("/api/admin/abonnements"), sur("/api/admin/vitrines")]);
+    cache.comptes = co.items || []; nbUtilisateurs = co.utilisateurs || 0;
+    cache.abonnements = ab.items || []; regles = ab.regles || null;
+    cache.vitrines = vi.items || [];
     const modPending = cache.modifications.filter((x) => x.statut === "en_attente").length;
     const chatUnread = cache.messagerie.reduce((n, x) => n + (Number(x.non_lus) || 0), 0);
     const ps = s.rdv_par_statut || {};
@@ -48,7 +56,9 @@
        <div class="kpi-box"><b>${s.demandes_rdv ?? cache.demandes.length}</b><span>demandes de rendez-vous</span></div>
        <div class="kpi-box"><b>${s.inscriptions ?? cache.inscriptions.length}</b><span>inscriptions d'artisans</span></div>
        <div class="kpi-box"><b>${modPending}</b><span>modifications à valider</span></div>
-       <div class="kpi-box"><b>${chatUnread}</b><span>messages non lus</span></div>`;
+       <div class="kpi-box"><b>${chatUnread}</b><span>messages non lus</span></div>
+       <div class="kpi-box"><b>${cache.comptes.filter((x) => x.statut === "en_attente").length}</b><span>espaces artisan à vérifier</span></div>
+       <div class="kpi-box"><b>${nbUtilisateurs}</b><span>comptes créés</span></div>`;
     renderTable();
   }
 
@@ -67,8 +77,10 @@
   function actions(r) { // inscriptions
     const toggle = (r.statut === "traitee") ? "nouvelle" : "traitee";
     const lbl = (r.statut === "traitee") ? "↩ Rouvrir" : "✓ Traitée";
-    return `<button class="act" onclick="ADMIN.setStatut(${r.id},'${toggle}')">${lbl}</button>` +
-      `<button class="act act--del" onclick="ADMIN.remove(${r.id})">🗑 Suppr.</button>`;
+    const ouvrir = r.siren && r.statut !== "traitee" ? `<button class="act" onclick="ADMIN.ouvrirEspace(${r.id})" title="Créer le compte (lien email) et l'espace artisan après vérification">🔑 Ouvrir l'espace</button>` : "";
+    const lien = liensGeneres["i" + r.id] ? `<code class="lien-copie">${esc(liensGeneres["i" + r.id])}</code>` : "";
+    return ouvrir + `<button class="act" onclick="ADMIN.setStatut(${r.id},'${toggle}')">${lbl}</button>` +
+      `<button class="act act--del" onclick="ADMIN.remove(${r.id})">🗑 Suppr.</button>` + lien;
   }
   function modBadge(s) {
     const map = { approuvee: ["traitee", "Approuvée"], refusee: ["nouvelle", "Refusée"], en_attente: ["nouvelle", "En attente"] };
@@ -115,6 +127,9 @@
     const wrap = $("#tableWrap");
     const rows = cache[current];
     if (current === "messagerie") { renderChats(wrap, rows); return; }
+    if (current === "comptes") { renderComptes(wrap, rows); return; }
+    if (current === "abonnements") { renderAbonnements(wrap, rows); return; }
+    if (current === "vitrines") { renderVitrines(wrap, rows); return; }
     if (!rows.length) { wrap.innerHTML = `<p class="muted">Aucune entrée pour l'instant.</p>`; return; }
     let html = "<table class='data'><thead><tr>";
     if (current === "demandes") {
@@ -183,7 +198,113 @@
     renderTable();
   }
 
-  window.ADMIN = { login, logout, tab, setStatut, repondre, purge, remove, refresh, exportCsv, approveMod, rejectMod, openThread, replyChat };
+  // ---------- Comptes (rattachement compte ↔ SIREN, décidé après vérification) ----------
+  const VERIF = { domaine: "email au domaine de l'entreprise", rappel: "rappel au numéro public", visite: "visite en boutique", autre: "autre (préciser en note)" };
+  const LIB_COMPTE = { en_attente: "À vérifier", actif: "Actif", refuse: "Refusé", suspendu: "Suspendu" };
+  function renderComptes(wrap, rows) {
+    const intro = `<p class="regles">Avant d'activer : vérifiez que la personne gère bien l'établissement (SIREN ↗), par un rappel au numéro public de la boutique, un email au domaine de l'entreprise ou une visite. Un seul compte actif par SIREN.</p>`;
+    if (!rows.length) { wrap.innerHTML = intro + `<p class="muted">Aucune demande d'espace artisan pour l'instant.</p>`; return; }
+    let h = intro + "<table class='data'><thead><tr><th>#</th><th>Statut</th><th>Établissement</th><th>Compte</th><th>Preuve proposée</th><th>Vérification</th><th>Demandé le</th><th>Actions</th></tr></thead><tbody>";
+    rows.forEach((r) => {
+      const act = [];
+      if (r.statut !== "actif") act.push(`<button class="act" onclick="ADMIN.decider(${r.id},'actif')">✓ Activer</button>`);
+      if (r.statut === "en_attente") act.push(`<button class="act act--del" onclick="ADMIN.decider(${r.id},'refuse')">✕ Refuser</button>`);
+      if (r.statut === "actif") act.push(`<button class="act act--del" onclick="ADMIN.decider(${r.id},'suspendu')">⏸ Suspendre</button>`);
+      act.push(`<button class="act" onclick="ADMIN.lienConnexion(${r.utilisateur_id},${r.id})" title="Lien de connexion valable 72 h, à transmettre vous-même">🔗 Lien</button>`);
+      const lien = liensGeneres["c" + r.id] ? `<code class="lien-copie">${esc(liensGeneres["c" + r.id])}</code>` : "";
+      h += `<tr><td>${r.id}</td><td><span class="st st--${esc(r.statut)}">${esc(LIB_COMPTE[r.statut] || r.statut)}</span></td>
+        <td>${esc(r.etablissement || "?")}${r.ville ? " · " + esc(r.ville) : ""}<br><a class="muted" href="https://annuaire-entreprises.data.gouv.fr/entreprise/${esc(r.siren)}" target="_blank" rel="noopener">SIREN ${esc(r.siren)} ↗</a></td>
+        <td>${esc(r.personne || "")}<br><span class="muted">${esc(r.email || "—")} (${esc(r.fournisseur)})</span></td>
+        <td>${esc(r.preuve || "—")}</td><td>${esc(VERIF[r.verification] || "—")}${r.note ? `<br><span class="muted">${esc(r.note)}</span>` : ""}</td>
+        <td class="muted">${esc(r.cree_le)}</td><td>${act.join("")}${lien}</td></tr>`;
+    });
+    wrap.innerHTML = h + "</tbody></table>";
+  }
+  function demanderVerification() {
+    const v = prompt("Comment avez-vous vérifié que cette personne gère l'établissement ?\n1 = email au domaine de l'entreprise\n2 = rappel au numéro public\n3 = visite en boutique\n4 = autre", "2");
+    if (v === null) return null;
+    const verification = { 1: "domaine", 2: "rappel", 3: "visite", 4: "autre" }[v.trim()];
+    if (!verification) { alert("Choix invalide."); return null; }
+    const note = prompt("Note interne (facultatif) :", "") || "";
+    return { verification, note };
+  }
+  async function decider(id, statut) {
+    let extra = {};
+    if (statut === "actif") { const v = demanderVerification(); if (!v) return; extra = v; }
+    else if (!confirm((statut === "refuse" ? "Refuser" : "Suspendre") + " l'accès #" + id + " ?")) return;
+    else extra.note = prompt("Motif (note interne, facultatif) :", "") || "";
+    const out = await post("/api/admin/comptes/decider", Object.assign({ id, statut }, extra));
+    if (!out.ok) alert(out.error || "Erreur");
+    await loadAll();
+  }
+  async function lienConnexion(uid, cid) {
+    const out = await post("/api/admin/comptes/lien", { utilisateur_id: uid });
+    if (!out.ok) { alert(out.error || "Erreur"); return; }
+    liensGeneres["c" + cid] = out.lien;
+    copier(out.lien);
+    renderTable();
+  }
+  async function ouvrirEspace(iid) {
+    const v = demanderVerification(); if (!v) return;
+    const out = await post("/api/admin/comptes/ouvrir", Object.assign({ inscription_id: iid }, v));
+    if (!out.ok) { alert(out.error || "Erreur"); return; }
+    liensGeneres["i" + iid] = out.lien;
+    copier(out.lien);
+    await loadAll();
+  }
+  function copier(t) {
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => alert("Lien de connexion copié (valable 72 h, une seule fois). Transmettez-le à l'artisan.")).catch(() => prompt("Lien à copier :", t));
+    else prompt("Lien à copier :", t);
+  }
+
+  // ---------- Abonnements ----------
+  const LIB_ABO = { gratuit: "Gratuit", seuil_proche: "Seuil proche", grace: "Grâce", limite: "Vitrine réduite", pro: "Pro" };
+  function renderAbonnements(wrap, rows) {
+    const R = regles ? `<p class="regles">Règle : gratuit jusqu'à <b>${regles.seuil}</b> clients différents servis (demandes acceptées ou clôturées) sur ${regles.jours} jours glissants ; au-delà, ${regles.grace} jours de grâce puis vitrine réduite (les demandes restent ouvertes). Formule Pro : <b>${esc(regles.prix)}</b>, activée ici après paiement hors ligne (pas de paiement sur le site).</p>` : "";
+    if (!rows.length) { wrap.innerHTML = R + `<p class="muted">Aucun établissement avec un espace actif.</p>`; return; }
+    let h = R + "<table class='data'><thead><tr><th>Établissement</th><th>État</th><th>Clients (30 j)</th><th>Seuil atteint le</th><th>Pro jusqu'au</th><th>Actions</th></tr></thead><tbody>";
+    rows.forEach((r) => {
+      const st = { gratuit: "traitee", seuil_proche: "nouvelle", grace: "nouvelle", limite: "refusee", pro: "traitee" }[r.etat] || "nouvelle";
+      h += `<tr><td>${esc(r.nom || "?")}${r.ville ? " · " + esc(r.ville) : ""}<br><span class="muted">SIREN ${esc(r.siren)}</span></td>
+        <td><span class="st st--${st}">${esc(LIB_ABO[r.etat] || r.etat)}</span></td><td>${r.clients} / ${r.seuil}</td>
+        <td class="muted">${esc(r.seuil_atteint_le || "—")}${r.grace_jusquau ? "<br>grâce → " + esc(r.grace_jusquau) : ""}</td><td>${esc(r.pro_jusquau || "—")}</td>
+        <td><button class="act" onclick="ADMIN.abonner('${esc(r.siren)}','pro')">★ Pro</button>${r.formule === "pro" ? `<button class="act act--del" onclick="ADMIN.abonner('${esc(r.siren)}','gratuit')">Repasser en gratuit</button>` : ""}</td></tr>`;
+    });
+    wrap.innerHTML = h + "</tbody></table>";
+  }
+  async function abonner(siren, formule) {
+    const body = { siren, formule };
+    if (formule === "pro") {
+      const d = new Date(Date.now() + 31 * 864e5).toISOString().slice(0, 10);
+      const fin = prompt("Formule Pro jusqu'au (AAAA-MM-JJ) :", d); if (fin === null) return;
+      body.pro_jusquau = fin.trim();
+      body.note = prompt("Note (référence de paiement, facture…) :", "") || "";
+    } else if (!confirm("Repasser " + siren + " en formule gratuite ?")) return;
+    const out = await post("/api/admin/abonnements", body);
+    if (!out.ok) alert(out.error || "Erreur");
+    await loadAll();
+  }
+
+  // ---------- Vitrines (publiées directement par les artisans, masquables par l'équipe) ----------
+  function renderVitrines(wrap, rows) {
+    if (!rows.length) { wrap.innerHTML = `<p class="muted">Aucune vitrine publiée pour l'instant.</p>`; return; }
+    let h = "<table class='data'><thead><tr><th>Établissement</th><th>État</th><th>Taille</th><th>Mise à jour</th><th>Actions</th></tr></thead><tbody>";
+    rows.forEach((r) => {
+      h += `<tr><td>${esc(r.nom || "?")}${r.ville ? " · " + esc(r.ville) : ""}<br><span class="muted">SIREN ${esc(r.siren)}</span></td>
+        <td>${r.masquee ? '<span class="st st--refusee">Masquée</span>' : '<span class="st st--traitee">En ligne</span>'}</td>
+        <td class="muted">${Math.round((r.taille || 0) / 100) / 10} ko</td><td class="muted">${esc(r.maj_le)}</td>
+        <td><a class="act" href="/etablissement/${esc(r.siren)}" target="_blank" rel="noopener">Voir ↗</a><button class="act${r.masquee ? "" : " act--del"}" onclick="ADMIN.masquer('${esc(r.siren)}',${r.masquee ? "false" : "true"})">${r.masquee ? "Rétablir" : "Masquer"}</button></td></tr>`;
+    });
+    wrap.innerHTML = h + "</tbody></table>";
+  }
+  async function masquer(siren, masquee) {
+    if (masquee && !confirm("Masquer la vitrine de " + siren + " ? La page n'affichera plus que les données officielles.")) return;
+    const out = await post("/api/admin/vitrines/masquer", { siren, masquee });
+    if (!out.ok) alert(out.error || "Erreur");
+    await loadAll();
+  }
+
+  window.ADMIN = { login, logout, tab, setStatut, repondre, purge, remove, refresh, exportCsv, approveMod, rejectMod, openThread, replyChat, decider, lienConnexion, ouvrirEspace, abonner, masquer };
   // reconnexion automatique si un jeton est déjà en session
   if (sessionStorage.getItem(KEY)) {
     loadAll().then(() => { $("#loginView").hidden = true; $("#dashView").hidden = false; $("#logout").hidden = false; })

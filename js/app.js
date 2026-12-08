@@ -5,7 +5,7 @@
 
   const REGIMES = ["Bio", "Sans gluten", "Végétarien", "Végan", "Halal", "Casher"];
   const CRENEAUX = ["Matin", "Midi", "Après-midi", "Soir", "Indifférent"];
-  const TYPES_RDV = ["Précommande pour les fêtes (bûche, volaille, foie gras, plateaux…)", "Commande sur-mesure (gâteau, plateau, pièce montée…)", "Retrait d'une commande en boutique", "Dégustation / conseil", "Prestation traiteur ou chef à domicile", "Autre demande"];
+  const TYPES_RDV = ["Demande de devis (prix et détail avant de commander)", "Précommande pour les fêtes (bûche, volaille, foie gras, plateaux…)", "Commande sur-mesure (gâteau, plateau, pièce montée…)", "Retrait d'une commande en boutique", "Dégustation / conseil", "Prestation traiteur ou chef à domicile", "Autre demande"];
   // Échappement HTML de toute donnée issue de la base ou saisie par un tiers.
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const SERVICES = ["Livraison", "Click & collect", "Sur place", "À domicile", "Événementiel", "Accessible PMR"];
@@ -564,14 +564,14 @@
   const opts = (arr, empty) => (empty ? `<option value="">${empty}</option>` : "") + arr.map((v) => `<option>${esc(v)}</option>`).join("");
 
   // Demande de rendez-vous (besoin + créneau) adressée à UN établissement identifié.
-  function openRdv(id) {
+  function openRdv(id, typeChoisi) {
     const a = byId(id);
     if (!a) { goAnnuaire(); return; }
     open("Demander un rendez-vous", `
       <p class="modal__note">Avec <strong>${esc(a.nom)}</strong> — ${esc(a.metier)}${a.ville ? " · " + esc(a.ville) : ""}${a.siren ? ` · SIREN ${esc(a.siren)}` : ""}.</p>
       ${a.disponibilites ? `<p class="modal__note">🕑 Disponibilités indiquées : <b>${esc(a.disponibilites)}</b></p>` : ""}
       <form onsubmit="return TD.sendForm(event,'rdv',${a.id})">
-        <div class="field"><label for="rdv-type">Objet de la demande</label><select id="rdv-type" name="type" required>${opts(TYPES_RDV)}</select></div>
+        <div class="field"><label for="rdv-type">Objet de la demande</label><select id="rdv-type" name="type" required>${TYPES_RDV.map((v) => `<option${typeChoisi === "devis" && v.indexOf("Demande de devis") === 0 ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></div>
         <div class="field-row">
           <div class="field"><label for="rdv-date">Date souhaitée</label><input id="rdv-date" name="date" type="date" min="${today()}" required></div>
           <div class="field"><label for="rdv-creneau">Créneau</label><select id="rdv-creneau" name="creneau">${opts(CRENEAUX)}</select></div>
@@ -579,12 +579,12 @@
         <div class="field"><label for="rdv-regime">Régime / allergie à signaler</label><select id="rdv-regime" name="regime"><option value="">Aucun</option>${opts(REGIMES.filter((r) => r !== "Bio").concat(["Allergie (précisée dans le besoin)"]))}</select></div>
         <div class="field"><label for="rdv-besoin">Votre besoin</label><textarea id="rdv-besoin" name="besoin" rows="3" minlength="10" required placeholder="Ex. : entremets pour 12 personnes, sans gluten, à retirer samedi matin."></textarea></div>
         <div class="field-row">
-          <div class="field"><label for="rdv-email">Votre email</label><input id="rdv-email" name="email" type="email" placeholder="vous@exemple.fr" required></div>
+          <div class="field"><label for="rdv-email">Votre email</label><input id="rdv-email" name="email" type="email" placeholder="vous@exemple.fr" value="${esc((MOI && MOI.connecte && MOI.utilisateur.email) || "")}" required></div>
           <div class="field"><label for="rdv-tel">Téléphone (facultatif)</label><input id="rdv-tel" name="tel" type="tel" placeholder="06 12 34 56 78"></div>
         </div>
         ${CONSENT}
         <button class="btn" type="submit">Envoyer la demande</button>
-        <p class="modal__note">Phase pilote : votre demande est transmise à l'établissement par l'équipe Providelly. Vous recevez un <b>code de suivi</b> pour connaître sa réponse.</p>
+        <p class="modal__note">Votre demande est transmise à l'établissement (directement s'il a activé son espace, sinon par l'équipe Providelly). Vous recevez un <b>code de suivi</b> pour connaître sa réponse${MOI && MOI.connecte ? " ; elle apparaît aussi dans votre compte" : ' — ou <a href="/connexion.html">connectez-vous</a> pour la retrouver dans votre compte'}.</p>
       </form>`);
   }
   function openClaim() {
@@ -626,7 +626,9 @@
       out.innerHTML = `<div class="modal__ok ${it.statut === "refusee" ? "modal__ok--warn" : ""}" style="text-align:left">
         <b>${esc(it.artisan)}</b> — ${esc(it.type || "demande")}<br>
         Date souhaitée : ${esc(dateFr(it.date_souhaitee))}${it.creneau ? " (" + esc(it.creneau) + ")" : ""}<br>
-        État : <b>${esc(it.libelle)}</b>${it.reponse ? `<br>Message de l'artisan : « ${esc(it.reponse)} »` : ""}</div>`;
+        État : <b>${esc(it.libelle)}</b>${it.reponse ? `<br>Message de l'artisan : « ${esc(it.reponse)} »` : ""}</div>
+        ${it.devis_statut ? `<div class="devis" style="margin-top:10px"><b>${esc({ propose: "Devis proposé", accepte: "Devis accepté", refuse: "Devis refusé" }[it.devis_statut] || "Devis")}</b> — <b class="m">${esc(Number(it.devis_montant).toLocaleString("fr-FR", { minimumFractionDigits: 2 }))} €</b>${it.devis_validite ? ` · valable jusqu'au ${esc(dateFr(it.devis_validite))}` : ""}<p style="white-space:pre-line;margin-top:6px">${esc(it.devis_detail || "")}</p>
+          ${it.devis_statut === "propose" ? `<p class="modal__note">Pour accepter ou refuser ce devis, <a href="/connexion.html?retour=/compte.html">connectez-vous</a> puis ajoutez la demande à votre compte avec ce code. Règlement chez l'artisan uniquement.</p>` : ""}</div>` : ""}`;
     } catch (err) {
       out.innerHTML = `<div class="modal__ok modal__ok--warn">⚠ ${esc(err.message || err)}</div>`;
     }
@@ -638,6 +640,7 @@
         <p><b>Éditeur :</b> projet étudiant du Groupe 3 (FISA 4 Alimentation & Santé, UniLaSalle Beauvais), réalisé dans le cadre du concours Uni4Challenge 2026-2027. Site non commercial.</p>
         <p><b>Données des entreprises :</b> nom, adresse, activité (NAF), taille, date de création et mention Bio proviennent du répertoire SIRENE de l'INSEE, via l'API publique « Recherche d'entreprises » (data.gouv.fr), sous Licence Ouverte. Les établissements ayant demandé la non-diffusion de leurs données ne sont pas affichés. Les compléments (téléphone, horaires, disponibilités, services) sont fournis par l'établissement et publiés après vérification.</p>
         <p><b>Vos données :</b> lors d'une demande de rendez-vous, d'une inscription ou d'une modification, nous collectons uniquement ce que vous saisissez (email, téléphone facultatif, besoin) afin de traiter la demande et de la transmettre à l'établissement concerné (base : votre consentement). Elles ne sont ni revendues ni utilisées à des fins publicitaires, et sont supprimées au plus tard 12 mois après la demande.</p>
+        <p><b>Comptes (facultatifs) :</b> si vous vous connectez (Google, Microsoft ou lien par email), nous conservons votre email, votre nom s'il est transmis, vos demandes et vos favoris, et déposons un cookie de session strictement nécessaire (30 jours). Google et Microsoft nous transmettent seulement votre identifiant, votre email et votre nom. Un établissement dont l'espace a été ouvert (après vérification par l'équipe) voit les coordonnées des demandes qui lui sont adressées, pour y répondre.</p>
         <p><b>Vos droits :</b> accès, rectification, effacement et retrait du consentement à tout moment via la messagerie du site (bouton 💬). Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
         <p><b>Hébergeur :</b> Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, États-Unis — +1 650 319 8930 (Cloudflare Workers et base D1). Cartes © contributeurs OpenStreetMap. Photos d'illustration : Unsplash.</p>
         <p><b>Mentions légales (LCEN, art. 1-1) :</b> site édité à titre non professionnel par une équipe étudiante ; conformément au II de l'article 1-1 de la loi n° 2004-575, l'identité des éditeurs est communiquée à l'hébergeur. Contact et signalement d'un contenu : messagerie du site (bouton 💬) ou lien « Signaler » sur chaque fiche.</p>
@@ -832,6 +835,7 @@
         ${badgeHead}
       </div>
       <p class="ap-desc">${esc(a.description)}</p>
+      ${a.real && a.siren ? '<div id="vitrineFiche"></div>' : ""}
       <div class="ap-grid">
         <div class="ap-panel">
           <h3>${a.real ? "Informations vérifiées" : "Passeport de Confiance"}</h3>
@@ -841,7 +845,7 @@
           <h3 style="margin-top:18px">Régimes proposés</h3><div class="ap-tags">${a.regimes.length ? tags(a.regimes, " tag--diet") : todo}</div>
           <h3 style="margin-top:18px">Services</h3><div class="ap-tags">${a.services.length ? tags(a.services) : todo}</div>
           <h3 style="margin-top:18px">Disponibilités</h3><p class="ap-dispo">${a.disponibilites ? esc(a.disponibilites) : todo}</p>
-          <div class="ap-cta"><button class="btn" onclick="TD.openRdv(${a.id})">📅 Demander un rendez-vous</button></div>
+          <div class="ap-cta"><button class="btn" onclick="TD.openRdv(${a.id})">📅 Demander un rendez-vous</button><button class="btn btn--ghost" onclick="TD.openRdv(${a.id},'devis')">🧾 Demander un devis</button></div>
         </div>
         <div class="ap-side">
           <div class="ap-panel">
@@ -857,8 +861,10 @@
               ${a.tel ? `<a class="btn" href="tel:${esc(a.tel.replace(/[^+0-9]/g, ""))}">📞 Appeler</a>` : ""}
               ${a.email ? `<a class="btn btn--ghost" href="mailto:${esc(a.email)}">✉ Email</a>` : ""}
               <button class="btn btn--ghost" onclick="TD.share(${a.id})">🔗 Partager</button>
+              ${a.real && a.siren ? `<button class="btn btn--ghost fav" id="btnFav" aria-pressed="false" onclick="TD.favori('${esc(a.siren)}')">☆ Favori</button>` : ""}
             </div>
-            <p class="ap-editline">Vous gérez cet établissement&nbsp;? <button class="linklike" onclick="TD.openEdit(${a.id})">✏️ Compléter ma fiche (disponibilités, services…)</button> — publiée après vérification</p>
+            <p class="ap-editline">Vous gérez cet établissement&nbsp;? <a class="linklike" href="/connexion.html?pour=artisan">Ouvrez votre espace artisan</a> (vitrine, devis, statistiques) ou <button class="linklike" onclick="TD.openEdit(${a.id})">✏️ complétez la fiche sans compte</button> — publiée après vérification</p>
+            ${a.real && a.siren ? `<p class="ap-editline"><a class="linklike" href="/etablissement/${esc(a.siren)}">Page de l'établissement (à partager) ↗</a></p>` : ""}
           </div>
           ${a.real ? `<div class="ap-panel" id="hygiene" aria-live="polite"><h3>Contrôle sanitaire officiel</h3><p class="muted">Recherche des résultats Alim'confiance…</p></div>` : ""}
           <div class="ap-panel">
@@ -876,7 +882,7 @@
       <p class="ap-report"><button class="linklike" onclick="TD.signaler(${a.id})">⚑ Signaler une information inexacte ou un contenu illicite sur cette fiche</button></p>
       ${a.real ? '<p class="modal__note" style="margin-top:14px">Données officielles (INSEE/SIRENE). Photo d\'illustration. Contacts, horaires et spécialités à compléter par l\'établissement.</p>' : '<p class="modal__note" style="margin-top:14px">Coordonnées, photos et avis fictifs — données de démonstration.</p>'}
     </div>`;
-    if (a.real) loadHygiene(a);
+    if (a.real) { loadHygiene(a); loadVitrine(a); majFavori(a.siren); }
     // mini-carte
     if (miniMap) { miniMap.remove(); miniMap = null; }
     const c = (a.lat && a.lon) ? [a.lat, a.lon] : CITY_COORDS[a.ville];
@@ -885,6 +891,50 @@
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap", maxZoom: 18 }).addTo(miniMap);
       L.marker(c).addTo(miniMap).bindPopup(esc(a.nom));
     }
+  }
+
+  // --- Compte connecté (bouton de l'en-tête, email prérempli, favoris) ---
+  let MOI = null, FAVORIS = null;
+  fetch("/api/compte/moi", { credentials: "same-origin" }).then((r) => r.json()).then((d) => {
+    MOI = d;
+    const b = document.getElementById("navCompte");
+    if (b && d && d.connecte) {
+      const artisan = (d.etablissements || []).some((e) => e.statut === "actif");
+      b.textContent = artisan ? "Mon espace artisan" : "Mon compte";
+      b.href = artisan ? "/artisan.html" : "/compte.html";
+    }
+  }).catch(() => {});
+  async function majFavori(siren) {
+    const b = document.getElementById("btnFav"); if (!b || !MOI || !MOI.connecte) return;
+    if (!FAVORIS) { try { const d = await fetch("/api/compte/favoris", { credentials: "same-origin" }).then((r) => r.json()); FAVORIS = new Set((d.items || []).map((x) => x.siren)); } catch (e) { return; } }
+    const on = FAVORIS.has(siren); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "★ Favori" : "☆ Favori";
+  }
+  async function favori(siren) {
+    if (!MOI || !MOI.connecte) { location.href = "/connexion.html?retour=" + encodeURIComponent("/" + location.hash); return; }
+    if (!FAVORIS) await majFavori(siren);
+    const actif = !(FAVORIS && FAVORIS.has(siren));
+    const r = await fetch("/api/compte/favoris", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ siren, actif }) }).then((x) => x.json()).catch(() => ({}));
+    if (!r.ok) return;
+    if (actif) FAVORIS.add(siren); else FAVORIS.delete(siren);
+    majFavori(siren);
+  }
+  // Vitrine tenue par l'établissement (résumé ; la page complète est /etablissement/<siren>)
+  async function loadVitrine(a) {
+    const box = document.getElementById("vitrineFiche"); if (!box) return;
+    try {
+      const d = await fetch("/api/vitrine?siren=" + encodeURIComponent(a.siren)).then((r) => r.json());
+      fetch("/api/vue", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ siren: a.siren }) }).catch(() => {});
+      const v = d && d.vitrine; if (!v) return;
+      const euro = (n) => n == null ? "" : Number(n).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+      const offres = (v.offres || []).slice(0, 3).map((o) => `<article class="vt-offre"><h3 style="font-size:16px">${esc(o.titre)}</h3>${o.description ? `<p>${esc(o.description)}</p>` : ""}${o.prix != null ? `<p class="vt-prix">${o.prix_barre != null ? `<s>${euro(o.prix_barre)}</s> ` : ""}<b>${euro(o.prix)}</b></p>` : ""}${o.jusquau ? `<p class="vt-fin">Jusqu'au ${esc(dateFr(o.jusquau))}</p>` : ""}</article>`).join("");
+      const produits = (v.produits || []).slice(0, 6).map((p) => `<li><span>${esc(p.nom)}</span><b>${p.prix != null ? euro(p.prix) + (p.unite ? " / " + esc(p.unite) : "") : "sur demande"}</b></li>`).join("");
+      box.innerHTML = `<div class="ap-panel ap-vitrine" style="margin-bottom:18px"><h3>La vitrine de l'établissement <span class="badge badge--pro" style="font-size:11px">tenue par l'établissement</span></h3>
+        ${v.accroche ? `<p style="font-size:17px;margin:6px 0">${esc(v.accroche)}</p>` : ""}
+        ${v.horaires ? `<p class="modal__note">🕑 ${esc(v.horaires)}</p>` : ""}
+        ${offres ? `<div class="vt-offres">${offres}</div>` : ""}
+        ${produits ? `<ul class="ap-rows" style="margin-top:10px">${produits}</ul>` : ""}
+        <p style="margin-top:10px"><a class="btn btn--sm" href="/etablissement/${esc(a.siren)}">Voir toute la vitrine (produits, photos, actualités)</a></p></div>`;
+    } catch (e) { /* vitrine facultative */ }
   }
 
   // Résultats des contrôles sanitaires officiels (Alim'confiance) — 4 niveaux publiés par l'État, conservés un an.
@@ -914,7 +964,7 @@
       const id = parseInt(h.slice("#artisan/".length), 10);
       let a = byId(id);
       if (!a && serverMode) a = await fetchOne(id);
-      if (a) { ensureEnriched(a); renderArtisanPage(a); page.hidden = false; document.body.classList.add("detail-open"); window.scrollTo(0, 0); return; }
+      if (a) { closeModal(); ensureEnriched(a); renderArtisanPage(a); page.hidden = false; document.body.classList.add("detail-open"); window.scrollTo(0, 0); return; }
     }
     if (h === "#suivi" || h.indexOf("#suivi/") === 0) { openSuivi(decodeURIComponent(h.slice(7))); }
     if (h === "#confidentialite") openPrivacy();
@@ -925,7 +975,7 @@
   }
   window.addEventListener("hashchange", route);
 
-  window.TD = { openRdv, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire, loadMore, share, openEdit, sendModif, near, openSuivi, checkSuivi, openPrivacy, openClassement, openVerification, signaler, pilote };
+  window.TD = { favori, openRdv, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire, loadMore, share, openEdit, sendModif, near, openSuivi, checkSuivi, openPrivacy, openClassement, openVerification, signaler, pilote };
   initMap();
   render();
   route();

@@ -17,7 +17,12 @@
   .kpi-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 24px;box-shadow:var(--shadow)}
   .kpi-box b{font-family:'Fraunces',serif;font-size:30px;color:var(--green);display:block}
   .kpi-box span{color:var(--muted);font-size:14px}
-  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .st--actif{background:#e7f3ea;color:var(--green)}
+  .st--en_attente{background:#fff4e6;color:#a9652b}
+  .st--refuse,.st--suspendu{background:#f6e3e2;color:#9c3b36}
+  .lien-copie{display:block;margin-top:6px;font-size:12px;word-break:break-all;background:var(--soft);padding:6px 8px;border-radius:8px}
+  .regles{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:12px;font-size:14px}
   .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 18px;font:600 14px 'Inter',sans-serif;cursor:pointer;color:var(--muted)}
   .tab.is-active{background:var(--green);color:#fff;border-color:var(--green)}
   table.data{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -50,7 +55,7 @@
   <div class="topbar">
     <div>
       <h1>◗ Providelly — Administration</h1>
-      <p class="admin__sub">Demandes de rendez-vous, inscriptions et fiches d'artisans — indicateurs de l'objectif SMART (au 15/01/2027).</p>
+      <p class="admin__sub">Demandes, inscriptions, fiches, comptes, abonnements et vitrines des artisans — indicateurs de l'objectif SMART (au 15/01/2027).</p>
     </div>
     <button class="logout" id="logout" hidden onclick="ADMIN.logout()">Se déconnecter</button>
   </div>
@@ -70,6 +75,9 @@
         <button class="tab" data-tab="inscriptions" onclick="ADMIN.tab('inscriptions')">Inscriptions</button>
         <button class="tab" data-tab="modifications" onclick="ADMIN.tab('modifications')">Modifications</button>
         <button class="tab" data-tab="messagerie" onclick="ADMIN.tab('messagerie')">Messagerie</button>
+        <button class="tab" data-tab="comptes" onclick="ADMIN.tab('comptes')">Comptes</button>
+        <button class="tab" data-tab="abonnements" onclick="ADMIN.tab('abonnements')">Abonnements</button>
+        <button class="tab" data-tab="vitrines" onclick="ADMIN.tab('vitrines')">Vitrines</button>
       </div>
       <div>
         <button class="act" onclick="ADMIN.refresh()">↻ Rafraîchir</button>
