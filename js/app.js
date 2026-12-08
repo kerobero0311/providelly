@@ -674,6 +674,20 @@
     if (!r.ok) { alert(r.error || "Annulation impossible."); return; }
     const f = document.querySelector("#modalBody form"); if (f) checkSuivi({ preventDefault() {}, target: f });
   }
+  // « Qui vend… ? » : recherche dans les produits publiés par les artisans
+  async function quiVend(e) {
+    e.preventDefault();
+    const q = document.getElementById("qv-q").value.trim(), out = document.getElementById("qvResultats");
+    if (q.length < 2) return false;
+    out.innerHTML = '<p class="modal__note">Recherche…</p>';
+    const d = await fetch("/api/produits?q=" + encodeURIComponent(q)).then((r) => r.json()).catch(() => null);
+    if (!d || !d.ok) { out.innerHTML = '<p class="modal__note">Recherche indisponible pour le moment.</p>'; return false; }
+    const euroP = (n) => Number(n).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+    const G = { produit: "Produit", offre: "Offre en cours", specialite: "Spécialité" };
+    out.innerHTML = d.items.length ? `<div class="resultats-produits">${d.items.map((x) => `<a class="offre-carte" href="${esc(x.page)}"><small>${G[x.genre]} · ${esc(x.artisan)}${x.ville ? " · " + esc(x.ville) : ""}</small><h3>${esc(x.nom)}</h3>${x.description ? `<p>${esc(String(x.description).slice(0, 120))}</p>` : ""}${x.prix != null ? `<p class="vt-prix"><b>${euroP(x.prix)}</b>${x.unite ? " / " + esc(x.unite) : ""}</p>` : ""}</a>`).join("")}</div>`
+      : `<p class="modal__note">Aucun artisan n'a encore publié « ${esc(q)} » dans sa vitrine. Essayez l'<a href="#annuaire">annuaire</a> par métier et par ville, puis demandez-leur directement.</p>`;
+    return false;
+  }
   // Offres du moment (vitrines des établissements)
   async function chargerOffres() {
     const sec = document.getElementById("offres"); if (!sec) return;
@@ -1059,7 +1073,19 @@
       const id = parseInt(h.slice("#artisan/".length), 10);
       let a = byId(id);
       if (!a && serverMode) a = await fetchOne(id);
-      if (a) { closeModal(); ensureEnriched(a); renderArtisanPage(a); page.hidden = false; document.body.classList.add("detail-open"); window.scrollTo(0, 0); return; }
+      if (a) {
+        closeModal(); ensureEnriched(a); renderArtisanPage(a); page.hidden = false; document.body.classList.add("detail-open"); window.scrollTo(0, 0);
+        // Liens directs (#artisan/<id>/rdv ou /devis, depuis la page d'établissement) et « commander à nouveau » (depuis le compte)
+        let reprise = null; try { reprise = JSON.parse(sessionStorage.getItem("pv_reprise") || "null"); } catch (e) { reprise = null; }
+        const suite = h.split("/")[2] || (reprise && reprise.siren === a.siren ? "rdv" : "");
+        if (suite === "rdv" || suite === "devis") {
+          setTimeout(() => {
+            openRdv(a.id, suite === "devis" ? "devis" : undefined);
+            if (reprise && reprise.siren === a.siren) { const t = document.getElementById("rdv-besoin"); if (t) t.value = reprise.besoin || ""; sessionStorage.removeItem("pv_reprise"); }
+          }, 700); // laisse la vitrine se charger (catalogue de produits, fermeture)
+        }
+        return;
+      }
     }
     if (h === "#suivi" || h.indexOf("#suivi/") === 0) { openSuivi(decodeURIComponent(h.slice(7))); }
     if (h === "#confidentialite") openPrivacy();
@@ -1070,7 +1096,7 @@
   }
   window.addEventListener("hashchange", route);
 
-  window.TD = { annuler, favori, openRdv, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire, loadMore, share, openEdit, sendModif, near, openSuivi, checkSuivi, openPrivacy, openClassement, openVerification, signaler, pilote };
+  window.TD = { quiVend, annuler, favori, openRdv, openClaim, sendForm, closeModal, search, goArtisan, goAnnuaire, loadMore, share, openEdit, sendModif, near, openSuivi, checkSuivi, openPrivacy, openClassement, openVerification, signaler, pilote };
   initMap();
   render();
   route();

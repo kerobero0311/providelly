@@ -3,6 +3,7 @@
   "name": "providelly",
   "main": "src/index.js",
   "compatibility_date": "2026-11-23",
+  "triggers": { "crons": ["0 16 * * *"] },
   "observability": {
     "enabled": true
   },

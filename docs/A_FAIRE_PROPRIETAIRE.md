@@ -26,6 +26,8 @@ un achat ou une décision : elles ne peuvent pas être faites par le code. Le d�
       `npx wrangler secret put RESEND_API_KEY` et `npx wrangler secret put NOTIFY_EMAIL` (boîte de l'équipe).
       Sans domaine vérifié, Resend n'écrit qu'au titulaire du compte. En attendant : liens de connexion générés depuis
       admin.html → Comptes → « 🔗 Lien ».
+      Resend active aussi les **rappels de la veille** (tâche quotidienne vers 17-18 h : email au client et récapitulatif
+      à l’artisan pour les rendez-vous acceptés du lendemain) : sans clé, la tâche tourne mais n’envoie rien.
 
 ## 3. Domaine providelly.fr (avant toute impression ou diffusion)
 

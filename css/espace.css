@@ -198,3 +198,9 @@
 .offre-carte:hover{transform:translateY(-2px)}.offre-carte small{color:var(--muted)}.offre-carte h3{font-size:17px;margin:6px 0}
 .actu{border-bottom:1px solid var(--line);padding:12px 0}.actu small{color:var(--muted)}
 .fil-admin{position:fixed;right:18px;bottom:18px;width:min(420px,94vw);background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.18);padding:14px;z-index:50}
+
+/* Recherche de produits, actions de la page d'établissement, conseils vitrine */
+.vt-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.vt-actions button.vt-lien{cursor:pointer;font:inherit}
+.qui-vend{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.qui-vend input{flex:1;min-width:220px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit}
+.resultats-produits{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:16px}
+.conseils li{list-style:none;padding:6px 0;border-bottom:1px solid var(--line)}.conseils li.ok{color:var(--muted)}.conseils li b{margin-right:6px}

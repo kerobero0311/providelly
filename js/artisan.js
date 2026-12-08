@@ -103,6 +103,7 @@
       <div class="jauge" role="progressbar" aria-label="Vitrine complétée" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${remplie}"><i style="width:${Math.round(100 * remplie / 6)}%"></i></div>
       <p class="dem__meta">Vitrine complétée : ${remplie}/6 (accroche, présentation, horaires, téléphone, photos, produits). ${remplie < 6 ? `<button class="linklike" type="button" data-aller="vitrine">Compléter ma vitrine</button>` : "Bravo !"}</p>`;
     alerteAbonnement(A);
+    afficherConseils(d);
     afficherAbonnement(A);
     afficherSupports(d);
   }
@@ -110,6 +111,27 @@
     const b = e.target.closest("[data-aller]"); if (!b) return;
     const t = $(`.esp__menu [data-onglet="${b.dataset.aller}"]`); if (t) t.click();
   });
+
+  // Conseils pour être mieux trouvé : ce qui manque à la vitrine, du plus utile au moins utile
+  async function afficherConseils(t) {
+    const r = await api(q("/api/espace/vitrine")); const V = (r.ok && r.vitrine) || {};
+    const auj2 = auj();
+    const points = [
+      [!!V.horaires_semaine, "Horaires de la semaine", "affiche « Ouvert maintenant » et les transmet à Google"],
+      [!!V.telephone, "Téléphone", "bouton « Appeler » sur mobile"],
+      [!!V.accroche && !!V.presentation, "Accroche et présentation", "ce que les clients lisent en premier"],
+      [(V.produits || []).length >= 5, "Au moins 5 produits avec prix", "apparaissent dans « Qui vend… ? » et permettent de commander"],
+      [(V.photos || []).length >= 3 || !!V.couverture, "Photos (3 ou plus)", "une page avec photos inspire davantage confiance"],
+      [(V.offres || []).some((o) => !o.jusquau || o.jusquau >= auj2), "Une offre en cours", "affichée sur l'accueil de Providelly"],
+      [(V.faq || []).length >= 2, "2 questions fréquentes", "évitent les appels répétitifs et aident Google"],
+      [Object.keys(V.reseaux || {}).length > 0, "Lien vers un réseau social", "Instagram, Facebook…"],
+      [(t.indicateurs.par_statut.nouvelle || 0) === 0, "Aucune demande en attente", "répondre vite fait remonter votre taux d'acceptation"]
+    ];
+    const faits = points.filter((x) => x[0]).length;
+    $("#conseils").innerHTML = `<h2>Pour être mieux trouvé (${faits}/${points.length})</h2>
+      <ul class="conseils">${points.sort((x, y) => Number(x[0]) - Number(y[0])).map(([ok, titre, pourquoi]) => `<li class="${ok ? "ok" : ""}"><b>${ok ? "✓" : "○"}</b>${esc(titre)} <small class="dem__meta">— ${esc(pourquoi)}</small></li>`).join("")}</ul>
+      ${faits < points.length ? '<p style="margin-top:10px"><button class="btn btn--sm" type="button" data-aller="vitrine">Compléter ma vitrine</button></p>' : ""}`;
+  }
 
   function alerteAbonnement(A) {
     const box = $("#alerteAbo");
@@ -170,7 +192,16 @@
   }
   const choixModeles = (statut) => { const liste = [...(mesModeles()[statut] || []), ...(MODELES[statut] || [])]; return liste.length ? `<div class="champ"><label>Réponse type (facultatif)</label><select data-modele><option value="">— Choisir un modèle —</option>${[...new Set(liste)].map((t) => `<option>${esc(t)}</option>`).join("")}</select></div>` : ""; };
 
+  // Modèles de devis mémorisés dans ce navigateur
+  const modelesDevis = () => { try { return JSON.parse(localStorage.getItem("pv_modeles_devis") || "[]"); } catch { return []; } };
+  function memoriserDevis(montant, detail) {
+    const nom = detail.split("\n")[0].slice(0, 50) + " — " + String(montant).replace(".", ",") + " €";
+    const l = [{ nom, montant, detail }, ...modelesDevis().filter((m) => m.detail !== detail)].slice(0, 12);
+    try { localStorage.setItem("pv_modeles_devis", JSON.stringify(l)); } catch { /* stockage indisponible */ }
+  }
   $("#listeDemandes").addEventListener("change", (e) => {
+    const md = e.target.closest("[data-modele-devis]");
+    if (md && md.value !== "") { const m = modelesDevis()[Number(md.value)], f = md.closest("form"); if (m) { f.montant.value = String(m.montant).replace(".", ","); f.detail.value = m.detail; } return; }
     const s = e.target.closest("[data-modele]"); if (!s || !s.value) return;
     const ta = s.closest("form").querySelector("textarea"); ta.value = s.value; ta.dispatchEvent(new Event("input")); ta.focus();
   });
@@ -188,7 +219,9 @@
           <div class="champ"><label for="m${id}">Montant TTC (€)</label><input id="m${id}" name="montant" inputmode="decimal" required placeholder="45,00"></div>
           <div class="champ"><label for="v${id}">Valable jusqu'au</label><input id="v${id}" name="validite" type="date" min="${auj()}" value="${new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10)}"></div>
         </div>
+        ${modelesDevis().length ? `<div class="champ"><label for="md${id}">Partir d'un modèle (facultatif)</label><select id="md${id}" data-modele-devis><option value="">— Choisir —</option>${modelesDevis().map((m, i) => `<option value="${i}">${esc(m.nom)}</option>`).join("")}</select></div>` : ""}
         <div class="champ"><label for="t${id}">Détail (produits, quantités, retrait ou livraison, acompte éventuel)</label><textarea id="t${id}" name="detail" maxlength="1500" required></textarea></div>
+        <div class="cases"><label><input type="checkbox" name="memoDevis"> Mémoriser ce devis comme modèle</label></div>
         <div class="dem__actions"><button class="btn" type="submit">Envoyer le devis au client</button><button class="btn btn--ghost" type="button" data-annuler>Annuler</button></div>
         <p class="dem__meta">Le client le reçoit par email et l'accepte ou le refuse depuis son compte. Le règlement se fait chez vous.</p>
         <div class="retour" aria-live="polite"></div></form>`;
@@ -209,6 +242,7 @@
     const f = e.target, id = Number(f.closest(".dem").dataset.id), out = f.querySelector(".retour");
     const btn = f.querySelector("[type=submit]"); btn.disabled = true;
     let d;
+    if (f.dataset.form === "devis" && f.memoDevis && f.memoDevis.checked) memoriserDevis(f.montant.value.trim().replace(",", "."), f.detail.value.trim());
     if (f.dataset.form === "devis") d = await api(q("/api/espace/demandes/devis"), { body: { id, montant: f.montant.value.trim().replace(",", "."), detail: f.detail.value.trim(), validite: f.validite.value } });
     else {
       if (f.memoriser && f.memoriser.checked) memoriserModele(f.dataset.statut, f.reponse.value.trim());

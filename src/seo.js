@@ -123,8 +123,8 @@ function pageEtablissement(env, url, { a, ov, v }) {
         ${V.accroche ? `<p class="vt-accroche">${esc(V.accroche)}</p>` : ""}
         <div class="vt-badges"><span class="badge badge--ok">✓ Entreprise vérifiée (SIRENE)</span>${a.bio ? '<span class="badge badge--ok">Bio (Agence Bio)</span>' : ""}${v ? '<span class="badge badge--pro">Vitrine tenue par l\'établissement</span>' : ""}</div>
         <div class="vt-cta">
-          <a class="btn" href="/#artisan/${idApp}">📅 Demander un rendez-vous</a>
-          ${V.devis !== false ? `<a class="btn btn--ghost vt-ghost" href="/#artisan/${idApp}">🧾 Demander un devis</a>` : ""}
+          <a class="btn" href="/#artisan/${idApp}/rdv">📅 Demander un rendez-vous</a>
+          ${V.devis !== false ? `<a class="btn btn--ghost vt-ghost" href="/#artisan/${idApp}/devis">🧾 Demander un devis</a>` : ""}
           ${tel ? `<a class="btn btn--ghost vt-ghost" href="tel:${esc(tel.replace(/[^+0-9]/g, ""))}">📞 ${esc(tel)}</a>` : ""}
         </div>
       </div>
@@ -153,7 +153,12 @@ function pageEtablissement(env, url, { a, ov, v }) {
         </ul>
         ${V.horaires_semaine ? tableHoraires(V.horaires_semaine, V.horaires, V.fermeture) : ""}
         ${Object.keys(V.reseaux || {}).length || V.liens.length ? `<div class="vt-liens">${Object.entries(V.reseaux || {}).map(([k, u]) => `<a class="vt-lien" href="${esc(u)}" rel="noopener nofollow" target="_blank">${reseauxLib[k] || k}</a>`).join("")}${V.liens.map((l) => `<a class="vt-lien" href="${esc(l.url)}" rel="noopener nofollow" target="_blank">${esc(l.titre)}</a>`).join("")}</div>` : ""}
-        ${a.lat && a.lon ? `<p style="margin-top:12px"><a class="linklike" href="https://www.openstreetmap.org/?mlat=${a.lat}&mlon=${a.lon}#map=17/${a.lat}/${a.lon}" target="_blank" rel="noopener">Voir sur la carte ↗</a></p>` : ""}
+        <div class="vt-actions">
+          ${a.lat && a.lon ? `<a class="vt-lien" href="https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lon}" target="_blank" rel="noopener">🧭 Itinéraire</a><a class="vt-lien" href="https://www.openstreetmap.org/?mlat=${a.lat}&mlon=${a.lon}#map=17/${a.lat}/${a.lon}" target="_blank" rel="noopener">🗺 Carte</a>` : (a.adresse ? `<a class="vt-lien" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent([a.adresse, a.cp, a.ville].filter(Boolean).join(" "))}" target="_blank" rel="noopener">🧭 Itinéraire</a>` : "")}
+          <a class="vt-lien" href="/vcard/${esc(a.siren)}.vcf" download>👤 Ajouter aux contacts</a>
+          <button class="vt-lien" type="button" id="pvPartager" data-url="${esc(canon)}" data-titre="${esc(a.nom)}">↗ Partager</button>
+        </div>
+        <script>(function(){var b=document.getElementById("pvPartager");if(!b)return;b.onclick=function(){var u=b.dataset.url,t=b.dataset.titre;if(navigator.share){navigator.share({title:t,url:u}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){b.textContent="✓ Lien copié"})}}})();</script>
         </div>
         <div class="ap-panel vt-qr"><h2 class="vt-h">Partager cette page</h2><img src="/qr.svg?u=${encodeURIComponent("/etablissement/" + a.siren + "-" + slug(a.nom))}" alt="QR code vers cette page" width="160" height="160"><p class="muted">Scannez pour ouvrir la page sur un téléphone.</p></div>
         <p class="ap-report"><a class="linklike" href="/#artisan/${idApp}">⚑ Signaler une information inexacte</a></p>
@@ -165,7 +170,7 @@ function pageEtablissement(env, url, { a, ov, v }) {
 <meta property="og:type" content="business.business"><meta property="og:title" content="${esc(a.nom)} — ${esc(a.metier || "")}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canon)}"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Providelly">${couv ? `<meta property="og:image" content="${esc(couv)}">` : `<meta property="og:image" content="${base}/assets/partage-1200x630.png">`}
 <meta name="theme-color" content="#2f5d3a"><link rel="icon" href="/icons/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/styles.css?v=2026120804"><link rel="stylesheet" href="/css/espace.css?v=2026120804">
+<link rel="stylesheet" href="/css/styles.css?v=2026120805"><link rel="stylesheet" href="/css/espace.css?v=2026120805">
 <script type="application/ld+json">${ldJson(ld)}</script><script type="application/ld+json">${ldJson(fil)}</script>${faqLd ? `<script type="application/ld+json">${ldJson(faqLd)}</script>` : ""}
 </head><body>${ENTETE(base)}<main>${corps}</main>${PIED}
 <script>fetch("/api/vue",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({siren:${JSON.stringify(a.siren)}})}).catch(function(){});</script>
@@ -228,6 +233,20 @@ export async function routesSeo(request, env, url) {
     const d = await env.DB.prepare("SELECT d.*, a.adresse, a.cp, a.ville, a.metier FROM demandes_rdv d LEFT JOIN artisans_reels a ON a.siren=d.siren WHERE d.code=?").bind(md[1]).first();
     if (!d || d.devis_montant == null) return html("<p>Aucun devis pour ce code.</p>", 404, { "cache-control": "no-store", "x-robots-tag": "noindex" });
     return html(pageDevis(base, d), 200, { "cache-control": "no-store", "x-robots-tag": "noindex", "referrer-policy": "no-referrer" });
+  }
+  // Fiche contact (vCard 3.0) de l'établissement : nom, adresse, téléphone, email et site publics
+  const mv = path.match(/^\/vcard\/(\d{9})\.vcf$/);
+  if (mv) {
+    const a = await env.DB.prepare("SELECT siren, nom, metier, adresse, cp, ville FROM artisans_reels WHERE siren=?").bind(mv[1]).first();
+    if (!a) return new Response("Introuvable.", { status: 404 });
+    const V = (await lireVitrine(env, a.siren)) || {};
+    const t = (x) => String(x || "").replace(/\\/g, "\\\\").replace(/[,;]/g, (c) => "\\" + c).replace(/\r?\n/g, " ");
+    const lignes = ["BEGIN:VCARD", "VERSION:3.0", "FN:" + t(a.nom), "ORG:" + t(a.nom), a.metier ? "TITLE:" + t(a.metier) : "",
+      "ADR;TYPE=WORK:;;" + t(a.adresse) + ";" + t(a.ville) + ";;" + t(a.cp) + ";France",
+      V.telephone ? "TEL;TYPE=WORK,VOICE:" + t(V.telephone) : "", V.email_contact ? "EMAIL;TYPE=WORK:" + t(V.email_contact) : "",
+      "URL:" + base + "/etablissement/" + a.siren + "-" + slug(a.nom), V.site ? "URL:" + t(V.site) : "",
+      "NOTE:" + t((V.horaires ? "Horaires : " + V.horaires + " — " : "") + "SIREN " + a.siren + " — via Providelly"), "END:VCARD"].filter(Boolean);
+    return new Response(lignes.join("\r\n") + "\r\n", { headers: { "content-type": "text/vcard; charset=utf-8", "content-disposition": `attachment; filename="${slug(a.nom) || a.siren}.vcf"`, "cache-control": "public, max-age=600", "x-content-type-options": "nosniff" } });
   }
   if (path === "/qr.svg") {
     const u = url.searchParams.get("u") || "/";

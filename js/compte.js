@@ -32,7 +32,7 @@
       <p>${esc(d.besoin || "")}</p>
       ${d.reponse ? `<p><b>Réponse de l'artisan :</b> « ${esc(d.reponse)} »</p>` : ""}
       ${devis}
-      ${d.code ? `<div class="dem__actions">${d.devis_montant != null ? `<a class="btn btn--ghost" href="/devis/${esc(d.code)}" target="_blank" rel="noopener">🖨 Devis imprimable</a>` : ""}${["nouvelle", "acceptee"].includes(d.statut) ? `<button class="btn btn--ghost" data-annuler-demande="${esc(d.code)}">Annuler</button>` : ""}<button class="btn btn--ghost" data-messages="${esc(d.code)}">💬 Écrire à l'artisan${d.nb_messages ? " (" + d.nb_messages + ")" : ""}${d.non_lus ? ` <span class="pastille pastille--msg">${d.non_lus} nouveau${d.non_lus > 1 ? "x" : ""}</span>` : ""}</button></div><div class="dem__form"></div>` : ""}
+      ${d.code ? `<div class="dem__actions">${d.devis_montant != null ? `<a class="btn btn--ghost" href="/devis/${esc(d.code)}" target="_blank" rel="noopener">🖨 Devis imprimable</a>` : ""}${["nouvelle", "acceptee"].includes(d.statut) ? `<button class="btn btn--ghost" data-annuler-demande="${esc(d.code)}">Annuler</button>` : ""}${d.siren ? `<button class="btn btn--ghost" data-reprise="${d.id}">🔁 Commander à nouveau</button>` : ""}<button class="btn btn--ghost" data-messages="${esc(d.code)}">💬 Écrire à l'artisan${d.nb_messages ? " (" + d.nb_messages + ")" : ""}${d.non_lus ? ` <span class="pastille pastille--msg">${d.non_lus} nouveau${d.non_lus > 1 ? "x" : ""}</span>` : ""}</button></div><div class="dem__form"></div>` : ""}
       ${d.statut === "acceptee" && d.code && d.date_souhaitee >= aujourdhui ? `<div class="dem__actions"><a class="btn btn--ghost" href="/api/rdv/ics?code=${encodeURIComponent(d.code)}" download>📅 Ajouter à mon agenda</a></div>` : ""}
     </article>`;
   }
@@ -45,9 +45,11 @@
       : `<p class="vide">${d.favoris ? "Vos artisans favoris n'ont rien publié récemment." : "Ajoutez des artisans en favoris (☆ sur leur fiche) pour suivre leurs offres et actualités ici."}</p>`;
   }
 
+  let DEMANDES = [];
   async function chargerDemandes() {
     const box = $("#listeDemandes");
     const d = await api("/api/compte/demandes");
+    DEMANDES = d.items || [];
     if (!d.ok) { msg(box, "err", esc(d.error || "Chargement impossible.")); return; }
     const aDecider = d.items.filter((x) => x.devis_statut === "propose" && !(x.devis_validite && x.devis_validite < aujourdhui)).length;
     const p = $("#pDevis"); p.hidden = !aDecider; p.textContent = aDecider; p.title = aDecider + " devis à examiner";
@@ -58,6 +60,13 @@
   // Décision sur un devis
   $("#listeDemandes").addEventListener("click", (e) => {
     const f = e.target.closest("[data-annuler]"); if (f) { f.closest(".dem__form").innerHTML = ""; return; }
+    const rp = e.target.closest("[data-reprise]");
+    if (rp) {
+      const d = DEMANDES.find((x) => x.id === Number(rp.dataset.reprise)); if (!d) return;
+      sessionStorage.setItem("pv_reprise", JSON.stringify({ siren: d.siren, besoin: d.besoin || "" }));
+      location.href = "/#artisan/" + Number(d.siren);
+      return;
+    }
     const an = e.target.closest("[data-annuler-demande]");
     if (an) {
       if (!confirm("Annuler cette demande ? L'artisan en sera prévenu.")) return;

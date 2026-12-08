@@ -320,6 +320,51 @@ export async function offresDuMoment(env, departement) {
   return out.slice(0, 24);
 }
 
+// ---------- « Qui vend… ? » : recherche dans les produits, offres et spécialités des vitrines ----------
+const norm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+export async function rechercheProduits(env, q, departement) {
+  const mots = norm(q).split(/[^a-z0-9]+/).filter((m) => m.length >= 2).slice(0, 5);
+  if (!mots.length) return [];
+  const r = await env.DB.prepare("SELECT v.siren, v.contenu, a.nom, a.metier, a.ville, a.departement FROM vitrines v JOIN artisans_reels a ON a.siren=v.siren WHERE v.masquee=0" + (departement ? " AND a.departement=?" : "") + " ORDER BY v.maj_le DESC LIMIT 500")
+    .bind(...(departement ? [departement] : [])).all();
+  const auj = today(), out = [];
+  const colle = (...t) => { const n = norm(t.join(" ")); return mots.every((m) => n.includes(m)); };
+  for (const row of r.results) {
+    let v; try { v = JSON.parse(row.contenu); } catch { continue; }
+    const base = { siren: row.siren, artisan: row.nom, metier: row.metier, ville: row.ville, page: "/etablissement/" + row.siren + "-" + slug(row.nom) };
+    const limite = (await etatAbonnement(env, row.siren, false)).etat === "limite";
+    if (!limite) {
+      for (const pr of v.produits || []) if (colle(pr.nom, pr.categorie, pr.description)) out.push({ ...base, genre: "produit", nom: pr.nom, prix: pr.prix, unite: pr.unite, description: pr.description });
+      for (const o of v.offres || []) if ((!o.jusquau || o.jusquau >= auj) && colle(o.titre, o.description)) out.push({ ...base, genre: "offre", nom: o.titre, prix: o.prix, description: o.description, jusquau: o.jusquau });
+    }
+    for (const sp of v.specialites || []) if (colle(sp)) out.push({ ...base, genre: "specialite", nom: sp });
+    if (out.length >= 60) break;
+  }
+  return out.slice(0, 40);
+}
+
+// ---------- rappel la veille (tâche planifiée quotidienne) ----------
+// Rendez-vous acceptés du lendemain (heure de Paris) : un email au client, un récapitulatif à chaque artisan.
+export async function rappelsDeLaVeille(env, origin, maintenant = new Date()) {
+  if (!env.RESEND_API_KEY) return { envoyes: 0, raison: "RESEND_API_KEY absent" };
+  const jourParis = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(maintenant);
+  const demain = addDays(jourParis, 1);
+  const r = await env.DB.prepare("SELECT id, code, artisan, siren, email, type, creneau, reponse, devis_statut, devis_montant FROM demandes_rdv WHERE statut='acceptee' AND date_souhaitee=? LIMIT 500").bind(demain).all();
+  let envoyes = 0; const parSiren = {};
+  for (const d of r.results) {
+    await notify(env, "Rappel : demain chez " + d.artisan, `Bonjour,\n\nPetit rappel : votre rendez-vous ${(d.type || "").split(" (")[0].toLowerCase()} chez ${d.artisan} est prévu demain${d.creneau && d.creneau !== "Indifférent" ? " (" + d.creneau.toLowerCase() + ")" : ""}.${d.reponse ? "\nMessage de l'artisan : " + d.reponse : ""}${d.devis_statut === "accepte" ? "\nDevis accepté : " + Number(d.devis_montant).toFixed(2).replace(".", ",") + " €, à régler sur place." : ""}\n\nUn empêchement ? Prévenez l'artisan ou annulez : ${origin}/#suivi/${d.code}\n\nL'équipe Providelly`, d.email);
+    envoyes++;
+    if (d.siren) (parSiren[d.siren] = parSiren[d.siren] || []).push(d);
+  }
+  for (const [siren, liste] of Object.entries(parSiren)) {
+    const c = await env.DB.prepare("SELECT u.email FROM comptes_artisans c JOIN utilisateurs u ON u.id=c.utilisateur_id WHERE c.siren=? AND c.statut='actif' AND u.statut='actif'").bind(siren).first();
+    if (!c || !c.email) continue;
+    await notify(env, "Vos rendez-vous de demain (" + liste.length + ")", `Bonjour,\n\nRendez-vous acceptés pour demain :\n${liste.map((d) => "- " + d.code + " · " + (d.type || "").split(" (")[0] + (d.creneau ? " · " + d.creneau : "")).join("\n")}\n\nDétails : ${origin}/artisan.html\n\nL'équipe Providelly`, c.email);
+    envoyes++;
+  }
+  return { envoyes, demain };
+}
+
 const CHAMPS_DEMANDE = "id, artisan, siren, type, regime, date_souhaitee, creneau, besoin, code, statut, reponse, repondu_par, devis_montant, devis_detail, devis_validite, devis_statut, cree_le, maj_le";
 
 // Établissements actifs d'un compte ; `siren` choisit parmi eux.

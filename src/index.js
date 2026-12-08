@@ -1,6 +1,6 @@
 // Providelly — Worker : API (D1) + service des fichiers statiques.
 import { SERVICES, REGIMES, QUALITE, isAgrement, CRENEAUX, sanitizeChamps, json, isEmail, clean, isSiren, safeEq, readJson, notify, rateLimited, tooMany, noConsent, STATUTS_RDV, LIB_STATUT, siteUrl, icsEvenement, icsCalendrier, reponseFichier } from "./commun.js";
-import { routesComptes, routesAdminComptes, utilisateurCourant, prevenirArtisan, repondreDemande, filMessages, ajouterMessage, offresDuMoment } from "./comptes.js";
+import { routesComptes, routesAdminComptes, utilisateurCourant, prevenirArtisan, repondreDemande, filMessages, ajouterMessage, offresDuMoment, rechercheProduits, rappelsDeLaVeille } from "./comptes.js";
 import { routesSeo } from "./seo.js";
 export { sanitizeChamps, STATUTS_RDV, SERVICES, REGIMES, QUALITE, isAgrement, CRENEAUX };
 const ALIMCONFIANCE = "https://dgal.opendatasoft.com/api/explore/v2.1/catalog/datasets/export_alimconfiance/records";
@@ -85,6 +85,14 @@ export default {
         if (path === "/api/offres" && request.method === "GET") {
           const dep = clean(url.searchParams.get("departement") || "", 3);
           return json({ ok: true, items: await offresDuMoment(env, /^(\d{2,3}|2[AB])$/.test(dep) ? dep : "") }, 200, { "cache-control": "public, max-age=60" });
+        }
+
+        // « Qui vend… ? » : produits, offres et spécialités publiés dans les vitrines
+        if (path === "/api/produits" && request.method === "GET") {
+          if (await rateLimited(env, request, "prod", 40)) return tooMany();
+          const q = clean(url.searchParams.get("q") || "", 60), dep = clean(url.searchParams.get("departement") || "", 3);
+          if (q.length < 2) return json({ ok: false, error: "Tapez au moins 2 lettres." }, 400);
+          return json({ ok: true, items: await rechercheProduits(env, q, /^(\d{2,3}|2[AB])$/.test(dep) ? dep : "") }, 200, { "cache-control": "public, max-age=60" });
         }
 
         // Le client annule sa demande avec son code (avant la date, si elle n'est ni déclinée ni clôturée)
@@ -399,5 +407,11 @@ export default {
 
     // Tout le reste → fichiers statiques
     return env.ASSETS.fetch(request);
+  },
+
+  // Tâche planifiée (wrangler.jsonc → triggers.crons) : rappels des rendez-vous du lendemain.
+  async scheduled(event, env, ctx) {
+    const origin = String(env.SITE_URL || "https://providelly.erroir-irect.workers.dev").replace(/\/$/, "");
+    ctx.waitUntil(rappelsDeLaVeille(env, origin, new Date(event && event.scheduledTime ? event.scheduledTime : Date.now())).catch(() => null));
   }
 };
