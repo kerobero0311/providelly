@@ -188,3 +188,10 @@ CREATE TABLE IF NOT EXISTS messages_demandes (
   lu_le TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_msg_demande ON messages_demandes (demande_id, id);
+
+-- Vraies photos des établissements : photo de rue Panoramax qui montre l'adresse (migration 0005)
+CREATE TABLE IF NOT EXISTS photos_reelles (
+  siren TEXT PRIMARY KEY,
+  contenu TEXT,                           -- JSON de la photo (auteur, licence, liens) ; NULL si aucune trouvée
+  cherche_le TEXT NOT NULL DEFAULT (datetime('now'))
+);

@@ -29,8 +29,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="css/styles.css?v=2026120805">
-<link rel="stylesheet" href="css/espace.css?v=2026120805">
+<link rel="stylesheet" href="css/styles.css?v=2026120901">
+<link rel="stylesheet" href="css/espace.css?v=2026120901">
 <!-- pwa:debut -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -65,6 +65,7 @@
   <!-- HERO -->
   <section class="hero">
     <div class="wrap hero__inner">
+      <div class="hero__text">
       <p class="eyebrow">Métiers de bouche · Confiance vérifiée · Rendez-vous</p>
       <h1 class="hero__title">Les artisans de bouche <em>vérifiés</em>,<br>près de chez vous.</h1>
       <p class="hero__lead">Trouvez un boulanger, un boucher, un charcutier-traiteur ou un pâtissier — <strong>vérifié au registre officiel des entreprises</strong> — puis demandez-lui un rendez-vous ou une commande sur-mesure, en quelques minutes.</p>
@@ -86,6 +87,44 @@
         <li><strong>Code de suivi</strong> pour chaque demande</li>
         <li><strong>0 €</strong> pour les particuliers</li>
       </ul>
+      </div>
+      <!-- Visuel décoratif : une fiche type, ce que voit le visiteur -->
+      <div class="hero__visual" aria-hidden="true">
+        <div class="hv-card">
+          <div class="hv-card__photo"><span class="hv-card__tag">Boulanger-pâtissier</span><span class="hv-card__emoji">🥖</span></div>
+          <div class="hv-card__body">
+            <div class="hv-card__head"><b>Votre boulangerie</b><span class="hv-ok">✓ Vérifiée</span></div>
+            <p class="hv-card__job">Beauvais · ouvert jusqu'à 19 h</p>
+            <ul class="hv-rows">
+              <li><span>🏛️</span> SIREN vérifié · INSEE</li>
+              <li><span>🧪</span> Contrôle sanitaire : <b>Très satisfaisant</b></li>
+              <li><span>📞</span> Contact, horaires, itinéraire</li>
+            </ul>
+            <div class="hv-btn">📅 Demander un rendez-vous</div>
+          </div>
+        </div>
+        <div class="hv-float hv-float--1">🧾 Demande envoyée · code TD-7K2P-9QXM</div>
+        <div class="hv-float hv-float--2">✅ Acceptée par l'artisan</div>
+        <div class="hv-float hv-float--3">🌱 Bio · Agence Bio</div>
+      </div>
+    </div>
+    <div class="wrap">
+      <nav class="metiers" aria-label="Chercher par type d'artisan">
+        <button type="button" class="metier-chip" onclick="TD.parMetier('Boulanger-pâtissier')"><span aria-hidden="true">🥖</span> Boulangers</button>
+        <button type="button" class="metier-chip" onclick="TD.parMetier('Pâtissier')"><span aria-hidden="true">🥐</span> Pâtissiers</button>
+        <button type="button" class="metier-chip" onclick="TD.parMetier('Boucher-charcutier')"><span aria-hidden="true">🥩</span> Bouchers</button>
+        <button type="button" class="metier-chip" onclick="TD.parMetier('Charcutier-traiteur')"><span aria-hidden="true">🍲</span> Traiteurs</button>
+        <button type="button" class="metier-chip" onclick="TD.parMetier('Fromager')"><span aria-hidden="true">🧀</span> Fromagers</button>
+        <button type="button" class="metier-chip" onclick="TD.parMetier('Poissonnier')"><span aria-hidden="true">🐟</span> Poissonniers</button>
+        <button type="button" class="metier-chip" onclick="TD.parMetier('Primeur')"><span aria-hidden="true">🥕</span> Primeurs</button>
+        <button type="button" class="metier-chip" onclick="TD.parMetier('Chocolatier-confiseur')"><span aria-hidden="true">🍫</span> Chocolatiers</button>
+        <button type="button" class="metier-chip" onclick="TD.parMetier('Glacier artisanal')"><span aria-hidden="true">🍨</span> Glaciers</button>
+        <button type="button" class="metier-chip" onclick="TD.parMetier('Caviste')"><span aria-hidden="true">🍷</span> Cavistes</button>
+        <button type="button" class="metier-chip" onclick="TD.parMetier('Brasseur artisanal')"><span aria-hidden="true">🍺</span> Brasseurs</button>
+        <button type="button" class="metier-chip" onclick="TD.parMetier('Torréfacteur')"><span aria-hidden="true">☕</span> Torréfacteurs</button>
+        <button type="button" class="metier-chip" onclick="TD.parMetier('Épicerie fine artisanale')"><span aria-hidden="true">🧺</span> Épiceries fines</button>
+        <button type="button" class="metier-chip" onclick="TD.parMetier('Conserverie artisanale')"><span aria-hidden="true">🫙</span> Conserveries</button>
+      </nav>
     </div>
   </section>
 
@@ -315,7 +354,7 @@
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="js/app.js?v=2026120805"></script>
-<script src="js/chat.js?v=2026120805"></script>
+<script src="js/app.js?v=2026120901"></script>
+<script src="js/chat.js?v=2026120901"></script>
 </body>
 </html>

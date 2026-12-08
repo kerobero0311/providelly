@@ -339,7 +339,7 @@
         <p><button class="linklike" type="button" data-sans-fermeture>Retirer la fermeture</button></p>
       </div>
       <div class="panneau"><h2>Apparence</h2>
-        ${champ("couverture", "Photo de couverture (adresse https)", V.couverture, 'type="url" placeholder="https://…"', "Une image large de votre boutique ou de vos produits. Sans photo, un fond de couleur est utilisé.")}
+        ${champ("couverture", "Photo de couverture (adresse https)", V.couverture, 'type="url" placeholder="https://…"', "Une image large de votre boutique ou de vos produits. Important : seules les entreprises avec une vraie photo apparaissent dans l'annuaire. Sans photo de votre part, on affiche la vue de rue Panoramax de votre adresse si elle existe ; sinon, votre fiche est masquée tant que vous n'en ajoutez pas.")}
         <h3>Couleur de la page</h3>
         <div class="couleurs" role="radiogroup" aria-label="Couleur de la page">${Object.entries(COULEURS).map(([k, c]) => `<input type="radio" name="couleur" id="c-${k}" value="${k}"${(V.couleur || "vert") === k ? " checked" : ""}><label for="c-${k}" style="background:${c}" title="${k}"><span class="sr-only">${k}</span></label>`).join("")}</div>
       </div>
