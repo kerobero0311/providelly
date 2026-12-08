@@ -51,8 +51,13 @@ un achat ou une décision : elles ne peuvent pas être faites par le code. Le d�
 - [ ] **Seuil de gratuité** : 15 clients différents servis sur 30 jours par défaut. Variable `SEUIL_CLIENTS`.
 - [ ] **Facturation Pro** : aucune facture ni paiement sur le site. Qui facture (association, auto-entreprise…) et
       comment (virement, lien de paiement) reste à décider avant d'activer un premier Pro dans admin.html.
-- [ ] **PPI15 / PPI22** (question toujours ouverte) : budget 60 € ou 58 € ; objectif SMART 10 fiches au 15/01 ou
-      « 20 entreprises » au 01/02/2027 (le document de Lilian contient aussi une faute : « entreprise enregistrée »).
+- [x] **Comptes techniques** (Cloudflare, Google Cloud, Microsoft, Resend, OVH) : gérés par Antoine (08/12).
+- [ ] **Budget et objectif SMART** (08/12 : le socle de 58-60 € est jugé trop faible, l'objectif doit être plus
+      ambitieux) : proposition dans `docs/budget-objectifs-pilote.md`. Budget cible ≈ 885 €, plancher ≈ 315 €.
+      Objectif au 15/01 : 40 artisans démarchés, 20 inscrits, 15 vitrines complètes, 15 demandes acceptées dont 8 de
+      vrais clients, 8 tests sur 10 en moins de 5 min. À valider en groupe, puis à reporter dans PPI15 et PPI22.
+- [ ] **Financement** : 50 € par personne couvrent le plancher ; le reste (≈ 585 €) est à demander (Pôle
+      Entrepreneuriat, BDE, CMA de l'Oise).
 - [ ] **Conservation des données** : la purge des demandes de plus de 12 mois reste manuelle (bouton RGPD de l'admin) ;
       décider si elle doit devenir automatique.
 - [ ] **Marque** : dépôt INPI « Providelly » (190 € pour une classe, 230 € pour les classes 35 + 42) si vous voulez
