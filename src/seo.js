@@ -92,6 +92,7 @@ function pageEtablissement(env, url, { a, ov, v }) {
         <p class="vt-fil"><a href="/">Providelly</a> › <a href="/#annuaire">${esc(a.metier || "Artisans")}</a> › ${esc(a.ville || "")}</p>
         <h1>${esc(a.nom)}</h1>
         <p class="vt-metier">${esc(a.metier || "")}${a.ville ? " · " + esc(a.ville) : ""}${a.departement ? " (" + esc(a.departement) + ")" : ""}</p>
+        ${V.fermeture ? `<p class="ferme ferme--hero" role="status">🚧 ${V.fermeture.en_cours ? "Fermé" : "Fermeture exceptionnelle"} du ${frDate(V.fermeture.du)} au ${frDate(V.fermeture.au)} inclus${V.fermeture.message ? " — " + esc(V.fermeture.message) : ""}</p>` : ""}
         ${V.accroche ? `<p class="vt-accroche">${esc(V.accroche)}</p>` : ""}
         <div class="vt-badges"><span class="badge badge--ok">✓ Entreprise vérifiée (SIRENE)</span>${a.bio ? '<span class="badge badge--ok">Bio (Agence Bio)</span>' : ""}${v ? '<span class="badge badge--pro">Vitrine tenue par l\'établissement</span>' : ""}</div>
         <div class="vt-cta">
@@ -135,7 +136,7 @@ function pageEtablissement(env, url, { a, ov, v }) {
 <meta property="og:type" content="business.business"><meta property="og:title" content="${esc(a.nom)} — ${esc(a.metier || "")}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canon)}"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Providelly">${couv ? `<meta property="og:image" content="${esc(couv)}">` : `<meta property="og:image" content="${base}/assets/partage-1200x630.png">`}
 <meta name="theme-color" content="#2f5d3a"><link rel="icon" href="/icons/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/styles.css?v=2026120801"><link rel="stylesheet" href="/css/espace.css?v=2026120801">
+<link rel="stylesheet" href="/css/styles.css?v=2026120802"><link rel="stylesheet" href="/css/espace.css?v=2026120802">
 <script type="application/ld+json">${ldJson(ld)}</script><script type="application/ld+json">${ldJson(fil)}</script>
 </head><body>${ENTETE(base)}<main>${corps}</main>${PIED}
 <script>fetch("/api/vue",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({siren:${JSON.stringify(a.siren)}})}).catch(function(){});</script>

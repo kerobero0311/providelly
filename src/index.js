@@ -1,5 +1,5 @@
 // Providelly — Worker : API (D1) + service des fichiers statiques.
-import { SERVICES, REGIMES, QUALITE, isAgrement, CRENEAUX, sanitizeChamps, json, isEmail, clean, isSiren, safeEq, readJson, notify, rateLimited, tooMany, noConsent, STATUTS_RDV, LIB_STATUT, siteUrl } from "./commun.js";
+import { SERVICES, REGIMES, QUALITE, isAgrement, CRENEAUX, sanitizeChamps, json, isEmail, clean, isSiren, safeEq, readJson, notify, rateLimited, tooMany, noConsent, STATUTS_RDV, LIB_STATUT, siteUrl, icsEvenement, icsCalendrier, reponseFichier } from "./commun.js";
 import { routesComptes, routesAdminComptes, utilisateurCourant, prevenirArtisan, repondreDemande } from "./comptes.js";
 import { routesSeo } from "./seo.js";
 export { sanitizeChamps, STATUTS_RDV, SERVICES, REGIMES, QUALITE, isAgrement, CRENEAUX };
@@ -79,6 +79,22 @@ export default {
           const r = await env.DB.prepare("SELECT artisan, siren, type, date_souhaitee, creneau, statut, reponse, devis_montant, devis_detail, devis_validite, devis_statut, cree_le, maj_le FROM demandes_rdv WHERE code=?").bind(code).first();
           if (!r) return json({ ok: true, found: false });
           return json({ ok: true, found: true, item: Object.assign({}, r, { libelle: LIB_STATUT[r.statut] || r.statut }) });
+        }
+
+        // Ajouter un rendez-vous accepté à son agenda (Google Agenda, Outlook, iPhone) : le code de suivi suffit.
+        if (path === "/api/rdv/ics" && request.method === "GET") {
+          if (await rateLimited(env, request, "suivi", 30)) return tooMany();
+          const code = clean(url.searchParams.get("code") || "", 12).toUpperCase();
+          if (!isCode(code)) return json({ ok: false, error: "Code de suivi invalide." }, 400);
+          const r = await env.DB.prepare("SELECT d.id, d.artisan, d.siren, d.type, d.date_souhaitee, d.creneau, d.statut, d.reponse, a.adresse, a.cp, a.ville FROM demandes_rdv d LEFT JOIN artisans_reels a ON a.siren=d.siren WHERE d.code=?").bind(code).first();
+          if (!r || !["acceptee", "traitee"].includes(r.statut) || !/^\d{4}-\d{2}-\d{2}$/.test(r.date_souhaitee || "")) return json({ ok: false, error: "Ce rendez-vous n'est pas (encore) accepté." }, 404);
+          const ev = icsEvenement({
+            uid: "rdv-" + r.id + "@providelly", date: r.date_souhaitee, creneau: r.creneau,
+            titre: (r.type || "Rendez-vous").split(" (")[0] + " — " + r.artisan,
+            description: [r.reponse ? "Message de l'artisan : " + r.reponse : "", "Code de suivi : " + code, "Règlement sur place, chez l'artisan."].filter(Boolean).join("\n"),
+            lieu: [r.adresse, r.cp, r.ville].filter(Boolean).join(", "), url: siteUrl(env, url) + "/#suivi/" + code
+          });
+          return reponseFichier(icsCalendrier("Providelly", [ev]), "text/calendar", "rendez-vous-" + code + ".ics");
         }
 
         // --- Inscription d'un établissement ---
