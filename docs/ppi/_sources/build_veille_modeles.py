@@ -99,12 +99,12 @@ demandes réelles à montrer.</p>
 14,90 € HT par mois</b> (demandes illimitées, vitrine complète, offres du moment, statistiques), <b>sans engagement, 0 % de commission</b>.
 3 mois offerts aux artisans pionniers du pilote.</p>
 <p><b>Pourquoi ce choix : on a chiffré nos recettes à partir de notre objectif</b> (commande moyenne 35 € ; frais fixes ≈ 430 € par an ;
-A = objectif SMART tenu, 15 vitrines et 1 demande par artisan et par mois ; B = 50 artisans, 3 demandes ; C = 150 artisans en Hauts-de-France, 4 demandes).</p>
+A = début du pilote, 15 vitrines et 1 demande par artisan et par mois ; B = 50 artisans, 3 demandes ; C = 150 artisans en Hauts-de-France, 4 demandes).</p>
 {tab(["Résultat par an, après les frais fixes", "A", "B", "C"], [[l[0]] + l[1:] for l in ME.tableau(True)], [52, 16, 16, 16])}
 <ul><li><b>Commission</b> : la plus faible à notre échelle (≈ 245 € de recettes au scénario A, moins que les frais), il faudrait encaisser les paiements,
 et on perdrait l'argument « 0 % de commission ».</li>
-<li><b>Abonnement obligatoire</b> : le plus rentable sur le papier, mais impossible avec l'objectif (20 inscrits et 15 vitrines en un mois ne s'obtiennent
-que gratuitement) et 70 % des vitrines partiraient : annuaire vide, donc moins de particuliers et de demandes.</li>
+<li><b>Abonnement obligatoire</b> : le plus rentable sur le papier, mais impossible avec l'objectif (100 artisans prêts ne s'obtiennent
+que si l'inscription reste gratuite) et 70 % des vitrines partiraient : annuaire vide, donc moins de particuliers et de demandes.</li>
 <li><b>Freemium codé aujourd'hui sur le site</b> (payant au-delà de 15 clients par mois) : <b>0 €</b>, car aucun artisan n'atteint ce seuil. À remplacer.</li>
 <li><b>Freemium recommandé</b> : <b>3 artisans Pro suffisent à couvrir les frais fixes</b> ; à 50 artisans actifs (10 en Pro), ≈ 1 800 € par an, soit le budget
 du pilote (≈ 885 €, simulé) remboursé en un an. Le prix reste sous PagesJaunes (≈ 25 € par mois) et Booksy (59 €).</li></ul>

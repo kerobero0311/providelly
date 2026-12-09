@@ -82,3 +82,15 @@ l'oral.
   - objectif SMART remplacé ;
   - « budget quasi nul » remplacé dans les contraintes et les ressources ;
   - faute « entreprise enregistrée » supprimée.
+
+## 3. Objectif SMART final (09/12/2026, soir) : fin du projet au 30/06/2028
+
+Le groupe a décalé la fin du projet à juin 2028. Objectif retenu, reporté dans tous les documents (dossier, PPI11, PPI13,
+PPI15, pitch, mémo, feuille de route, veille, jeu de rôle, PPI22 onglet Jalons, PPI17) :
+
+> D'ici le 30 juin 2028, dans l'Oise, avoir 100 artisans de bouche prêts sur Providelly (inscrits, vitrine complète, en
+> mesure de recevoir des demandes), obtenir entre 5 et 15 demandes acceptées, et qu'au moins 6 testeurs sur 10 réussissent
+> à envoyer une demande. Point d'étape à l'oral Uni4Challenge du 25/01/2027.
+
+Jalons : J3 pilote ouvert (11/01/2027), J4 point d'étape (15/01/2027), J5 dossier (22/01/2027), J6 oral (25/01/2027),
+J7 bilan du pilote (juin 2027), J8 fin du projet et mesure (30/06/2028). Les sections 1 et 2 ci-dessus sont l'historique.

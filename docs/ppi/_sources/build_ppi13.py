@@ -111,9 +111,9 @@ ZONES = [
     ]),
     ("Réponse impact (bas)", 1012, 806, 1712, 1000, [
         "- **Artisans :** demandes qualifiées, visibilité locale gratuite. **Territoire :** commerce de proximité, circuit court.",
-        "**Mesure** (objectif SMART, au 15/01/2027) :",
-        "- **20** artisans inscrits, dont **15** vitrines complètes",
-        "- **15** demandes acceptées, dont **8** de vrais clients ; **8 tests sur 10** réussis en moins de 5 min",
+        "**Mesure** (objectif SMART, au 30/06/2028) :",
+        "- **100** artisans prêts sur le site (inscrits, vitrine complète)",
+        "- **5 à 15** demandes acceptées ; au moins **6 testeurs sur 10** envoient une demande",
     ]),
 ]
 

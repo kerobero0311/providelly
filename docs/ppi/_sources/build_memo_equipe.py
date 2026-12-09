@@ -71,21 +71,23 @@ le 6e poste revient au dernier membre.</p>
 <tr><td>04/12 → <b>aujourd'hui</b></td><td>J1</td><td>Projet recentré, <b>6 postes votés</b> (aujourd'hui)</td></tr>
 <tr><td><b>18/12</b></td><td>J2</td><td><b>GO</b> : considéré comme acquis ✔</td></tr>
 <tr><td>21/12 → 01/01</td><td>—</td><td>Vacances : rien d'obligatoire, sert de marge si on a pris du retard</td></tr>
-<tr><td><b>11/01</b></td><td>J3</td><td>20 artisans inscrits, dont 15 avec une vitrine complète</td></tr>
-<tr><td><b>15/01</b></td><td>J4</td><td>Fin des tests : on mesure les résultats (§ 5)</td></tr>
+<tr><td><b>11/01</b></td><td>J3</td><td>Pilote ouvert : premiers artisans prêts sur le site</td></tr>
+<tr><td><b>15/01</b></td><td>J4</td><td>Point d'étape : 10 tests faits, on mesure où on en est (§ 5)</td></tr>
 <tr><td><b>22/01</b></td><td>J5</td><td>Dossier Uni4Challenge déposé</td></tr>
 <tr><td><b>25/01</b></td><td>J6</td><td>Oral Uni4Challenge (démonstration en direct + vidéo de secours)</td></tr>
+<tr><td><b>juin 2027</b></td><td>J7</td><td>Bilan du pilote : statut juridique et modèle économique choisis</td></tr>
+<tr><td><b>30/06/2028</b></td><td>J8</td><td>Fin du projet : on mesure l'objectif SMART (§ 5)</td></tr>
 </tbody></table>
 
-<h2>5. Ce qu'on doit avoir atteint le 15/01 (objectif SMART)</h2>
-<table><thead><tr><th>Indicateur</th><th>Objectif</th><th>Minimum acceptable</th></tr></thead><tbody>
-<tr><td>Artisans contactés</td><td>40</td><td>—</td></tr>
-<tr><td>Artisans inscrits / vitrines complètes</td><td>20 / 15</td><td>10 vitrines</td></tr>
-<tr><td>Demandes acceptées par un artisan</td><td>15 (dont 8 de vrais clients)</td><td>8</td></tr>
-<tr><td>Tests : trouver un artisan et envoyer une demande en moins de 5 min</td><td>8 personnes sur 10</td><td>6 sur 10</td></tr>
-<tr><td>Satisfaction des artisans</td><td>au moins 4 / 5</td><td>—</td></tr>
+<h2>5. Ce qu'on doit avoir atteint le 30/06/2028 (objectif SMART)</h2>
+<div class='objectif'><b>D'ici le 30 juin 2028, dans l'Oise, avoir 100 artisans de bouche prêts sur Providelly</b> (inscrits, vitrine complète,
+en mesure de recevoir des demandes), <b>obtenir entre 5 et 15 demandes acceptées</b>, et qu'<b>au moins 6 testeurs sur 10</b> réussissent à envoyer une demande.</div>
+<table><thead><tr><th>Indicateur</th><th>Point d'étape à l'oral (15/01/2027)</th><th>Objectif au 30/06/2028</th></tr></thead><tbody>
+<tr><td>Artisans prêts sur le site (inscrits, vitrine complète)</td><td>premiers artisans</td><td>100</td></tr>
+<tr><td>Demandes acceptées par un artisan</td><td>premières demandes</td><td>entre 5 et 15</td></tr>
+<tr><td>Testeurs qui réussissent à envoyer une demande</td><td>10 tests faits</td><td>au moins 6 sur 10</td></tr>
 </tbody></table>
-<p class='note'>Les chiffres se lisent dans l'onglet Statistiques du site et dans le questionnaire de satisfaction. Le responsable terrain les relève le 15/01.</p>
+<p class='note'>Les chiffres se lisent dans l'onglet Statistiques du site. Le responsable terrain fait le point d'étape le 15/01/2027 et la mesure finale le 30/06/2028.</p>
 
 <h2>6. Checklist</h2>
 <p><b>Aujourd'hui, en séance</b></p>
@@ -101,7 +103,7 @@ le 6e poste revient au dernier membre.</p>
  ("Rédiger les lettres de demande de financement, une par financeur (non envoyées)", "Resp. finances", "18/12"),
  ("Rédiger la page « GO acquis » pour le dossier", "Resp. dossier", "18/12"),
  ("(Facultatif) 2 ou 3 entretiens pour avoir des citations dans le pitch", "Resp. communication", "18/12"),
- ("Lister les 40 artisans à démarcher (onglet Artisans du tableau)", "Resp. terrain", "11/12"),
+ ("Lister les premiers artisans à démarcher, 100 à terme (onglet Artisans du tableau)", "Resp. terrain", "11/12"),
  ("Planifier les tournées de démarchage par binôme", "Resp. terrain", "14/12"),
  ("Écrire le questionnaire de satisfaction des artisans", "Resp. terrain", "18/12"),
  ("Écrire le script de visite (2 min) et les réponses aux objections", "Resp. communication", "14/12"),
@@ -117,8 +119,8 @@ le 6e poste revient au dernier membre.</p>
 <p><b>En janvier</b></p>
 {cases([
  ("2e tournée de démarchage : ouvrir les espaces et remplir les vitrines avec les artisans", "Les 3 binômes", "11/01"),
- ("10 tests chronométrés avec des personnes extérieures", "Resp. terrain + binômes", "15/01"),
- ("Mesurer les résultats (§ 5)", "Resp. terrain", "15/01"),
+ ("10 tests avec des personnes extérieures (trouver un artisan, envoyer une demande)", "Resp. terrain + binômes", "15/01"),
+ ("Mesurer le point d'étape (§ 5)", "Resp. terrain", "15/01"),
  ("Analyse MBTI individuelle", "Chacun", "15/01"),
  ("Quiz 2 (chacun) ; 2 répétitions du pitch", "Resp. communication", "18-22/01"),
  ("Finaliser le dossier Uni4Challenge ; Lilian le dépose", "Resp. dossier", "22/01"),

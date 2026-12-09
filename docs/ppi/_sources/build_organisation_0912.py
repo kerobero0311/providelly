@@ -20,7 +20,7 @@ CASE = "☐ oui &nbsp; ☐ non &nbsp; ☐ autre :"
 DECISIONS = [
  ("D4", "<b>Budget</b> du pilote", "Cible ≈ 885 € / plancher ≈ 315 € / autre montant", "Valider la cible. Budget SIMULÉ : on le chiffre et on le suit comme si, sans dépenser réellement"),
  ("D6", "<b>Financeurs à solliciter</b> (dossiers montés comme si on les déposait)", "CCI de l'Oise, Chambre d'agriculture de l'Oise, CMA Hauts-de-France (Oise), Pôle Entrepreneuriat UniLaSalle", "Les 4 ; le responsable finances prépare les demandes avant le 18/12"),
- ("D7", "<b>Objectif SMART renforcé</b> au 15/01/2027", "40 démarchés · 20 inscrits · 15 vitrines · 15 demandes acceptées (dont 8 de vrais clients) · 8 tests sur 10 en moins de 5 min · satisfaction ≥ 4/5 ; repli : 10 / 8 / 6", "Valider (déjà reporté dans PPI15, PPI22 et le dossier)"),
+ ("D7", "<b>Objectif SMART</b> au 30/06/2028 (fin du projet)", "100 artisans prêts sur le site · 5 à 15 demandes acceptées · au moins 6 testeurs sur 10 envoient une demande ; point d'étape à l'oral du 25/01/2027", "Validé : fin du projet décalée à juin 2028, reporté dans tous les documents"),
  ("D9", "<b>Acheter providelly.fr</b> (≈ 10 €)", "Maintenant / plus tard", "Simulé comme le reste du budget (≈ 10 €) ; on garde l'adresse actuelle du site pour la démo"),
  ("D10", "<b>Prix de la formule Pro</b>", "Pas de prix public pendant le pilote / 19 € HT par mois / autre", "Pas de prix public : tout est gratuit jusqu'à l'oral, le prix vient après l'étude de marché"),
  ("D11", "<b>Dépôt de la marque</b> à l'INPI (190 à 230 €)", "Maintenant / après l'oral / jamais", "Après l'oral ; enveloppe e-Soleau (15 €) dès maintenant"),
@@ -49,12 +49,12 @@ POSTES = [
   "Il garantit que le site marche et que la démonstration ne plante pas.",
   "Gère les comptes techniques et le site ; ouvre les espaces des artisans ; fait la fiche « ouvrir un espace en 5 min » ; "
   "relève les statistiques du site ; prépare la démo en direct et la vidéo de secours de l'oral.",
-  "Site et démo opérationnels, statistiques du 15/01",
+  "Site et démo opérationnels, statistiques du point d'étape (15/01) et de juin 2028",
   "À l'aise avec l'informatique, fiable"),
  ("4", "Resp. terrain", "Responsable terrain (artisans pilotes et tests)",
   "Il amène de vrais artisans sur Providelly et organise les tests.",
-  "Établit la liste des 40 artisans ; planifie les tournées des binômes ; suit qui est contacté, inscrit, vitrine complète ; "
-  "organise les 10 tests chronométrés ; écrit le questionnaire de satisfaction ; mesure l'objectif SMART le 15/01.",
+  "Établit la liste des artisans à démarcher (100 à terme) ; planifie les tournées des binômes ; suit qui est contacté, inscrit, vitrine complète ; "
+  "organise les tests (10 avant l'oral) ; écrit le questionnaire de satisfaction ; fait le point d'étape le 15/01 et mesure l'objectif SMART le 30/06/2028.",
   "Onglet Artisans du tableau, résultats des tests et de l'objectif SMART",
   "Contact facile, organisé, aime le terrain"),
  ("5", "Resp. finances", "Responsable finances (trésorier et financeurs)",
@@ -75,7 +75,7 @@ POSTES = [
 ROLES = [
  ("Sabrina EL MAZIANI", "L1 Marché et financement (avec Wissam)", "Demandes de financement (CCI, Chambre d'agriculture, CMA) ; quelques entretiens pour le pitch", "ENTJ : décision, organisation", "B1"),
  ("Wissam KHALDI", "L1 Marché et financement (avec Sabrina)", "Demandes de financement ; synthèse GO (acquis) pour le dossier", "INFJ : écoute, empathie", "B1"),
- ("Lilian COUSIN", "L3 Artisans pilotes, tests, indicateurs", "Rend tous les livrables Moodle ; liste des 40 artisans, planning des tournées, mesure SMART du 15/01", "INTP : analyse, rigueur", "B2"),
+ ("Lilian COUSIN", "L3 Artisans pilotes, tests, indicateurs", "Rend tous les livrables Moodle ; liste des artisans, planning des tournées, point d'étape du 15/01", "INTP : analyse, rigueur", "B2"),
  ("Loïc GOUSSANOU", "L5 Pitch, oral et communication", "Script de visite, supports imprimés, réseaux, trame du pitch", "ISFP : sens visuel, créativité", "B2"),
  ("Illian AOUICH", "L4 Dossier Uni4Challenge", "Plan du dossier, déclaration d'usage de l'IA, budget et financement dans le dossier", "INTP : structure, rédaction", "B3"),
  ("Antoine VIEILLOT", "L2 Produit (site)", "Comptes techniques, démo du site, ouverture des espaces artisans, statistiques", "ISFJ : fiabilité, suivi", "B3"),
@@ -96,7 +96,7 @@ TACHES = [
  ("Repérer les aides et appels à projets : CCI de l'Oise, Chambre d'agriculture de l'Oise, CMA Hauts-de-France", "Resp. finances", "14/12", "Liste : aide, montant, conditions, date limite"),
  ("Rédiger la lettre de demande type et l'adapter à chaque financeur (non envoyée, comme si)", "Resp. finances", "18/12", "4 lettres dans « Mercredi 9 décembre »"),
  ("Rédiger la page « GO acquis » pour le dossier (problème confirmé, cible retenue)", "Resp. dossier", "18/12", "1 page"),
- ("Liste des 40 artisans cibles (métier, adresse, téléphone, secteur, binôme)", "Resp. terrain", "11/12", "Onglet « Artisans » de ce fichier"),
+ ("Liste des artisans cibles (métier, adresse, téléphone, secteur, binôme)", "Resp. terrain", "11/12", "Onglet « Artisans » de ce fichier"),
  ("Planning des tournées (2 par binôme : S51 puis S01-S02)", "Resp. terrain", "14/12", "Dates et itinéraires"),
  ("Questionnaire de satisfaction des artisans (5 questions)", "Resp. terrain", "18/12", "Formulaire en ligne"),
  ("Script de visite et d'appel (2 minutes) + réponses aux objections", "Resp. communication", "14/12", "1 page dans « Mercredi 9 décembre »"),
@@ -109,9 +109,10 @@ TACHES = [
 
 PLUS_TARD = [
  "<b>21/12 – 01/01 (fêtes)</b> : aucune tâche obligatoire ; marge si les entretiens ou les visites ont glissé.",
- "<b>S01 – S02 (04/01 – 15/01)</b> : 2e tournée de chaque binôme, espaces artisans ouverts et vitrines remplies sur place, 10 tests utilisateurs chronométrés.",
- "<b>11/01 (J3)</b> : 20 artisans inscrits, dont 15 vitrines complètes. <b>15/01 (J4)</b> : mesure des indicateurs SMART (resp. terrain).",
+ "<b>S01 – S02 (04/01 – 15/01)</b> : 2e tournée de chaque binôme, espaces artisans ouverts et vitrines remplies sur place, 10 tests utilisateurs.",
+ "<b>11/01 (J3)</b> : pilote ouvert, premiers artisans prêts. <b>15/01 (J4)</b> : point d'étape des indicateurs (resp. terrain).",
  "<b>18 – 22/01 (école)</b> : quiz 2, pitch training, dépôt du dossier le 22/01 (J5). <b>25/01</b> : oral Uni4Challenge (J6), démonstration en direct et vidéo de secours.",
+ "<b>Février 2027 – juin 2028</b> : démarchage chaque mois (sauf juillet-août) ; <b>juin 2027 (J7)</b> : bilan du pilote ; <b>30/06/2028 (J8)</b> : mesure de l'objectif SMART, fin du projet.",
 ]
 
 REGLES = [
@@ -171,9 +172,10 @@ def page():
              ("S50 · 07 – 11/12", "École (PPI17-24) : macroplanning, PESTEL, concours ; <b>lancer entretiens et liste d'artisans</b>"),
              ("S51 · 14 – 18/12", "Entreprise : financements, 1re tournée ; <b>18/12 : GO (J2), considéré comme acquis</b>"),
              ("21/12 – 01/01", "Fêtes : marge, aucune tâche critique"),
-             ("S01 – S02 · 04 – 15/01", "Entreprise : 2e tournée, tests ; <b>11/01 pilote ouvert (J3)</b>, <b>15/01 mesure SMART (J4)</b>, analyse MBTI individuelle"),
+             ("S01 – S02 · 04 – 15/01", "Entreprise : 2e tournée, tests ; <b>11/01 pilote ouvert (J3)</b>, <b>15/01 point d'étape (J4)</b>, analyse MBTI individuelle"),
              ("S03 · 18 – 22/01", "École : quiz 2, pitch training, <b>22/01 dépôt du dossier (J5)</b>"),
              ("25/01", "<b>Oral Uni4Challenge (J6)</b>"),
+             ("Févr. 2027 – juin 2028", "Démarchage mensuel ; <b>30/06/2028 : mesure de l'objectif SMART (J8)</b>"),
          ], [22, 78]),
          "<h2>3. Les 6 postes : qui fait quoi</h2>",
          "<p>Six personnes, <b>six postes</b> : chacun est <b>responsable</b> d'un domaine (il s'assure que c'est fait, il ne fait pas tout seul). "

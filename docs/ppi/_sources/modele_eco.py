@@ -15,7 +15,7 @@ BUDGET_PILOTE = 885    # € (simulé)
 
 # (nom, artisans actifs, demandes acceptées par artisan et par mois)
 SCENARIOS = [
-    ("A. Objectif SMART tenu (Oise)", 15, 1),
+    ("A. Début du pilote (Oise)", 15, 1),
     ("B. Oise bien couverte", 50, 3),
     ("C. Hauts-de-France", 150, 4),
 ]
