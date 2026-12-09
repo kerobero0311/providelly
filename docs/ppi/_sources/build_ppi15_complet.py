@@ -26,10 +26,10 @@ AJOUT = "".join([
    ["Solution", "Annuaire vérifié par la donnée officielle (SIRENE, Bio) + fiche complétée par l'artisan + demande de rendez-vous suivie par un code"],
    ["Proposition de valeur", "Pour le particulier : un artisan fiable trouvé et sollicité en moins de 5 minutes. Pour l'artisan : de la visibilité locale et des demandes mieux préparées"],
    ["Territoire", "Pilote dans l'Oise, puis départements limitrophes, Hauts-de-France, puis national selon les résultats"],
-   ["Objectif SMART", "10 fiches complétées, 5 demandes acceptées, 2 tests sur 3 réussis en moins de 5 min, avant le 15/01/2027"],
-   ["Ressources", "Six apprentis (environ 150 heures d'équipe), un nom de domaine (au moins 10 €), hébergement gratuit, données publiques"],
+   ["Objectif SMART", "40 artisans démarchés, 20 inscrits dont 15 vitrines complètes, 15 demandes acceptées (dont 8 de vrais clients), 8 tests sur 10 réussis en moins de 5 min, avant le 15/01/2027"],
+   ["Ressources", "Six apprentis (environ 150 heures d'équipe), budget ≈ 885 € (plancher ≈ 315 €, financé par l'équipe), nom de domaine providelly.fr, hébergement gratuit, données publiques ; comptes techniques gérés par Antoine VIEILLOT"],
    ["Risques", "Artisans peu réactifs, trop peu de testeurs, données mal interprétées, RGPD"],
-   ["Indicateurs", "Tableau de bord du site : fiches complétées, demandes envoyées, demandes acceptées"],
+   ["Indicateurs", "Onglet Statistiques du site : artisans inscrits, vitrines complètes, demandes envoyées et acceptées ; questionnaire de satisfaction des artisans"],
  ], [3, 8]),
  H1("4. Périmètre figé"),
  P("Le périmètre est figé à la date du 04/12/2026 pour la phase pilote. Toute modification est décidée en équipe au jalon GO / NO GO (semaine 51), après les entretiens."),
@@ -38,7 +38,7 @@ AJOUT = "".join([
  TAB("Tableau n°4 : Contraintes Qualité – Coûts – Délais", tableau_dossier("Tableau n°10"), [2, 8]),
  PUCES([
    "**Facteurs externes** : réglementation (hygiène alimentaire, RGPD, obligations des services en ligne, cf. PPI14), disponibilité des artisans en période de fêtes, conditions de l'hébergeur.",
-   "**Facteurs internes** : équipe en alternance, compétences techniques concentrées sur une personne, budget quasi nul.",
+   "**Facteurs internes** : équipe en alternance, compétences techniques concentrées sur une personne, budget porté par l'équipe (≈ 315 € de plancher) tant que le financement complémentaire n'est pas obtenu.",
  ]),
  H1("6. Objectifs figés"),
  TAB("Tableau n°5 : Finalité, but et objectif SMART", [["Niveau", "Formulation"],
@@ -69,6 +69,12 @@ def main(src, dst):
     doc = zin.read("word/document.xml").decode("utf-8")
     # Nouveau nom du projet (07/12/2026) : seul changement apporté au texte du groupe.
     doc = doc.replace("Terroir Direct", "Providelly")
+    # Budget revu le 08/12/2026 (le domaine seul ne suffit pas) ; « Combien ? » réécrit.
+    # Le texte du groupe est découpé en plusieurs morceaux (runs) : on remplace le paragraphe « Combien ? » entier.
+    doc, n = re.subn(r"<w:t>Au moins 10</w:t>.*?<w:t>nviron 150 heures d'équipe.</w:t>",
+                     "<w:t>Environ 885 € décaissés (plancher 315 €) : démarchage et carburant, supports imprimés, communication, "
+                     "abonnements (dont le nom de domaine), stockage ; et environ 150 heures d'équipe (détail : PPI22).</w:t>", doc, count=1, flags=re.S)
+    if n != 1: sys.exit("Paragraphe « Combien ? » introuvable dans le document du groupe.")
     if "3. Carte mentale du projet" in doc:
         sys.exit("Le document contient déjà la suite : rien à faire.")
     i = doc.rfind("<w:sectPr")

@@ -38,7 +38,7 @@ Source de travail : Claude\Projects\TerroirDirect\docs\ppi (générateurs dans _
 
 
 AJOUT DU 04/12 — PPI13 « La solution » (validation de la solution)
-- PPI13-Solution-...-VEILLOT.pptx / .pdf : le canevas « La solution » déposé à la racine (matrice du module)
+- PPI13-Solution-...-VIEILLOT.pptx / .pdf : le canevas « La solution » déposé à la racine (matrice du module)
   rempli pour Providelly : nom, solution, fonctionnalités et technologies, risques et incertitudes,
   facteurs de différenciation, impact et indicateurs. Contenus repris du dossier de pilotage (objectif SMART,
   tableau des risques, cartographie des acteurs). Le canevas vide de la racine n'a pas été modifié.

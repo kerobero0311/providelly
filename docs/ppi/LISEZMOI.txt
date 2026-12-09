@@ -1,6 +1,6 @@
 RENDUS PPI — PROVIDELLY (Groupe 3, FISA 4 Alimentation & Santé)
 =================================================================
-Membres : Illian AOUICH, Lilian COUSIN, Sabrina EL MAZIANI, Loïc GOUSSANOU, Wissam KHALDI, Antoine VEILLOT
+Membres : Illian AOUICH, Lilian COUSIN, Sabrina EL MAZIANI, Loïc GOUSSANOU, Wissam KHALDI, Antoine VIEILLOT
 Mis à jour le 02/12/2026. Le projet initial PrestaConnect a été recentré sur les métiers de bouche :
 Providelly. Chaque rendu explique ce recentrage. Les originaux PrestaConnect restent dans
 PrestaConnect\Dossier-Uni4Challenge (non modifiés).
@@ -10,9 +10,9 @@ CONTENU
 1. 2627_GROUPE3_FISA4-ALIM_BVS_DOSSIER-PILOTAGE (.docx / .pdf)
    Dossier complet : recentrage, PPI1 à PPI15, stratégie, cahier des charges avec l'état réel
    du produit, validation, planning, budget, risques, indicateurs. Base du dossier Uni4Challenge.
-2. PPI11-Cadrage-AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VEILLOT (.docx / .pdf)
+2. PPI11-Cadrage-AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VIEILLOT (.docx / .pdf)
    Livrable intermédiaire PPI11 : périmètre, contraintes, objectif SMART, parties prenantes.
-3. PPI15-Synthese-QQOQCCP-AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VEILLOT (.docx / .pdf)
+3. PPI15-Synthese-QQOQCCP-AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VIEILLOT (.docx / .pdf)
    Livrable intermédiaire PPI15 : QQOQCCP (cinq pourquoi) et carte mentale.
 4. 2627_GROUPE3_FISA4-ALIM_BVS_PLAN-DE-VEILLE (.docx / .pdf)
    Plan de veille v3 (PPI2 / PPI10), sources qualifiées et bibliographie normée.
@@ -43,18 +43,18 @@ AVANT DE DÉPOSER SUR MOODLE (dépôt par le référent du groupe)
 
 PPI13 « LA SOLUTION » (04/12)
 -----------------------------
-PPI13-Solution-...-VEILLOT.pptx / .pdf : canevas du module rempli. Générateur : _sources\build_ppi13.py
+PPI13-Solution-...-VIEILLOT.pptx / .pdf : canevas du module rempli. Générateur : _sources\build_ppi13.py
 (lit le canevas vide du dossier partagé, sans le modifier). PDF : ouvrir le .pptx dans PowerPoint >
 Exporter en PDF (ou export automatique par PowerPoint).
 
 PPI14 « VEILLE RÉGLEMENTAIRE ET TECHNOLOGIQUE » (04/12)
 ------------------------------------------------------
-PPI14-Veille-Reglementaire-Technologique-...-VEILLOT.docx / .pdf : complète les axes Réglementaire et
+PPI14-Veille-Reglementaire-Technologique-...-VIEILLOT.docx / .pdf : complète les axes Réglementaire et
 Technologique du plan de veille. Générateur : _sources\build_ppi14.py. Relire chaque texte dans sa version en vigueur.
 
 PPI23 « ANALYSE STRATÉGIQUE » (05/12)
 -------------------------------------
-PPI23-Analyse-Strategique-...-VEILLOT.docx / .pdf : marché des métiers de bouche, besoins des artisans
+PPI23-Analyse-Strategique-...-VIEILLOT.docx / .pdf : marché des métiers de bouche, besoins des artisans
 en services et en soutien numérique (France Num 2026, CMAR PACA 2024, Alim'confiance), besoins des
 particuliers, PESTEL, décisions produit, et en annexe les guides d'entretien artisans / particuliers
 (hypothèses H1, H2, avant le GO / NO GO). Générateur : _sourcesuild_ppi23.py.

@@ -76,7 +76,7 @@ def main():
         s = re.sub(r'<div class="tag">.*?</div>', '<div class="tag">%s</div>' % TAG, s, count=1)
         s = re.sub(r"(<div class=\"sub\">Page )\d+", r"\g<1>%d" % k, s, count=1)
         s = re.sub(r'<div class="foot">.*?</div>',
-                   '<div class="foot">Plan de veille V2 · Providelly · FISA 4 · Groupe 3 : I. AOUICH, L. COUSIN, S. EL MAZIANI, L. GOUSSANOU, W. KHALDI, A. VEILLOT · PPI10 · UniLaSalle Beauvais · %d/%d</div>' % (k, n), s, count=1)
+                   '<div class="foot">Plan de veille V2 · Providelly · FISA 4 · Groupe 3 : I. AOUICH, L. COUSIN, S. EL MAZIANI, L. GOUSSANOU, W. KHALDI, A. VIEILLOT · PPI10 · UniLaSalle Beauvais · %d/%d</div>' % (k, n), s, count=1)
         out.append(s)
     tete = re.sub(r"<title>.*?</title>", "<title>%s</title>" % BASE, tete)
     hp = os.path.join(ICI, "html", BASE + ".html")

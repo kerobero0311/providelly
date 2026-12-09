@@ -11,7 +11,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(ICI)                                   # docs/ppi
 HTMLDIR = os.path.join(ICI, "html")
 GABARIT = os.path.join(OUT, "2627_GROUPE3_FISA4-ALIM_BVS_PITCH-PROVIDELLY.pptx")
-NOMS = "AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VEILLOT"
+NOMS = "AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VIEILLOT"
 EQUIPE = " · ".join(charte.MEMBRES)
 os.makedirs(HTMLDIR, exist_ok=True)
 
@@ -98,7 +98,7 @@ DIAPOS = [
     ("puces", "À décider aujourd'hui",
      ["Valider le recentrage et un seul nom : Providelly (PrestaConnect n'apparaît plus que pour expliquer le parcours).",
       "Désigner le chef de projet (colonne « Approuve » du RACI) et le référent qui dépose sur Moodle (nommage PPI[x]-[Livrable]-[Noms]).",
-      "Confirmer les lots : L1 entretiens (S. EL MAZIANI, W. KHALDI), L2 produit (A. VEILLOT), L3 artisans pilotes (L. COUSIN), L4 dossier (I. AOUICH), L5 oral (L. GOUSSANOU).",
+      "Confirmer les lots : L1 entretiens (S. EL MAZIANI, W. KHALDI), L2 produit (A. VIEILLOT), L3 artisans pilotes (L. COUSIN), L4 dossier (I. AOUICH), L5 oral (L. GOUSSANOU).",
       "Lancer les 5 + 5 entretiens pour le GO / NO GO de la semaine 51."]),
 ]
 

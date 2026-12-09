@@ -32,7 +32,7 @@ R.update({
  "osm": "OPENSTREETMAP FOUNDATION, 2026. Tile Usage Policy. Disponible sur : https://operations.osmfoundation.org/policies/tiles/ (" + C + ").",
 })
 
-NOMS = "AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VEILLOT"
+NOMS = "AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VIEILLOT"
 
 PPI14 = {
  "fichier": "PPI14-Veille-Reglementaire-Technologique-" + NOMS,
