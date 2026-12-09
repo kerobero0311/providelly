@@ -30,7 +30,7 @@ def documents():
         print("OK", f)
 
 
-# ------------------------------------------------------------------ pitch (10 diapositives)
+# ------------------------------------------------------------------ pitch (11 diapositives : la 8e, « Modèle économique », est ajoutée au gabarit de 10)
 PITCH = [
  ("Providelly", ["Les artisans de bouche vérifiés, près de chez vous", "", "Groupe 3 · FISA 4 Alimentation & Santé · Uni4Challenge 2026-2027",
    "Illian AOUICH · Lilian COUSIN · Sabrina EL MAZIANI · Loïc GOUSSANOU · Wissam KHALDI · Antoine VIEILLOT"], True),
@@ -58,6 +58,10 @@ PITCH = [
    "Périmètre : annuaire, fiche, demande, pilote Oise — pas de paiement, de livraison ni de B2B.",
    "Planning : entretiens → GO / NO GO (sem. 51) → pilote → tests → oral du 25/01/2027.",
    "Budget : environ 885 € décaissés (plancher 315 €) et 150 heures d'équipe."], False),
+ ("Modèle économique", ["Veille : 15 à 35 % de commission quand la plateforme vend et livre (Uber Eats, Pourdebon) ; abonnement fixe quand elle apporte un outil (Booksy, Doctolib, PagesJaunes).",
+   "Providelly n'encaisse rien : 0 % de commission. Pilote gratuit, puis freemium : fiche et 3 demandes par mois gratuites, offre Pro à 14,90 € HT par mois.",
+   "Frais fixes ≈ 430 € par an : 3 artisans Pro suffisent à les couvrir.",
+   "À 50 artisans actifs (10 en Pro) : ≈ 1 800 € par an, le budget du pilote remboursé en un an."], False),
  ("Les preuves", ["Entretiens particuliers et artisans : [résultats à compléter].",
    "Tests chronométrés : [résultats à compléter].",
    "Indicateurs suivis en direct dans le tableau de bord du site.",
@@ -91,12 +95,29 @@ def pitch():
     src = os.path.join(PRESTA, "Pitch-PrestaConnect-Groupe3.pptx")
     dst = os.path.join(OUT, "2627_GROUPE3_FISA4-ALIM_BVS_PITCH-PROVIDELLY.pptx")
     zin = zipfile.ZipFile(src)
+    NOUV = 8                                                  # position de la diapositive ajoutée (copie de la 7e)
+    def remplir(data, idx):
+        title, lines, is_t = PITCH[idx]
+        x = data.decode("utf-8")
+        x = re.sub(r'(name="Titre".*?<a:t>).*?(</a:t>)', lambda k: k.group(1) + esc(title) + k.group(2), x, count=1, flags=re.S)
+        x = re.sub(r'(name="Corps".*?<a:lstStyle/>).*?(</p:txBody>)', lambda k: k.group(1) + _paras(lines, is_t) + k.group(2), x, count=1, flags=re.S)
+        return x.encode("utf-8")
     with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
         for item in zin.infolist():
             data = zin.read(item.filename)
             m = re.match(r"ppt/slides/slide(\d+)\.xml$", item.filename)
+            if item.filename == "ppt/slides/slide7.xml":
+                zout.writestr("ppt/slides/slide11.xml", remplir(data, NOUV - 1))
+                zout.writestr("ppt/slides/_rels/slide11.xml.rels", zin.read("ppt/slides/_rels/slide7.xml.rels"))
+            if item.filename == "ppt/presentation.xml":
+                data = data.replace(b'<p:sldId id="262" r:id="rId8"/>', b'<p:sldId id="262" r:id="rId8"/><p:sldId id="300" r:id="rId300"/>')
+            elif item.filename == "ppt/_rels/presentation.xml.rels":
+                data = data.replace(b"</Relationships>", b'<Relationship Id="rId300" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide11.xml"/></Relationships>')
+            elif item.filename == "[Content_Types].xml":
+                data = data.replace(b"</Types>", b'<Override PartName="/ppt/slides/slide11.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/></Types>')
             if m:
-                title, lines, is_t = PITCH[int(m.group(1)) - 1]
+                n = int(m.group(1))
+                title, lines, is_t = PITCH[n - 1 if n < NOUV else n]
                 x = data.decode("utf-8")
                 x = re.sub(r'(name="Titre".*?<a:t>).*?(</a:t>)', lambda k: k.group(1) + esc(title) + k.group(2), x, count=1, flags=re.S)
                 x = re.sub(r'(name="Corps".*?<a:lstStyle/>).*?(</p:txBody>)', lambda k: k.group(1) + _paras(lines, is_t) + k.group(2), x, count=1, flags=re.S)

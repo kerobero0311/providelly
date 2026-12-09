@@ -3,6 +3,9 @@
 Règle : jamais de nombre exact d'éléments présents sur le site (chiffres ronds : « plus de 50 000 entreprises »)."""
 
 CONSULTE = "consulté le 02/12/2026"
+CONSULTE9 = "consulté le 09/12/2026"
+import modele_eco as ME
+B2M = lambda s: s.replace("<b>", "**").replace("</b>", "**")
 
 # ------------------------------------------------------------------ bibliographie commune (format charte)
 R = {
@@ -23,6 +26,11 @@ R = {
  "lba": "LA BELLE ASSIETTE, 2026. Chefs à domicile. Site officiel. Disponible sur : https://www.labelleassiette.fr (" + CONSULTE + ").",
  "gocater": "GOCATER, 2026. Traiteur pour entreprises. Site officiel. Disponible sur : https://www.gocater.fr (" + CONSULTE + ").",
  "pourdebon": "POURDEBON, 2026. Produits d'artisans et de producteurs. Site officiel. Disponible sur : https://www.pourdebon.com (" + CONSULTE + ").",
+ "fooderise": "FOODERISE, 2026. Commission Uber Eats et Deliveroo pour les restaurants en France. Disponible sur : https://www.fooderise.com/en/blog/commission-uber-eats-restaurant-france-pourcentage-2026 (" + CONSULTE9 + ").",
+ "pdb_vendeur": "POURDEBON, 2020. Présentation vendeur. Disponible sur : https://blog.pourdebon.com/wp-content/uploads/2020/11/Presentation-pdb-gebnerique-vendeur.pdf (" + CONSULTE9 + ").",
+ "booksy": "BOOKSY, 2026. Tarifs. Disponible sur : https://biz.booksy.com/fr-fr/tarifs (" + CONSULTE9 + ").",
+ "pabau": "PABAU, 2026. Doctolib : tarif. Disponible sur : https://pabau.com/fr/blog/doctolib-tarif/ (" + CONSULTE9 + ").",
+ "fedeboul": "FÉDÉRATION DES ENTREPRISES DE BOULANGERIE, 2024. Que faire de vos invendus alimentaires ? Disponible sur : https://www.entrepreneursboulangerie.org/actualite/que-faire-de-vos-invendus-alimentaires/ (" + CONSULTE9 + ").",
  "ruche": "LA RUCHE QUI DIT OUI !, 2026. Vente directe de producteurs locaux. Site officiel. Disponible sur : https://laruchequiditoui.fr (" + CONSULTE + ").",
  "agrilocal": "AGRILOCAL, 2026. Plateforme de mise en relation entre producteurs et restauration collective. Site officiel. Disponible sur : https://www.agrilocal.fr (" + CONSULTE + ").",
  "ccf": "COLLÈGE CULINAIRE DE FRANCE, 2026. Artisans et restaurants de qualité. Site officiel. Disponible sur : https://college-culinaire-de-france.fr (" + CONSULTE + ").",
@@ -125,6 +133,25 @@ DOSSIER = {
     ["Annuaires généralistes", "Fiches d'établissements et avis", "Avis déclaratifs ; aucune vérification officielle affichée"],
   ], [3, 4, 5]),
   ("encadre", "Synthèse : aucun acteur identifié ne combine un annuaire d'artisans de bouche vérifiés par la donnée publique et une demande de rendez-vous pour les particuliers. Chaque affirmation sur un concurrent est à recouper sur son site officiel avant l'oral (offres et commissions évoluent)."),
+  ("h2", "4.4. Modèles économiques des plateformes comparables"),
+  ("p", "Une veille complémentaire (09/12/2026) compare la façon dont treize plateformes se rémunèrent. Deux familles se distinguent : "
+        "celles qui vendent ou livrent à la place du professionnel prennent une **commission** sur chaque vente ; celles qui lui fournissent "
+        "un outil et de la visibilité font payer un **abonnement fixe**, sans commission."),
+  ("tableau", "Tableau n°5 bis : Modèles économiques de plateformes comparables", [
+    ["Plateforme", "Modèle", "Ce que paie le professionnel"],
+    ["Uber Eats, Deliveroo", "Commission", "14 à 35 % de chaque commande (livraison comprise)"],
+    ["Pourdebon", "Commission", "25 % des ventes, transport réfrigéré compris ; pas d'abonnement"],
+    ["La Ruche qui dit Oui !", "Commission", "≈ 20 % du HT, partagés entre le responsable de ruche et la plateforme"],
+    ["Too Good To Go", "Commission + frais fixes", "39 € par an + ≈ 1,09 € par panier vendu"],
+    ["Booksy, Planity", "Abonnement", "59 € HT par mois (Booksy) ; Planity sur devis ; aucune commission"],
+    ["Doctolib", "Abonnement", "≈ 139 à 149 € par mois et par praticien ; aucune commission"],
+    ["PagesJaunes", "Abonnement", "≈ 300 € par an ; options de 100 à 300 € par mois"],
+    ["StarOfService, Habitatpresto", "Paiement au contact", "Chaque demande reçue est payée, même sans vente (15 à 40 € par contact)"],
+    ["Fiche d'établissement Google", "Gratuit + publicité", "0 € ; annonces payantes en option"],
+  ], [3, 2.5, 6]),
+  ("encadre", "Lecture : la commission rémunère un service lourd (encaissement, livraison, service client). Providelly n'encaisse aucun paiement et ne livre pas : "
+              "il relève de la famille « abonnement ». Plusieurs prix ne sont pas publiés et proviennent de comparatifs ; ils sont à revérifier avant l'oral. "
+              "Le choix du modèle de Providelly est chiffré au § 14.1."),
   ("h1", "5. Éco-conception du service numérique (PPI4 à PPI8)"),
   ("puces", [
     "Site léger : pages statiques, pas d'application native, aucune vidéo ; les données ne sont chargées que par pages de résultats et par territoire.",
@@ -262,6 +289,29 @@ DOSSIER = {
     ["Provision pour aléas (10 %)", "≈ 80 €", ""],
     ["Total décaissé", "≈ 885 €", "Plancher ≈ 315 € ; détail poste par poste dans le PPI22 ; temps d'équipe ≈ 150 h non décaissé"],
   ], [4, 2, 5]),
+  ("h2", "14.1. Modèle économique : abonnement ou commission ?"),
+  ("p", f"Le modèle est choisi en chiffrant nos recettes à partir de nos propres objectifs. Hypothèses : commande moyenne de {ME.PANIER} € ; "
+        f"frais fixes d'environ {ME.FIXES} € par an après l'oral ; **scénario A** = objectif SMART tenu (15 vitrines, une demande acceptée par artisan "
+        "et par mois, soit le rythme du pilote) ; **scénario B** = 50 artisans actifs dans l'Oise, 3 demandes par mois ; **scénario C** = 150 artisans "
+        "en Hauts-de-France, 4 demandes par mois. Pour la commission, la moitié des clients paierait en ligne, avec des frais de paiement de 1,5 % + 0,25 €. "
+        "Les taux de passage à l'offre payante (20 à 30 %) sont des hypothèses à vérifier pendant le démarchage."),
+  ("tableau", "Tableau n°18 bis : Recettes annuelles selon le modèle économique", [["Modèle", "Scénario A", "Scénario B", "Scénario C"]] + [[B2M(c) for c in l] for l in ME.tableau()], [6, 2, 2, 2]),
+  ("tableau", f"Tableau n°18 ter : Résultat annuel après les frais fixes (≈ {ME.FIXES} €)", [["Modèle", "Scénario A", "Scénario B", "Scénario C"]] + [[B2M(c) for c in l] for l in ME.tableau(True)], [6, 2, 2, 2]),
+  ("p", "**Décision proposée : un modèle freemium avec une offre Pro à 14,90 € HT par mois, sans aucune commission.**"),
+  ("puces", [
+    "**La commission rapporte le moins à notre échelle** (≈ 245 € par an au scénario A, moins que les frais fixes). Elle obligerait à encaisser les paiements "
+    "en ligne, beaucoup de clients paieraient sur place pour l'éviter, et elle supprimerait notre argument « 0 % de commission ».",
+    "**L'abonnement obligatoire rapporte le plus sur le papier**, mais il est incompatible avec l'objectif SMART (20 inscrits et 15 vitrines en un mois ne "
+    "s'obtiennent que gratuitement) et 70 % des vitrines disparaîtraient : avec un annuaire vide, les particuliers et donc les demandes partent, "
+    "ce qui rend les scénarios B et C irréalistes pour ce modèle.",
+    "**Le freemium actuellement codé sur le site ne rapporte rien** : le seuil de 15 clients servis par mois n'est jamais atteint (1 à 4 demandes par "
+    "artisan). Il sera remplacé par une limite de 3 demandes par mois dans la version gratuite.",
+    f"**Le freemium recommandé couvre les frais dès le scénario A** : {ME.seuil_pro()} artisans Pro suffisent à payer les {ME.FIXES} € annuels. "
+    f"Au scénario B, il rembourse en un an le budget du pilote (≈ {ME.BUDGET_PILOTE} €, simulé). L'annuaire reste plein, puisque la fiche et 3 demandes "
+    "par mois restent gratuites. Le prix reste sous PagesJaunes (≈ 25 € par mois) et Booksy (59 €).",
+    "**Calendrier** : tout est gratuit pendant le pilote, jusqu'à l'oral ; l'offre Pro est proposée ensuite, avec 3 mois offerts aux artisans pionniers ; "
+    "le prix est confirmé après avoir demandé aux artisans ce qu'ils seraient prêts à payer.",
+  ]),
   ("h1", "15. Risques"),
   ("tableau", "Tableau n°19 : Analyse des risques (probabilité × impact, de 1 à 3)", [
     ["Risque", "P", "I", "Criticité", "Réponse"],
@@ -302,7 +352,7 @@ DOSSIER = {
   ("h1", "Conclusion"),
   ("p", "Le recentrage de PrestaConnect vers Providelly répond aux deux faiblesses identifiées par la veille et le cadrage : le lien avec la majeure et un marché généraliste saturé. Le projet dispose désormais d'un produit en ligne cohérent avec son cahier des charges, d'un objectif SMART mesurable dans l'outil et d'un plan de validation. La priorité des prochaines semaines n'est plus technique : elle consiste à obtenir des preuves d'usage auprès des artisans et des particuliers de l'Oise."),
  ],
- "references": [R[k] for k in ("afnor", "agencebio", "agreste", "agrilocal", "altares24", "altares25", "cma", "cnil", "ccf", "api_entreprises", "etalab", "gocater", "inao", "insee_prix", "insee_sirene", "lba", "ocde", "ce853", "pourdebon", "ruche", "uls_charte", "uls_ppi")],
+ "references": [R[k] for k in ("afnor", "agencebio", "agreste", "agrilocal", "altares24", "altares25", "cma", "cnil", "ccf", "api_entreprises", "etalab", "gocater", "inao", "insee_prix", "insee_sirene", "lba", "ocde", "ce853", "pourdebon", "ruche", "uls_charte", "uls_ppi", "fooderise", "pdb_vendeur", "booksy", "pabau", "fedeboul")],
 }
 
 # ------------------------------------------------------------------ PPI11
