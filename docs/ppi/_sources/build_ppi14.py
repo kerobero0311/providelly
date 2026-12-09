@@ -36,7 +36,7 @@ NOMS = "AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VIEILLOT"
 
 PPI14 = {
  "fichier": "PPI14-Veille-Reglementaire-Technologique-" + NOMS,
- "titre": "Veille réglementaire et technologique",
+ "titre": "Veille réglementaire, technologique et d'actualité",
  "sous_titre": "Projet innovant Providelly",
  "type_livrable": "Livrable intermédiaire PPI14 — complète le plan de veille V2",
  "resume": ("Cette note complète les axes « Réglementaire » et « Technologique » du plan de veille de Providelly, service web qui relie les particuliers aux "
@@ -55,20 +55,11 @@ PPI14 = {
         "officiels (existence au répertoire SIRENE, certification Bio, agrément sanitaire, contrôles d'hygiène) qu'il faut afficher sans les déformer. D'autre part, "
         "le site est une **plateforme de mise en relation** qui collecte des données personnelles : il a lui-même des obligations. Cette note applique la démarche de "
         "veille du module (UNILASALLE, 2026) : identifier les sources, extraire les signaux, en tirer des décisions."),
-  ("h1", "1. Organisation de la veille"),
-  ("tableau", "Tableau n°1 : Sources, outils et fréquence", [
-    ["Axe", "Sources de référence", "Outil de suivi", "Fréquence"],
-    ["Réglementaire — denrées", "EUR-Lex, Légifrance, BO Agri (instructions de la DGAL), préfectures (fiches DDPP)", "Alertes Légifrance, lecture des instructions DGAL", "Alerte + mensuelle"],
-    ["Réglementaire — numérique", "CNIL, DGCCRF, EUR-Lex (RGPD, DSA, IA)", "Lettres d'information CNIL et DGCCRF", "Mensuelle"],
-    ["Technologique — données", "data.gouv.fr (SIRENE, Alim'confiance, établissements agréés), API Recherche d'entreprises, Agence Bio, INAO", "Suivi des jeux de données (abonnement data.gouv.fr)", "Mensuelle"],
-    ["Technologique — hébergement", "Documentation et changelog Cloudflare, politique d'usage OpenStreetMap", "Flux du changelog, tableau de bord Cloudflare", "Mensuelle + alerte de quota"],
-  ], [3, 5, 4, 2]),
-  ("p", "Un membre de l'équipe est désigné responsable de chaque axe (à décider en séance AFP) ; les signaux sont consignés dans le plan de veille avec leur date et leur source."),
-  ("h1", "2. Veille réglementaire"),
-  ("h2", "2.1 Textes qui concernent les artisans affichés"),
+  ("h1", "1. Veille réglementaire"),
+  ("h2", "1.1 Textes qui concernent les artisans affichés"),
   ("p", "Providelly ne fabrique, ne stocke ni ne vend de denrées : il n'est pas exploitant du secteur alimentaire. Mais les informations qu'il affiche sur les artisans "
         "doivent être exactes et ne rien laisser croire de plus que ce que prouvent les sources officielles."),
-  ("tableau", "Tableau n°2 : Réglementation des denrées et conséquences pour Providelly", [
+  ("tableau", "Tableau n°1 : Réglementation des denrées et conséquences pour Providelly", [
     ["Texte", "Ce qu'il impose", "Conséquence pour Providelly", "Décision"],
     ["Règlement (CE) 852/2004 (hygiène générale)", "Obligations d'hygiène pour tout exploitant du secteur alimentaire", "Concerne les artisans, pas le site", "Aucune action ; ne jamais présenter le site comme garant de l'hygiène"],
     ["Règlement (CE) 853/2004, arrêté du 8 juin 2006", "Agrément sanitaire CE pour les établissements qui fournissent d'autres établissements en produits d'origine animale ; dispense possible pour le commerce de détail, sous conditions (article 12 de l'arrêté : au plus 30 % de la production, livraisons dans un rayon de 80 km, plafonds de quantité, déclaration préalable au préfet)", "La majorité des boulangers ou bouchers de détail n'ont pas d'agrément, sans être en faute", "Afficher l'agrément comme un **plus** (traiteurs, charcutiers), jamais son absence comme un défaut"],
@@ -77,8 +68,8 @@ PPI14 = {
     ["Règlement (UE) 1169/2011 (INCO) et information sur les allergènes", "Information sur les allergènes, y compris pour les denrées non préemballées", "Les demandes sur-mesure peuvent porter sur des régimes et des allergies", "Champ « allergies / régime » dans la demande ; rappeler que l'information engage l'artisan"],
     ["Loi n° 98-405 du 25 mai 1998, aujourd'hui articles L. 122-17 et L. 122-18 du Code de la consommation (appellation « boulanger »)", "Appellation réservée à qui pétrit, façonne et cuit sur place", "Le code d'activité SIRENE ne prouve pas cette pratique", "Libeller « activité déclarée : boulangerie » plutôt que « boulanger artisanal »"],
   ], [3, 4, 4, 4]),
-  ("h2", "2.2 Textes qui concernent le service lui-même"),
-  ("tableau", "Tableau n°3 : Obligations du service en ligne", [
+  ("h2", "1.2 Textes qui concernent le service lui-même"),
+  ("tableau", "Tableau n°2 : Obligations du service en ligne", [
     ["Texte", "Ce qu'il impose", "État sur Providelly", "Décision"],
     ["Article L. 111-7 du Code de la consommation (rédaction issue de la loi SREN du 21 mai 2024) et décret n° 2017-1434", "Information loyale, claire et transparente sur les modalités de classement et sur toute rémunération qui influence le classement. Depuis 2024, le texte vise les places de marché en ligne et les comparateurs en ligne : un annuaire de mise en relation sans transaction n'en relève pas forcément", "Résultats filtrés par métier et lieu, classés par nom ou par distance (« autour de moi ») ; aucun référencement payant ; critères non expliqués", "Ajouter par précaution une page « Comment sont classés les résultats »"],
     ["Avis en ligne (article L. 111-7-2 du Code de la consommation)", "Dire si les avis publiés sont contrôlés et comment", "Le site ne publie pas d'avis", "Choix assumé : la confiance vient des données officielles ; à revoir si des avis sont ajoutés"],
@@ -87,9 +78,8 @@ PPI14 = {
     ["Règlement sur les services numériques (DSA, règlement (UE) 2022/2065)", "Obligations de base des services intermédiaires (point de contact, conditions d'utilisation, signalement des contenus illicites) ; allègements pour les micro et petites entreprises", "Fiches complétées par les artisans = contenus de tiers", "Conditions d'utilisation + bouton « signaler une fiche »"],
     ["LCEN (loi n° 2004-575), article 1-1 (ancien article 6 III, déplacé par la loi SREN de 2024)", "Mentions légales : éditeur (nom ou raison sociale, coordonnées, numéro d'immatriculation), directeur de publication, hébergeur (nom, adresse, téléphone)", "Mention « Données personnelles & mentions » présente ; éditeur et hébergeur à vérifier", "Compléter si besoin (éditeur, hébergeur)"],
   ], [3, 4, 4, 4]),
-  ("encadre", "Prudence : les numéros d'articles et les seuils de dispense d'agrément évoluent (instructions DGAL successives). Chaque texte est à relire dans sa version en vigueur avant le dépôt final et l'oral."),
-  ("h1", "3. Veille technologique"),
-  ("tableau", "Tableau n°4 : Données ouvertes et technologies dont dépend le site", [
+  ("h1", "2. Veille technologique"),
+  ("tableau", "Tableau n°3 : Données ouvertes et technologies dont dépend le site", [
     ["Sujet", "Situation au 04/12/2026", "Signal", "Décision"],
     ["API Recherche d'entreprises (DINUM) et base SIRENE (data.gouv.fr)", "Source de l'annuaire (plus de 50 000 entreprises), import par lots", "Gratuite et ouverte, mais limites d'appel et formats susceptibles d'évoluer", "Garder l'import en base plutôt que des appels en direct ; mise à jour mensuelle"],
     ["Annuaire de l'Agence Bio", "Certification Bio affichée sur les fiches", "Stable", "Mise à jour trimestrielle"],
@@ -101,6 +91,18 @@ PPI14 = {
     ["Site installable (PWA)", "En place : manifeste, service worker hors ligne", "Usage mobile majoritaire attendu", "Tester l'installation lors des tests utilisateurs"],
     ["Intelligence artificielle générative", "Non utilisée dans le site (messagerie entre humains)", "Le règlement (UE) 2024/1689 impose de la transparence aux systèmes qui dialoguent avec des personnes", "Aucune IA conversationnelle avant le pilote ; si ajoutée, l'indiquer clairement"],
   ], [3, 4, 4, 4]),
+  ("h1", "3. Veille d'actualité"),
+  ("tableau", "Tableau n°4 : Actualité récente", [
+    ["Actualité / évolution", "Enjeu identifié", "Incidence sur Providelly", "Décision / recommandation"],
+    ["Lancement de Drive Producteur — 2026", "Digitalisation de la vente directe et géolocalisation des producteurs", "Apparition d'un concurrent potentiel", "Comparer les fonctionnalités et identifier nos avantages concurrentiels"],
+    ["Développement d'Agriélan — novembre 2026", "Diversification des services : itinéraires, saisonnalité, transparence des prix", "Risque de différenciation insuffisante", "Identifier les fonctionnalités à forte valeur ajoutée"],
+    ["Difficultés économiques de La Ruche qui dit Oui ! — 2025", "Fragilité du modèle économique des plateformes alimentaires", "Risque de rentabilité insuffisante", "Étudier la viabilité économique avant une expansion nationale"],
+    ["Appel à projets alimentaires SNANC — novembre 2026", "Soutien public aux initiatives alimentaires durables", "Opportunité de financement et de partenariat", "Vérifier les critères d'éligibilité"],
+    ["Projet agricole départemental de l'Oise — novembre 2026", "Environ 500 producteurs engagés dans les circuits courts", "Potentiel d'expérimentation territoriale", "Envisager l'Oise comme territoire pilote"],
+    ["Enquête de la Chambre d'agriculture de Bretagne — 2026", "Charge de travail importante et rentabilité sous pression des producteurs", "Frein potentiel à l'adoption de nouveaux outils numériques", "Limiter les contraintes administratives liées au référencement"],
+    ["Inflation et baisse de la consommation alimentaire — novembre 2026", "Sensibilité accrue des consommateurs aux prix", "Risque de perception du local comme trop coûteux", "Favoriser la transparence et l'accessibilité des prix"],
+    ["Développement des Projets d'Avenir Agricole — novembre 2026", "Soutien institutionnel aux initiatives agricoles", "Opportunité de reconnaissance et de mise en réseau", "Étudier les possibilités de labellisation et de partenariat"],
+  ], [4, 4, 4, 4]),
   ("h1", "4. Synthèse : signaux et décisions"),
   ("tableau", "Tableau n°5 : Signaux retenus pour le plan de veille", [
     ["Signal", "Type", "Importance", "Décision pour le projet"],
@@ -111,8 +113,6 @@ PPI14 = {
     ["Quotas D1 désormais bloquants", "Menace technique", "Moyenne", "Surveiller le tableau de bord pendant le pilote"],
     ["Appellation « boulanger » protégée", "Obligation", "Faible", "Libellés prudents issus du code d'activité"],
   ], [5, 2, 2, 5]),
-  ("p", "Mise à jour du plan de veille : l'axe **Réglementaire** passe de « à approfondir » à « en place » (sources, fréquence et six signaux suivis) ; l'axe **Technologique** "
-        "est complété par la liste des jeux de données à intégrer (établissements agréés, Alim'confiance) et par la surveillance des quotas de l'hébergeur."),
   ("h1", "Conclusion"),
   ("p", "La réglementation ne bloque pas Providelly : elle l'oriente. Elle confirme l'intérêt d'un service fondé sur des marqueurs officiels, en ajoute un nouveau "
         "(Alim'confiance) et impose trois chantiers légers avant le pilote : transparence du classement, purge programmée des données et contrôle des données SIRENE non diffusibles. Côté technique, "
