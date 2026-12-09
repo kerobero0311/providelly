@@ -20,7 +20,7 @@ R2.update({
  "diagseco": "DIRECTION GÉNÉRALE DES ENTREPRISES, 2026. Diagseco : l'outil pour établir un diagnostic de sécurité économique de son entreprise. Paris : DGE. Disponible sur : https://www.entreprises.gouv.fr/fr/securite-economique/diagseco-outil-diagnostic-securite-economique-entreprise (" + VU + ").",
 })
 
-NOMS = "AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VEILLOT"
+NOMS = "AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VIEILLOT"
 PPI19 = {
  "fichier": "PPI19-Veille-Defensive-" + NOMS,
  "titre": "Intelligence économique défensive : protéger le projet et organiser sa veille",
@@ -68,9 +68,9 @@ PPI19 = {
     ["Propriété intellectuelle", "Dater le concept par une enveloppe e-Soleau (preuve de date et de contenu, pas un monopole) (INPI, 2026)", "À faire (15 €)", "I. AOUICH"],
     ["Nom et marque", "Recherche d'antériorité INPI de « Providelly » avant tout support ; dépôt de marque si le GO est donné (190 € pour une classe)", "À faire (S50)", "I. AOUICH"],
     ["Identité numérique", "Réserver le nom de domaine et les comptes de réseaux sociaux au nom Providelly", "Domaine libre, non acheté", "L. GOUSSANOU"],
-    ["Accès", "Un jeton d'administration unique, changé à chaque passation ; mots de passe distincts ; double authentification sur les comptes", "En place (jeton à reposer après le changement de nom)", "A. VEILLOT"],
-    ["Données personnelles", "Minimisation, consentement, purge à 12 mois, limitation de débit, en-têtes de sécurité (CNIL, 2024)", "En place", "A. VEILLOT"],
-    ["Hygiène informatique", "Mises à jour, sauvegarde de la base, pas de clé USB ni de Wi-Fi public pour l'administration (ANSSI, 2017)", "Partiel : sauvegarde à planifier", "A. VEILLOT"],
+    ["Accès", "Un jeton d'administration unique, changé à chaque passation ; mots de passe distincts ; double authentification sur les comptes", "En place (jeton à reposer après le changement de nom)", "A. VIEILLOT"],
+    ["Données personnelles", "Minimisation, consentement, purge à 12 mois, limitation de débit, en-têtes de sécurité (CNIL, 2024)", "En place", "A. VIEILLOT"],
+    ["Hygiène informatique", "Mises à jour, sauvegarde de la base, pas de clé USB ni de Wi-Fi public pour l'administration (ANSSI, 2017)", "Partiel : sauvegarde à planifier", "A. VIEILLOT"],
     ["Documents du groupe", "Un seul dossier partagé, droits limités au groupe ; pas de données personnelles dans le dépôt public", "En place", "L. COUSIN"],
     ["Discrétion", "Ne pas détailler la feuille de route hors du groupe avant l'oral ; prudence avec les outils d'IA (pas de données personnelles)", "Consigne d'équipe", "Équipe"],
     ["Code public", "Décider en équipe si le dépôt reste public (transparence) ou devient privé jusqu'à l'oral (protection)", "Décision à prendre", "Chef de projet"],
@@ -83,7 +83,7 @@ PPI19 = {
     ["Réputation", "Recherche du nom sur les réseaux et avis ; messages reçus via le site", "Hebdomadaire", "L. GOUSSANOU"],
     ["Concurrents (Pourdebon, La Ruche qui dit Oui !, annuaires)", "Grille du plan de veille (PPI10)", "Mensuelle", "S. EL MAZIANI"],
     ["Réglementation (RGPD, plateformes, hygiène)", "CNIL, Légifrance (cf. PPI14)", "Mensuelle", "W. KHALDI"],
-    ["Alertes de sécurité", "CERT-FR, état de l'hébergeur (CERT-FR, 2026)", "Hebdomadaire", "A. VEILLOT"],
+    ["Alertes de sécurité", "CERT-FR, état de l'hébergeur (CERT-FR, 2026)", "Hebdomadaire", "A. VIEILLOT"],
     ["Diagnostic d'ensemble", "Diagseco, outil de la DGE (DIRECTION GÉNÉRALE DES ENTREPRISES, 2026)", "Une fois avant le GO / NO GO", "Chef de projet"],
   ], [4, 5, 2, 2]),
   ("h1", "5. Constat de veille du 07/12/2026 : le nouveau nom Providelly"),

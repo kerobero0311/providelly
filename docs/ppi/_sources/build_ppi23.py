@@ -16,7 +16,7 @@ R2.update({
  "facture": "MINISTÈRE DE L'ÉCONOMIE, 2026. Facturation électronique : calendrier et obligations des entreprises. Paris : economie.gouv.fr. Disponible sur : https://www.economie.gouv.fr/cedef/facture-electronique (" + CONSULTE + ").",
 })
 
-NOMS = "AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VEILLOT"
+NOMS = "AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VIEILLOT"
 PPI23 = {
  "fichier": "PPI23-Analyse-Strategique-" + NOMS,
  "titre": "Analyse stratégique : marché, besoins des artisans de bouche et PESTEL",

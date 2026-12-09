@@ -33,7 +33,7 @@ def documents():
 # ------------------------------------------------------------------ pitch (10 diapositives)
 PITCH = [
  ("Providelly", ["Les artisans de bouche vérifiés, près de chez vous", "", "Groupe 3 · FISA 4 Alimentation & Santé · Uni4Challenge 2026-2027",
-   "Illian AOUICH · Lilian COUSIN · Sabrina EL MAZIANI · Loïc GOUSSANOU · Wissam KHALDI · Antoine VEILLOT"], True),
+   "Illian AOUICH · Lilian COUSIN · Sabrina EL MAZIANI · Loïc GOUSSANOU · Wissam KHALDI · Antoine VIEILLOT"], True),
  ("Le problème", ["Pour une commande spéciale (entremets sans gluten, plateau traiteur), on ne sait pas quel artisan proche est fiable.",
    "La confiance repose sur des avis déclaratifs ; les preuves officielles (registre, Bio, agrément) ne sont affichées nulle part.",
    "Côté artisan : des demandes floues par téléphone, et une clientèle à renouveler (défaillances record en 2025, Altares).",
@@ -54,10 +54,10 @@ PITCH = [
    "Différence : la confiance vérifiable par la donnée publique, pas par des avis.",
    "Concurrents : vente de produits (Pourdebon), B2B (GoCater, Agrilocal), événementiel (La Belle Assiette).",
    "Feuille de route : agrément sanitaire, Label Rouge et AOP affichés sur les fiches."], False),
- ("Le projet", ["Objectif SMART : 10 fiches complétées, 5 rendez-vous acceptés, 2 tests sur 3 réussis en moins de 5 min, avant le 15/01/2027.",
+ ("Le projet", ["Objectif SMART : 40 artisans démarchés, 15 vitrines complètes, 15 demandes acceptées (dont 8 de vrais clients), 8 tests sur 10 en moins de 5 min, avant le 15/01/2027.",
    "Périmètre : annuaire, fiche, demande, pilote Oise — pas de paiement, de livraison ni de B2B.",
    "Planning : entretiens → GO / NO GO (sem. 51) → pilote → tests → oral du 25/01/2027.",
-   "Budget : environ 60 € décaissés et 150 heures d'équipe."], False),
+   "Budget : environ 885 € décaissés (plancher 315 €) et 150 heures d'équipe."], False),
  ("Les preuves", ["Entretiens particuliers et artisans : [résultats à compléter].",
    "Tests chronométrés : [résultats à compléter].",
    "Indicateurs suivis en direct dans le tableau de bord du site.",

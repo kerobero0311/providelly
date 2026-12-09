@@ -17,7 +17,7 @@ ORANGE = "E38A2C"
 # Rôles (cartes vertes) et codes de l'OBS. Le chef de projet reste à désigner en équipe (décision ouverte depuis l'AFP).
 ROLES = [
     ["R1", "À désigner en équipe", "Chef·fe de projet", "Gestion de projet · Gestion du temps · Gestion budgétaire · Leadership"],
-    ["R2", "Antoine VEILLOT", "Responsable technique · Référent·e réglementation (numérique, RGPD)", "Analyse de données · Organisation et rigueur · Juridique"],
+    ["R2", "Antoine VIEILLOT", "Responsable technique · Référent·e réglementation (numérique, RGPD)", "Analyse de données · Organisation et rigueur · Juridique"],
     ["R3", "Sabrina EL MAZIANI", "Chargée de relation client / utilisateur", "Communication orale · Observation terrain · Esprit d'équipe"],
     ["R4", "Wissam KHALDI", "Responsable expérimentation (protocoles d'entretien et de test)", "Analyse de données · Esprit critique · Curiosité scientifique"],
     ["R5", "Lilian COUSIN", "Responsable partenariats · Responsable qualité (fiches)", "Négociation / partenariat · Observation terrain · Compétence en transformation alimentaire"],

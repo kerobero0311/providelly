@@ -10,7 +10,7 @@ import charte, contenu
 ICI = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(ICI)
 C = "consulté le 04/12/2026"
-NOMS = "AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VEILLOT"
+NOMS = "AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VIEILLOT"
 
 # ------------------------------------------------------------------ calendrier
 SEM = [("S49", "30/11"), ("S50", "07/12"), ("S51", "14/12"), ("S52", "21/12"), ("S53", "28/12"),
@@ -32,14 +32,14 @@ T = [
  ("L1", "Guides d'entretien particuliers et artisans", "S. EL MAZIANI, W. KHALDI", ["S49", "S50"], None, ""),
  ("L1", "5 entretiens de particuliers + 5 d'artisans de l'Oise", "S. EL MAZIANI, W. KHALDI", ["S50", "S51"], None, ""),
  ("L1", "Synthèse H1-H2 et décision GO / NO GO", "Chef de projet", ["S51"], "S51", "J2"),
- ("L2", "Mise en conformité du site (classement, mentions légales, signalement)", "A. VEILLOT", ["S49"], None, ""),
- ("L2", "Mise en ligne de la version conforme", "A. VEILLOT", ["S50"], None, ""),
- ("L2", "Ajustements après les entretiens", "A. VEILLOT", ["S51", "S01"], None, ""),
- ("L2", "Suivi technique du pilote (quotas, correctifs)", "A. VEILLOT", ["S02", "S03"], None, ""),
- ("L2", "Démonstration en direct + vidéo de secours", "A. VEILLOT", ["S03"], None, ""),
+ ("L2", "Mise en conformité du site (classement, mentions légales, signalement)", "A. VIEILLOT", ["S49"], None, ""),
+ ("L2", "Mise en ligne de la version conforme", "A. VIEILLOT", ["S50"], None, ""),
+ ("L2", "Ajustements après les entretiens", "A. VIEILLOT", ["S51", "S01"], None, ""),
+ ("L2", "Suivi technique du pilote (quotas, correctifs)", "A. VIEILLOT", ["S02", "S03"], None, ""),
+ ("L2", "Démonstration en direct + vidéo de secours", "A. VIEILLOT", ["S03"], None, ""),
  ("L3", "Liste des artisans cibles de l'Oise (avec la CMA)", "L. COUSIN", ["S50"], None, ""),
- ("L3", "Recrutement et visites : fiches complétées", "L. COUSIN", ["S51", "S01", "S02"], "S02", "J3"),
- ("L3", "Tests utilisateurs (3 scénarios, moins de 5 min)", "L. COUSIN", ["S02"], "S02", "J4"),
+ ("L3", "Démarchage (40 artisans) et visites : vitrines complétées", "L. COUSIN", ["S51", "S01", "S02"], "S02", "J3"),
+ ("L3", "Tests utilisateurs (10 tests, moins de 5 min)", "L. COUSIN", ["S02"], "S02", "J4"),
  ("L3", "Mesure des indicateurs SMART", "L. COUSIN", ["S02", "S03"], None, ""),
  ("L4", "Plan du dossier, reprise du dossier de pilotage", "I. AOUICH", ["S51", "S01"], None, ""),
  ("L4", "Rédaction du dossier écrit", "I. AOUICH", ["S01", "S02", "S03"], None, ""),
@@ -51,11 +51,36 @@ T = [
  ("T",  "Nom et marque : nom distinctif, recherche INPI, décision", "Chef de projet", ["S50", "S51", "S01"], None, ""),
 ]
 
+# Budget revu le 08/12/2026 : (poste, hypothèse, cible €, plancher €)
+BUDGET = [
+ ("Carburant", "6 tournées ≈ 150 km dans l'Oise = 900 km × 6,5 L/100 km × 1,85 €/L", 110, 110),
+ ("Péages et stationnement", "", 20, 20),
+ ("Achats-tests chez les artisans pilotes", "8 vraies commandes passées par le site (≈ 15 €)", 120, 0),
+ ("Ligne mobile dédiée au projet", "2 mois à ≈ 5 €", 10, 10),
+ ("Cartes de visite", "500 exemplaires", 25, 25),
+ ("Flyers A5", "1 000 exemplaires (marchés, boutiques)", 40, 0),
+ ("Affiches A3 avec QR code", "30 exemplaires (vitrines des artisans)", 30, 30),
+ ("Chevalets de comptoir avec QR code", "30 exemplaires", 60, 0),
+ ("Autocollants « Artisan vérifié »", "100 exemplaires", 35, 35),
+ ("Frais de port", "", 10, 10),
+ ("Publicité Facebook / Instagram ciblée sur l'Oise", "2 vagues de 75 € (S01 et S02)", 150, 0),
+ ("Outil graphique (Canva Pro)", "2 mois à 12 € ; 0 € si licence école", 24, 0),
+ ("Nom de domaine providelly.fr", "1 an (OVH)", 10, 10),
+ ("Hébergement Cloudflare (offre payante)", "3 mois à 5 €, si les quotas gratuits sont dépassés", 15, 0),
+ ("Boîte contact@providelly.fr", "1 compte, 2 mois", 16, 0),
+ ("Envoi d'emails (Resend)", "Offre gratuite : 3 000 emails par mois", 0, 0),
+ ("Stockage en ligne", "Photos, vidéos, sauvegardes : 2 To, 2 mois", 20, 20),
+ ("SSD ou clé USB de secours", "Vidéo de démonstration hors ligne", 25, 0),
+ ("Kakemono et impression du dossier", "Oral Uni4Challenge", 70, 0),
+ ("Enveloppe e-Soleau (INPI)", "Date certaine du dossier, des maquettes et du code", 15, 15),
+]
+ALEAS = (80, 30)
+
 JALONS = [
  ["J1 Recentrage acté", "S49 (04/12/2026)", "Recentrage présenté en AFP ; chef de projet désigné", "Chef de projet"],
  ["J2 GO / NO GO", "S51 (18/12/2026)", "Synthèse H1-H2 : poursuivre ou ajuster la cible", "Chef de projet"],
- ["J3 Pilote ouvert", "S02 (11/01/2027)", "Au moins 10 fiches d'artisans complétées dans l'Oise", "L. COUSIN"],
- ["J4 Fin des tests", "15/01/2027", "Indicateurs SMART mesurés (10 fiches, 5 demandes acceptées, 2 tests sur 3 < 5 min)", "L. COUSIN"],
+ ["J3 Pilote ouvert", "S02 (11/01/2027)", "20 artisans inscrits dans l'Oise, dont au moins 15 vitrines complètes", "L. COUSIN"],
+ ["J4 Fin des tests", "15/01/2027", "Indicateurs SMART mesurés (15 vitrines, 15 demandes acceptées dont 8 de vrais clients, 8 tests sur 10 < 5 min, satisfaction ≥ 4/5)", "L. COUSIN"],
  ["J5 Dossier déposé", "S03 (22/01/2027)", "Dossier écrit + déclaration d'usage de l'IA", "I. AOUICH"],
  ["J6 Oral", "25/01/2027", "Pitch et démonstration en direct", "L. GOUSSANOU"],
 ]
@@ -157,7 +182,7 @@ PPI22 = {
   ("tableau", "Tableau n°2 : Lots de travail et RACI", [
     ["Lot", "Réalise (R)", "Approuve (A)", "Consultés (C)", "Informés (I)"],
     ["L1 Entretiens particuliers et artisans", "Sabrina EL MAZIANI, Wissam KHALDI", "Chef de projet", "CMA de l'Oise", "Équipe"],
-    ["L2 Produit Providelly", "Antoine VEILLOT", "Chef de projet", "Lilian COUSIN", "Équipe"],
+    ["L2 Produit Providelly", "Antoine VIEILLOT", "Chef de projet", "Lilian COUSIN", "Équipe"],
     ["L3 Artisans pilotes, tests et indicateurs", "Lilian COUSIN", "Chef de projet", "Artisans pilotes", "Équipe"],
     ["L4 Dossier écrit Uni4Challenge", "Illian AOUICH", "Chef de projet", "Pôle Entrepreneuriat", "Enseignants"],
     ["L5 Pitch et oral", "Loïc GOUSSANOU", "Chef de projet", "Intervenants PPI", "Équipe"],
@@ -181,36 +206,36 @@ PPI22 = {
   ("puces", [
     "**Marge** : semaines 52 et 53 ; elles absorbent un glissement des entretiens ou des visites, sans tâche obligatoire.",
     "**Tâches en parallèle** : la rédaction du dossier (L4) et la trame du pitch (L5) avancent pendant le pilote avec des résultats provisoires, puis sont mises à jour en S03.",
-    "**Parade au retard du recrutement** : approche « concierge » (l'équipe complète les fiches lors des visites) et appui de la CMA de l'Oise ; seuil de repli : 6 fiches au lieu de 10, signalé dans le dossier.",
+    "**Parade au retard du recrutement** : approche « concierge » (l'équipe complète les fiches lors des visites) et appui de la CMA de l'Oise ; trois binômes, deux tournées chacun ; seuil de repli : 10 vitrines, 8 demandes acceptées et 6 tests sur 10, signalé dans le dossier.",
     "**Parade à une panne le jour de l'oral** : vidéo de démonstration enregistrée en S03.",
   ]),
   ("h1", "6. Macrobudget"),
-  ("tableau", "Tableau n°5 : Budget prévisionnel jusqu'à l'oral", [
-    ["Poste", "Estimation", "Remarque"],
-    ["Temps d'équipe", "≈ 150 h", "Non décaissé ; 6 personnes × ≈ 3 h × 8 semaines + séances ; à valoriser dans le dossier"],
-    ["Hébergement et base de données", "0 €", "Offre gratuite Cloudflare (Workers + D1), quotas surveillés"],
-    ["Envoi d'emails", "0 €", "Offre gratuite d'un service d'envoi"],
-    ["Déplacements chez les artisans pilotes", "≈ 40 €", "Oise, covoiturage"],
-    ["Impressions (guides d'entretien, affichettes QR code pour les artisans)", "≈ 10 €", "Reprographie de l'école si possible"],
-    ["Provision pour aléas (≈ 15 %)", "≈ 8 €", ""],
-    ["Total décaissé (socle)", "≈ 58 €", "Paiement en ligne et applications mobiles hors périmètre"],
-    ["Option : nom de domaine", "≈ 10 à 15 € / an", "Utile pour envoyer des emails aux clients"],
-    ["Option : enveloppe e-Soleau", "15 €", "Date certaine du dossier, des maquettes et du code (INPI)"],
-    ["Option : dépôt de marque (classes 35 et 42)", "230 €", "190 € la 1re classe + 40 € ; à décider après la recherche d'antériorité du nom Providelly (société homonyme « TERROIR DIRECT » existante)"],
-  ], [5, 2, 7]),
-  ("p", "Le socle reste sous **60 €**, financés par l'équipe. Les options de protection ne sont engagées qu'après la vérification du nom (tâche transverse S50-S01) : "
-        "une société nommée TERROIR DIRECT, active dans la programmation informatique depuis 2025, figure sur data.inpi.fr (INPI, 2026) ; le projet a donc pris le nom Providelly le 07/12/2026."),
+  ("p", "Le premier chiffrage (≈ 58 €) ne comptait ni le démarchage sur le terrain, ni les abonnements, ni le stockage, ni la communication : il a été revu le 08/12/2026. "
+        "Le budget distingue une **cible** (pilote complet) et un **plancher** (dépenses indispensables). Les prix sont des estimations, vérifiées au moment de l'achat."),
+  ("tableau", "Tableau n°5 : Budget prévisionnel jusqu'à l'oral", [["Poste", "Hypothèse", "Cible", "Plancher"]] + [[p, h, f"{c} €", f"{m} €"] for p, h, c, m in BUDGET]
+   + [["Sous-total", "", f"{sum(c for *_, c, m in BUDGET)} €", f"{sum(m for *_, c, m in BUDGET)} €"],
+      ["Provision pour aléas (10 %)", "", f"{ALEAS[0]} €", f"{ALEAS[1]} €"],
+      ["Total décaissé", "≈ 148 € / personne (cible), ≈ 53 € / personne (plancher)", f"≈ {sum(c for *_, c, m in BUDGET) + ALEAS[0]} €", f"≈ {sum(m for *_, c, m in BUDGET) + ALEAS[1]} €"],
+      ["Temps d'équipe", "6 personnes × ≈ 3 h × 8 semaines + séances ; non décaissé, à valoriser", "≈ 150 h", "≈ 150 h"],
+      ["Option : dépôt de marque (classes 35 et 42)", "190 € la 1re classe + 40 € ; hors budget, à décider séparément", "230 €", "—"]], [5, 7, 2, 2]),
+  ("puces", [
+    "**Financement** : l'équipe apporte 300 € (50 € par personne), ce qui couvre le plancher ; le complément (≈ 585 €) est demandé au Pôle Entrepreneuriat d'UniLaSalle, au BDE et aux partenaires (CMA de l'Oise). Rien n'est acquis à ce jour.",
+    "**Règle d'engagement** : les postes du plancher sont engagés dès la semaine 50 ; les autres seulement une fois le financement obtenu et après le GO du jalon J2.",
+    "**Comptes techniques** (Cloudflare, Google Cloud, Microsoft, Resend, OVH) : gérés par Antoine VIEILLOT.",
+    "**Après l'oral**, si le projet continue : ≈ 430 € par an de frais fixes (domaine, hébergement payant, messagerie, stockage, outil graphique).",
+    "**Nom** : une société nommée TERROIR DIRECT, active dans la programmation informatique depuis 2025, figure sur data.inpi.fr (INPI, 2026) ; le projet a donc pris le nom Providelly le 07/12/2026. Le dépôt de marque n'est engagé qu'après la recherche d'antériorité.",
+  ]),
   ("h1", "7. Suivi de l'avancement"),
   ("puces", [
     "**Avancement** : jalons tenus / jalons prévus, relu à chaque point hebdomadaire.",
     "**Charge** : tâches en retard de plus d'une semaine signalées au chef de projet, qui réaffecte ou utilise la marge.",
-    "**Résultats** : entretiens réalisés (cible 5 + 5), fiches complétées (cible 10), demandes acceptées (cible 5), tests réussis en moins de 5 minutes (cible 2 sur 3).",
-    "**Budget** : dépenses notées dans le tableau partagé ; alerte si le socle dépasse 60 €.",
+    "**Résultats** : entretiens réalisés (cible 5 + 5), artisans démarchés (cible 40), inscrits (20), vitrines complètes (15), demandes acceptées (15, dont 8 de vrais clients), tests réussis en moins de 5 minutes (8 sur 10), satisfaction des artisans (≥ 4/5).",
+    "**Budget** : dépenses notées dans le tableau partagé ; alerte à 80 % de l'enveloppe engagée (plancher ou cible selon le financement obtenu).",
   ]),
   ("h1", "Conclusion"),
   ("p", "Le planning tient en huit semaines à condition de lancer les entretiens et la liste des artisans dès la semaine 50 : c'est là que se joue le chemin critique. "
         "La décision GO / NO GO de la semaine 51 protège l'équipe d'un pilote mené sur une cible non confirmée, et les semaines de fêtes servent de réserve. "
-        "Le budget décaissé reste symbolique ; la seule dépense significative possible, le dépôt de marque, dépend d'abord du choix d'un nom disponible."),
+        "Le budget, revu à ≈ 885 € (plancher ≈ 315 €), finance surtout le démarchage et la communication : ce sont eux qui conditionnent l'objectif de 15 vitrines et 15 demandes acceptées. Le dépôt de marque reste hors budget."),
  ],
  "references": [R["cloudflare_prix"], R["inpi_data"], R["inpi_tarifs"], R["uls_ppi"]],
 }
@@ -259,24 +284,25 @@ def xlsx(out):
     for col, w in zip("ABCDE", (22, 18, 60, 16, 22)): j.column_dimensions[col].width = w
 
     b = wb.create_sheet("Macrobudget")
-    rows = [("Poste", "Montant (€)", "Remarque"),
-            ("Hébergement et base de données (Cloudflare gratuit)", 0, ""), ("Envoi d'emails", 0, "Offre gratuite"),
-            ("Déplacements chez les artisans pilotes", 40, "Oise, covoiturage"), ("Impressions (guides, affichettes QR)", 10, ""),
-            ("Provision pour aléas (≈ 15 %)", 8, "")]
+    rows = [("Poste", "Hypothèse", "Cible (€)", "Plancher (€)", "Dépensé (€)")] + [(p, h, c, m, None) for p, h, c, m in BUDGET]
     for ri, row in enumerate(rows, 1):
         for ci, v in enumerate(row, 1):
             c = b.cell(ri, ci, v); c.border = B
             if ri == 1: c.font = Font(bold=True); c.fill = F("E7E6E6")
     n = len(rows) + 1
-    b.cell(n, 1, "Total décaissé (socle)").font = Font(bold=True); b.cell(n, 2, "=SUM(B2:B%d)" % (n - 1)).font = Font(bold=True)
-    opts = [("Option : nom de domaine (par an)", 15, "10 à 15 €"), ("Option : enveloppe e-Soleau (INPI)", 15, "Date certaine"),
-            ("Option : dépôt de marque, classes 35 + 42 (INPI)", 230, "190 € + 40 € ; après vérification INPI du nom")]
-    for k, row in enumerate(opts, n + 2):
-        for ci, v in enumerate(row, 1): b.cell(k, ci, v).border = B
-    t = n + 2 + len(opts)
-    b.cell(t, 1, "Total avec toutes les options").font = Font(bold=True); b.cell(t, 2, "=B%d+SUM(B%d:B%d)" % (n, n + 2, t - 1)).font = Font(bold=True)
-    b.cell(t + 2, 1, "Temps d'équipe : ≈ 150 h, non décaissé (à valoriser dans le dossier).").font = Font(italic=True)
-    b.column_dimensions["A"].width = 52; b.column_dimensions["B"].width = 14; b.column_dimensions["C"].width = 40
+    b.cell(n, 1, "Sous-total").font = Font(bold=True)
+    for col in "CDE": b.cell(n, " ABCDE".index(col), "=SUM(%s2:%s%d)" % (col, col, n - 1)).font = Font(bold=True)
+    b.cell(n + 1, 1, "Provision pour aléas (10 %)"); b.cell(n + 1, 3, ALEAS[0]); b.cell(n + 1, 4, ALEAS[1])
+    b.cell(n + 2, 1, "Total décaissé").font = Font(bold=True)
+    for col in "CD": b.cell(n + 2, " ABCDE".index(col), "=%s%d+%s%d" % (col, n, col, n + 1)).font = Font(bold=True)
+    b.cell(n + 3, 1, "Par personne (6)"); b.cell(n + 3, 3, "=C%d/6" % (n + 2)); b.cell(n + 3, 4, "=D%d/6" % (n + 2))
+    for r_ in range(n, n + 4):
+        for ci in range(1, 6): b.cell(r_, ci).border = B
+    b.cell(n + 5, 1, "Option hors budget : dépôt de marque, classes 35 + 42 (INPI)"); b.cell(n + 5, 3, 230)
+    b.cell(n + 6, 1, "Financement : 300 € apportés par l'équipe (50 € / personne) ; ≈ 585 € à demander (Pôle Entrepreneuriat, BDE, CMA de l'Oise).").font = Font(italic=True)
+    b.cell(n + 7, 1, "Temps d'équipe : ≈ 150 h, non décaissé (à valoriser dans le dossier). Colonne « Dépensé » à remplir au fil des achats.").font = Font(italic=True)
+    b.column_dimensions["A"].width = 46; b.column_dimensions["B"].width = 58
+    for col in "CDE": b.column_dimensions[col].width = 13
     wb.save(out)
 
 

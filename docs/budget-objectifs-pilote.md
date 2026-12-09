@@ -5,7 +5,7 @@ démarchage sur le terrain, ni les abonnements, ni le carburant, ni le stockage,
 Période couverte : de la semaine 50 (07/12/2026) à l'oral Uni4Challenge (25/01/2027).
 Les prix sont des estimations à vérifier au moment de l'achat.
 
-**Comptes techniques** (Cloudflare, Google Cloud, Microsoft Entra, Resend, OVH) : gérés par Antoine VEILLOT.
+**Comptes techniques** (Cloudflare, Google Cloud, Microsoft Entra, Resend, OVH) : gérés par Antoine VIEILLOT.
 
 ## 1. Budget prévisionnel
 

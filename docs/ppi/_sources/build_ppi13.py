@@ -10,7 +10,7 @@ import os, re, sys, zipfile
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(ICI)                                        # docs/ppi
-NOM = "PPI13-Solution-AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VEILLOT.pptx"
+NOM = "PPI13-Solution-AOUICH-COUSIN-ELMAZIANI-GOUSSANOU-KHALDI-VIEILLOT.pptx"
 SOURCE = os.path.join(ICI, "canevas-PPI13-vide.pptx")
 if len(sys.argv) > 1:
     SOURCE = sys.argv[1]

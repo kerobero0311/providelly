@@ -12,7 +12,7 @@ import xml.dom.minidom as minidom
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 LOGO = os.path.join(ICI, "logo-unilasalle.png")
-MEMBRES = ["Illian AOUICH", "Lilian COUSIN", "Sabrina EL MAZIANI", "Loïc GOUSSANOU", "Wissam KHALDI", "Antoine VEILLOT"]
+MEMBRES = ["Illian AOUICH", "Lilian COUSIN", "Sabrina EL MAZIANI", "Loïc GOUSSANOU", "Wissam KHALDI", "Antoine VIEILLOT"]
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
 
