@@ -5,6 +5,7 @@ Recherches faites le 09/12/2026 ; chiffres de sources secondaires signalés comm
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_organisation_0912 import CSS, tab
+import modele_eco as ME
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Veille-Modeles-Economiques-Providelly.html")
 EXTRA = ".fi{white-space:nowrap}.reco{border:1.5pt solid #2f5d3a;background:#f2f7f0;padding:7pt 10pt;margin:6pt 0}"
@@ -65,7 +66,7 @@ H = f"""<!doctype html><html lang='fr'><head><meta charset='utf-8'><title>Provid
 <div class='objectif'><b>En bref.</b> Les plateformes qui <b>vendent à la place de l'artisan</b> (livraison, vente en ligne) prennent une
 <b>commission de 15 à 35 %</b>. Celles qui fournissent <b>un outil et de la visibilité</b> (rendez-vous, annuaire) font payer
 <b>un abonnement fixe</b>, de 25 à 150 € par mois, sans commission. Providelly n'encaisse aucun paiement : il est dans la deuxième famille.
-<b>Notre choix : gratuit pendant le pilote, puis un abonnement petit et fixe, 0 % de commission.</b></div>
+<b>Notre choix, chiffré sur nos objectifs : gratuit pendant le pilote, puis freemium avec une offre Pro à 14,90 € HT par mois, 0 % de commission.</b></div>
 
 <h2>1. Les 4 façons de gagner de l'argent</h2>
 {tab(["Modèle", "Principe", "Avantage pour l'artisan", "Inconvénient pour l'artisan"], MODELES, [17, 27, 26, 30])}
@@ -94,13 +95,20 @@ sert à <b>démarrer</b> : pilote, premiers artisans.</li>
 <div class='reco'>
 <p><b>Étape 1 (pilote, jusqu'à l'oral)</b> : <b>tout gratuit</b> pour les artisans et les particuliers. Le but est d'avoir des vitrines et des
 demandes réelles à montrer.</p>
-<p><b>Étape 2 (après l'oral)</b> : <b>freemium + abonnement</b>. Gratuit jusqu'à un certain nombre de clients servis par mois, puis un
-<b>abonnement fixe de l'ordre de 10 à 20 € HT par mois</b> (le site prévoit déjà 19 € HT au-delà de 15 clients par mois), <b>sans engagement,
-0 % de commission</b>. Le montant exact se fixera après l'étude de marché (pas de prix public pendant le pilote).</p>
-<p><b>Pourquoi ce niveau de prix :</b> c'est moins que PagesJaunes (≈ 25 €/mois), Booksy (59 €) ou Doctolib (≈ 140 €), pour un service
-plus limité (pas d'agenda complet, pas de paiement).</p>
-<p><b>Exemple à dire à un artisan</b> (calcul illustratif) : 10 commandes de gâteaux à 30 € via une plateforme à 25 % de commission =
-<b>75 € perdus</b>. Avec un abonnement à 19 € : <b>19 €</b>, et plus il vend, moins ça lui coûte par commande.</p>
+<p><b>Étape 2 (après l'oral)</b> : <b>freemium</b>. La fiche vérifiée et <b>3 demandes par mois</b> restent gratuites ; l'<b>offre Pro à
+14,90 € HT par mois</b> (demandes illimitées, vitrine complète, offres du moment, statistiques), <b>sans engagement, 0 % de commission</b>.
+3 mois offerts aux artisans pionniers du pilote.</p>
+<p><b>Pourquoi ce choix : on a chiffré nos recettes à partir de notre objectif</b> (commande moyenne 35 € ; frais fixes ≈ 430 € par an ;
+A = objectif SMART tenu, 15 vitrines et 1 demande par artisan et par mois ; B = 50 artisans, 3 demandes ; C = 150 artisans en Hauts-de-France, 4 demandes).</p>
+{tab(["Résultat par an, après les frais fixes", "A", "B", "C"], [[l[0]] + l[1:] for l in ME.tableau(True)], [52, 16, 16, 16])}
+<ul><li><b>Commission</b> : la plus faible à notre échelle (≈ 245 € de recettes au scénario A, moins que les frais), il faudrait encaisser les paiements,
+et on perdrait l'argument « 0 % de commission ».</li>
+<li><b>Abonnement obligatoire</b> : le plus rentable sur le papier, mais impossible avec l'objectif (20 inscrits et 15 vitrines en un mois ne s'obtiennent
+que gratuitement) et 70 % des vitrines partiraient : annuaire vide, donc moins de particuliers et de demandes.</li>
+<li><b>Freemium codé aujourd'hui sur le site</b> (payant au-delà de 15 clients par mois) : <b>0 €</b>, car aucun artisan n'atteint ce seuil. À remplacer.</li>
+<li><b>Freemium recommandé</b> : <b>3 artisans Pro suffisent à couvrir les frais fixes</b> ; à 50 artisans actifs (10 en Pro), ≈ 1 800 € par an, soit le budget
+du pilote (≈ 885 €, simulé) remboursé en un an. Le prix reste sous PagesJaunes (≈ 25 € par mois) et Booksy (59 €).</li></ul>
+<p class='note'>Calcul détaillé et hypothèses : modele_eco.py ; repris dans le dossier de pilotage (§ 4.4 et § 14.1) et dans le pitch (diapositive « Modèle économique »).</p>
 <p><b>Plus tard, d'autres recettes possibles</b> (à étudier, pas pour le pilote) : mise en avant payante d'une offre du moment,
 partenariats avec la CMA ou la CCI (licence pour leurs adhérents).</p>
 </div>
