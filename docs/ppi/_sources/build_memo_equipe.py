@@ -3,7 +3,7 @@
 py -E -P -X utf8 docs/ppi/_sources/build_memo_equipe.py  -> docs/ppi/Memo-Equipe-Providelly.html (Word le convertit en docx/pdf)."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_organisation_0912 import CSS
+from build_organisation_0912 import CSS, POSTES
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Memo-Equipe-Providelly.html")
 B = "☐"
@@ -45,31 +45,39 @@ Le site existe déjà. <b>Notre travail maintenant : prouver qu'il sert vraiment
 <p class='note'>Pourquoi le jury aime cette étape : elle montre qu'un projet vérifie ses hypothèses avant d'investir du temps et de l'argent.</p>
 </div>
 
-<h2>2. Les autres mots à connaître</h2>
+<h2>2. Les 6 postes (on les vote en premier)</h2>
+<p>Six personnes, six postes : chacun est <b>responsable</b> d'un domaine (il s'assure que c'est fait, il n'est pas seul à le faire).
+Tout le monde fait aussi du démarchage en binôme. <b>Lilian rend tous les livrables Moodle</b>, quel que soit son poste.</p>
+<table><thead><tr><th>Poste</th><th>Ce qu'il fait</th><th>Élu(e)</th></tr></thead><tbody>
+{''.join(f'<tr><td><b>{p[0]}. {p[2]}</b><br><i>{p[3]}</i></td><td>{p[4]}</td><td style="width:16%"></td></tr>' for p in POSTES)}
+</tbody></table>
+<p><b>Comment on vote :</b> dans l'ordre, <b>chef de projet d'abord</b>. Pour chaque poste : les volontaires se proposent (30 s chacun),
+vote à main levée, majorité simple ; égalité = on revote entre les deux, puis tirage au sort. Une personne élue ne se représente plus ;
+le 6e poste revient au dernier membre.</p>
+
+<h2>3. Les autres mots à connaître</h2>
 <table class='lex'>
 <tr><td>Jalon</td><td>Une date-repère où quelque chose doit être fini. On en a 6 (J1 à J6, voir le calendrier).</td></tr>
-<tr><td>Objectif SMART</td><td>Un objectif <b>chiffré</b>, avec une date, qu'on peut vérifier. Le nôtre est au § 4.</td></tr>
-<tr><td>Lot (L1 à L5)</td><td>Un bloc de travail avec <b>un</b> responsable : L1 marché et financement, L2 site, L3 artisans et tests, L4 dossier, L5 pitch et communication.</td></tr>
+<tr><td>Objectif SMART</td><td>Un objectif <b>chiffré</b>, avec une date, qu'on peut vérifier. Le nôtre est au § 5.</td></tr>
 <tr><td>Démarchage</td><td>Aller voir (ou appeler) les artisans pour qu'ils s'inscrivent et remplissent leur vitrine sur le site.</td></tr>
 <tr><td>Vitrine</td><td>La page de l'artisan sur Providelly : horaires, produits, prix, offres. C'est lui qui la remplit (on l'aide sur place).</td></tr>
-<tr><td>Budget simulé</td><td>On chiffre le projet <b>comme si</b> on le faisait vraiment (cible ≈ 885 €, minimum ≈ 315 € : essence, impressions, abonnements…), mais <b>personne ne dépense d'argent réel</b>. Le trésorier note les dépenses « comme si » avec la source de chaque prix.</td></tr>
+<tr><td>Budget simulé</td><td>On chiffre le projet <b>comme si</b> on le faisait vraiment (cible ≈ 885 €, minimum ≈ 315 € : essence, impressions, abonnements…), mais <b>personne ne dépense d'argent réel</b>. Le responsable finances note les dépenses « comme si » avec la source de chaque prix.</td></tr>
 <tr><td>Financeurs</td><td>Les organismes à qui on demanderait de l'argent : <b>CCI de l'Oise</b> (commerce), <b>Chambre d'agriculture de l'Oise</b>, <b>CMA Hauts-de-France</b> (artisans), Pôle Entrepreneuriat UniLaSalle. On prépare les demandes comme si on les envoyait.</td></tr>
 <tr><td>Livrables Moodle</td><td>Tous rendus par <b>Lilian</b> : envoyez-lui vos fichiers la veille de l'échéance.</td></tr>
-<tr><td>Chef de projet</td><td>Celui qui valide les livrables, anime le point de la semaine et tranche en cas d'égalité. <b>À voter aujourd'hui.</b></td></tr>
 </table>
 
-<h2>3. Le calendrier en 6 étapes</h2>
+<h2>4. Le calendrier en 6 étapes</h2>
 <table><thead><tr><th>Quand</th><th>Jalon</th><th>Ce qui doit être fait</th></tr></thead><tbody>
-<tr><td>04/12 → <b>aujourd'hui</b></td><td>J1</td><td>Projet recentré, <b>chef de projet désigné</b> (encore à faire)</td></tr>
+<tr><td>04/12 → <b>aujourd'hui</b></td><td>J1</td><td>Projet recentré, <b>6 postes votés</b> (aujourd'hui)</td></tr>
 <tr><td><b>18/12</b></td><td>J2</td><td><b>GO</b> : considéré comme acquis ✔</td></tr>
 <tr><td>21/12 → 01/01</td><td>—</td><td>Vacances : rien d'obligatoire, sert de marge si on a pris du retard</td></tr>
 <tr><td><b>11/01</b></td><td>J3</td><td>20 artisans inscrits, dont 15 avec une vitrine complète</td></tr>
-<tr><td><b>15/01</b></td><td>J4</td><td>Fin des tests : on mesure les résultats (§ 4)</td></tr>
+<tr><td><b>15/01</b></td><td>J4</td><td>Fin des tests : on mesure les résultats (§ 5)</td></tr>
 <tr><td><b>22/01</b></td><td>J5</td><td>Dossier Uni4Challenge déposé</td></tr>
 <tr><td><b>25/01</b></td><td>J6</td><td>Oral Uni4Challenge (démonstration en direct + vidéo de secours)</td></tr>
 </tbody></table>
 
-<h2>4. Ce qu'on doit avoir atteint le 15/01 (objectif SMART)</h2>
+<h2>5. Ce qu'on doit avoir atteint le 15/01 (objectif SMART)</h2>
 <table><thead><tr><th>Indicateur</th><th>Objectif</th><th>Minimum acceptable</th></tr></thead><tbody>
 <tr><td>Artisans contactés</td><td>40</td><td>—</td></tr>
 <tr><td>Artisans inscrits / vitrines complètes</td><td>20 / 15</td><td>10 vitrines</td></tr>
@@ -77,48 +85,47 @@ Le site existe déjà. <b>Notre travail maintenant : prouver qu'il sert vraiment
 <tr><td>Tests : trouver un artisan et envoyer une demande en moins de 5 min</td><td>8 personnes sur 10</td><td>6 sur 10</td></tr>
 <tr><td>Satisfaction des artisans</td><td>au moins 4 / 5</td><td>—</td></tr>
 </tbody></table>
-<p class='note'>Les chiffres se lisent dans l'onglet Statistiques du site et dans le questionnaire de satisfaction. Lilian les relève le 15/01.</p>
+<p class='note'>Les chiffres se lisent dans l'onglet Statistiques du site et dans le questionnaire de satisfaction. Le responsable terrain les relève le 15/01.</p>
 
-<h2>5. Checklist</h2>
+<h2>6. Checklist</h2>
 <p><b>Aujourd'hui, en séance</b></p>
 {cases([
- ("Voter le <b>chef de projet</b>", "Tout le groupe", "09/12"),
- ("Voter le <b>trésorier</b> (Lilian rend déjà les livrables Moodle)", "Tout le groupe", "09/12"),
+ ("Voter les <b>6 postes</b>, chef de projet d'abord (§ 2)", "Tout le groupe", "09/12"),
  ("Valider le budget simulé et la liste des financeurs (détail dans la feuille de route)", "Tout le groupe", "09/12"),
- ("Valider qui fait quoi (rôles et binômes) et le jour du point de 15 min chaque semaine", "Tout le groupe", "09/12"),
- ("Noter les votes dans le tableau Suivi-Equipe-Providelly.xlsx", "Chef de projet", "09/12"),
+ ("Former les 3 binômes de démarchage et choisir le jour du point de 15 min chaque semaine", "Tout le groupe", "09/12"),
+ ("Noter les postes et les votes dans le tableau Suivi-Equipe-Providelly.xlsx", "Chef de projet", "09/12"),
 ])}
 <p><b>D'ici le 18/12</b></p>
 {cases([
- ("Repérer les aides : CCI de l'Oise, Chambre d'agriculture de l'Oise, CMA Hauts-de-France (montant, conditions, date limite)", "Sabrina", "14/12"),
- ("Rédiger les lettres de demande de financement, une par financeur (non envoyées)", "Wissam", "18/12"),
- ("Rédiger la page « GO acquis » pour le dossier", "Wissam", "18/12"),
- ("(Facultatif) 2 ou 3 entretiens pour avoir des citations dans le pitch", "Sabrina, Wissam", "18/12"),
- ("Lister les 40 artisans à démarcher (onglet Artisans du tableau)", "Lilian", "11/12"),
- ("Planifier les tournées de démarchage par binôme", "Lilian", "14/12"),
- ("Écrire le questionnaire de satisfaction des artisans", "Lilian", "18/12"),
- ("Écrire le script de visite (2 min) et les réponses aux objections", "Loïc", "14/12"),
- ("Préparer les impressions (cartes, affiches QR) — demander un devis (commande simulée)", "Loïc", "18/12"),
+ ("Repérer les aides : CCI de l'Oise, Chambre d'agriculture de l'Oise, CMA Hauts-de-France (montant, conditions, date limite)", "Resp. finances", "14/12"),
+ ("Rédiger les lettres de demande de financement, une par financeur (non envoyées)", "Resp. finances", "18/12"),
+ ("Rédiger la page « GO acquis » pour le dossier", "Resp. dossier", "18/12"),
+ ("(Facultatif) 2 ou 3 entretiens pour avoir des citations dans le pitch", "Resp. communication", "18/12"),
+ ("Lister les 40 artisans à démarcher (onglet Artisans du tableau)", "Resp. terrain", "11/12"),
+ ("Planifier les tournées de démarchage par binôme", "Resp. terrain", "14/12"),
+ ("Écrire le questionnaire de satisfaction des artisans", "Resp. terrain", "18/12"),
+ ("Écrire le script de visite (2 min) et les réponses aux objections", "Resp. communication", "14/12"),
+ ("Préparer les impressions (cartes, affiches QR) — demander un devis (commande simulée)", "Resp. communication", "18/12"),
  ("Rendre tous les livrables sur Moodle", "Lilian", "à chaque échéance"),
- ("Faire le plan du dossier Uni4Challenge", "Illian", "18/12"),
- ("Préparer la démo du site de bout en bout (adresse actuelle)", "Antoine", "13/12"),
- ("Activer la connexion des comptes et les emails", "Antoine", "14/12"),
- ("Écrire la fiche « ouvrir l'espace d'un artisan en 5 min » pour les binômes", "Antoine", "14/12"),
- ("Tenir le suivi des dépenses simulées dans le PPI22", "Trésorier", "chaque semaine"),
+ ("Faire le plan du dossier Uni4Challenge", "Resp. dossier", "18/12"),
+ ("Préparer la démo du site de bout en bout (adresse actuelle)", "Resp. technique", "13/12"),
+ ("Activer la connexion des comptes et les emails", "Resp. technique", "14/12"),
+ ("Écrire la fiche « ouvrir l'espace d'un artisan en 5 min » pour les binômes", "Resp. technique", "14/12"),
+ ("Tenir le suivi des dépenses simulées dans le PPI22", "Resp. finances", "chaque semaine"),
  ("Point d'étape : tout ce qui précède est fait ?", "Tout le groupe", "18/12"),
 ])}
 <p><b>En janvier</b></p>
 {cases([
  ("2e tournée de démarchage : ouvrir les espaces et remplir les vitrines avec les artisans", "Les 3 binômes", "11/01"),
- ("10 tests chronométrés avec des personnes extérieures", "Lilian + binômes", "15/01"),
- ("Mesurer les résultats (§ 4)", "Lilian", "15/01"),
+ ("10 tests chronométrés avec des personnes extérieures", "Resp. terrain + binômes", "15/01"),
+ ("Mesurer les résultats (§ 5)", "Resp. terrain", "15/01"),
  ("Analyse MBTI individuelle", "Chacun", "15/01"),
- ("Quiz 2, entraînement au pitch", "Chacun", "18-22/01"),
- ("Déposer le dossier Uni4Challenge", "Illian", "22/01"),
+ ("Quiz 2 (chacun) ; 2 répétitions du pitch", "Resp. communication", "18-22/01"),
+ ("Finaliser le dossier Uni4Challenge ; Lilian le dépose", "Resp. dossier", "22/01"),
  ("Oral Uni4Challenge", "Tout le groupe", "25/01"),
 ])}
 
-<h2>6. Trois règles pour ne plus être perdus</h2>
+<h2>7. Trois règles pour ne plus être perdus</h2>
 <ul><li><b>Une tâche = un responsable + une date.</b> Si tu es bloqué, tu le dis au point de la semaine, pas la veille.</li>
 <li><b>Un seul dossier</b> : le OneDrive du groupe, un sous-dossier par séance. On ne supprime rien, on archive.</li>
 <li><b>Chaque semaine, 15 min</b> : chacun dit ce qu'il a fait, ce qu'il va faire, ce qui le bloque. Le chef de projet coche le tableau.</li></ul>
