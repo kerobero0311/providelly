@@ -10,8 +10,8 @@ Fichiers dans `communication/` :
 
 | Raccourci     | Fichier                                                   |
 | ------------- | --------------------------------------------------------- |
-| Bande-annonce | `videos/bande-annonce-44s-1920x1080.mp4` (YouTube, site, LinkedIn) |
-| Bande-annonce V | `videos/bande-annonce-44s-vertical-1080x1920.mp4` (Reels, TikTok, stories) |
+| Bande-annonce | `videos/bande-annonce-1920x1080.mp4` (YouTube, site, LinkedIn) |
+| Bande-annonce V | `videos/bande-annonce-vertical-1080x1920.mp4` (Reels, TikTok, stories) |
 | Teaser V      | `videos/teaser-15s-vertical-1080x1920.mp4`                |
 | Post vidéo    | `videos/post-15s-carre-1080x1080.mp4`                     |
 | Captures      | `visuels/capture-ordinateur.png`, `capture-mobile.png`    |
