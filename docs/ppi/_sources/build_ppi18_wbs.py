@@ -31,7 +31,7 @@ WBS = [
     ("1", "Piloter le projet", "R1", [
         ("1.1", "Tenir le cadrage à jour (périmètre, AMDEC)", "R1", "Équipe", "Chaque jalon"),
         ("1.2", "Planifier et animer le point hebdomadaire", "R1", "Équipe", "Hebdomadaire"),
-        ("1.3", "Suivre le budget (60 €)", "R1", "R6", "Chaque jalon"),
+        ("1.3", "Suivre le budget (≈ 885 €)", "R1", "R6", "Chaque jalon"),
         ("1.4", "Déposer les livrables sur Moodle", "R1", "R6", "Après chaque séance"),
     ]),
     ("2", "Valider le besoin", "R4", [
@@ -51,8 +51,8 @@ WBS = [
     ("4", "Lancer le pilote dans l'Oise", "R5", [
         ("4.1", "Lister les artisans cibles avec la CMA", "R5", "R3", "S50"),
         ("4.2", "Recruter et visiter les artisans", "R5", "R3, R7", "S51 → S02"),
-        ("4.3", "Faire compléter 10 fiches", "R5", "R2", "J3 – 11/01"),
-        ("4.4", "Mener 3 tests utilisateurs chronométrés", "R4", "R5", "S02"),
+        ("4.3", "Faire compléter 15 vitrines", "R5", "R2", "J3 – 11/01"),
+        ("4.4", "Mener 10 tests utilisateurs chronométrés", "R4", "R5", "S02"),
         ("4.5", "Mesurer les indicateurs SMART", "R5", "R2", "J4 – 15/01"),
     ]),
     ("5", "Communiquer", "R7", [
@@ -85,7 +85,7 @@ CADRAGE = [
     ["Nom du projet", "« Terroir Direct » abandonné (nom déjà porté par une société). Nouveau nom arrêté le 07/12/2026 : « Providelly » (site en ligne, .fr et .com libres) ; recherche d'antériorité INPI avant tout dépôt"],
     ["Périmètre", "Inchangé : pilote dans l'Oise, demande de rendez-vous sans paiement (le paiement reste hors périmètre, risque qualité n°6)"],
     ["Organisation", "Nouvelle phase 5 « Communiquer » ; point hebdomadaire et binôme technique (risque n°5, criticité 168)"],
-    ["Objectifs", "SMART inchangé (10 fiches, 5 demandes acceptées, 2 tests sur 3 < 5 min avant le 15/01) ; ajout : tester l'abonnement par paliers en entretien (risque économique n°10)"],
+    ["Objectifs", "SMART renforcé le 08/12 (15 vitrines, 15 demandes acceptées dont 8 de vrais clients, 8 tests sur 10 < 5 min avant le 15/01) ; ajout : tester l'abonnement par paliers en entretien (risque économique n°10)"],
     ["Risques", "Grille AMDEC complète : 16 risques ; à traiter en premier : marché (360), organisation (168), économie (140), entretiens (126)"],
     ["Décisions à prendre", "Désigner le chef de projet ; vérifier « Providelly » à l'INPI ; garder ou non le dépôt de code public"],
 ]

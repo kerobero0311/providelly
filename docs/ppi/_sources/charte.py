@@ -13,6 +13,9 @@ import xml.dom.minidom as minidom
 ICI = os.path.dirname(os.path.abspath(__file__))
 LOGO = os.path.join(ICI, "logo-unilasalle.png")
 MEMBRES = ["Illian AOUICH", "Lilian COUSIN", "Sabrina EL MAZIANI", "Loïc GOUSSANOU", "Wissam KHALDI", "Antoine VIEILLOT"]
+# Page de garde : deux noms par ligne, prénom et nom insécables (un nom ne passe jamais seul à la ligne).
+NB = [m.replace(" ", "\u00a0") for m in MEMBRES]
+LIGNES_MEMBRES = ["   ·   ".join(NB[i:i + 2]) for i in range(0, len(NB), 2)]
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
 
@@ -92,7 +95,7 @@ def page_titre_docx(d, cx, cy):
          _logo_xml(cx, cy),
          _p(_runs(d["titre"], bold=True, sz=48), jc="center", after=160),
          _p(_runs(d["sous_titre"], sz=36), jc="center", after=900),
-         _p(_runs("   ·   ".join(MEMBRES[:3]) + "\n" + "   ·   ".join(MEMBRES[3:]), sz=36), jc="center", after=1000),
+         _p(_runs("\n".join(LIGNES_MEMBRES), sz=36), jc="center", after=1000),
          _p(_runs(d["type_livrable"], sz=28), jc="center", after=80),
          _p(_runs("Année universitaire 2026-2027 — Groupe 3", sz=28), jc="center", after=80),
          _p(_runs("FISA 4e année, majeure Alimentation & Santé — UniLaSalle Beauvais", sz=28), jc="center", after=360),
@@ -193,7 +196,7 @@ def html(d, out_html):
     h = ['<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>' + H.escape(d["titre"]) + "</title><style>" + CSS + "</style></head><body>",
          '<div class="titre"><div class="adr">UniLaSalle — Campus de Beauvais<br>19 rue Pierre Waguet, BP 30313, 60026 Beauvais Cedex</div>',
          '<img src="' + logo + '" alt="Logo UniLaSalle"><h1>' + _inl(d["titre"]) + '</h1><div class="st">' + _inl(d["sous_titre"]) + "</div>",
-         '<div class="au">' + "&nbsp;&nbsp;·&nbsp;&nbsp;".join(MEMBRES[:3]) + "<br>" + "&nbsp;&nbsp;·&nbsp;&nbsp;".join(MEMBRES[3:]) + "</div>",
+         '<div class="au">' + "<br>".join("&nbsp;&nbsp;·&nbsp;&nbsp;".join(m.replace(" ", "&nbsp;") for m in MEMBRES[i:i + 2]) for i in range(0, len(MEMBRES), 2)) + "</div>",
          '<div class="ty">' + _inl(d["type_livrable"]) + '</div><div class="ty">Année universitaire 2026-2027 — Groupe 3</div>',
          '<div class="ty">FISA 4e année, majeure Alimentation &amp; Santé — UniLaSalle Beauvais</div>',
          '<div class="ref">Référente du module Pilotage de projet innovant : Stéphanie JOSSO</div></div>',
