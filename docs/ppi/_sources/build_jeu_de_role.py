@@ -43,10 +43,10 @@ S.append(scene(2, "La veille : est-ce que ça existe déjà ?", "Veille concurre
 ], "pas de concurrent direct identifié ; pilote limité à l'Oise ; données publiques SIRENE comme base."))
 
 S.append(scene(3, "Le cadrage et l'objectif SMART", "QQOQCCP, objectif SMART (PPI11, PPI15)", "3 min", [
- ("CP", "On cadre avec le QQOQCCP. Quoi ? Un site qui met en relation. Qui ? Particuliers et artisans de bouche. Où ? L'Oise. Quand ? Jusqu'à fin juin 2027. Comment ? Démarchage et site en ligne. Combien ? Un budget simulé, on le verra en scène 6."),
+ ("CP", "On cadre avec le QQOQCCP. Quoi ? Un site qui met en relation. Qui ? Particuliers et artisans de bouche. Où ? L'Oise. Quand ? Jusqu'à fin juin 2028. Comment ? Démarchage et site en ligne. Combien ? Un budget simulé, on le verra en scène 6."),
  ("TER", "Pour l'objectif, je propose des fourchettes plutôt qu'un chiffre exact : un minimum acceptable et une cible."),
- ("CP", "Alors je lis l'objectif SMART : <b>d'ici le 30 juin 2027, dans l'Oise, avoir 100 artisans de bouche prêts sur Providelly, obtenir entre 5 et 15 demandes acceptées, et qu'au moins 6 testeurs sur 10 réussissent à envoyer une demande.</b>"),
- ("DOS", "Je vérifie les lettres. Spécifique : oui, artisans de l'Oise. Mesurable : 100, 5 à 15, 6 sur 10. Atteignable : les fiches existent déjà, il suffit de les activer. Réaliste : le site sert à ça. Temporel : 30 juin, avec un point d'étape à l'oral du 25 janvier."),
+ ("CP", "Alors je lis l'objectif SMART : <b>d'ici le 30 juin 2028, dans l'Oise, avoir 100 artisans de bouche prêts sur Providelly, obtenir entre 5 et 15 demandes acceptées, et qu'au moins 6 testeurs sur 10 réussissent à envoyer une demande.</b>"),
+ ("DOS", "Je vérifie les lettres. Spécifique : oui, artisans de l'Oise. Mesurable : 100, 5 à 15, 6 sur 10. Atteignable : les fiches existent déjà, il suffit de les activer. Réaliste : le site sert à ça. Temporel : 30 juin 2028, avec un point d'étape à l'oral du 25 janvier."),
  ("TOUS", "Validé."),
 ], "objectif SMART adopté ; point d'étape à l'oral du 25/01/2027."))
 
@@ -65,7 +65,7 @@ S.append(scene(5, "Le planning et les jalons", "WBS, macroplanning (Gantt), jalo
  ("TER", "J1 : entretiens faits et GO / NO GO le 18/12. Les fêtes ne portent aucune tâche critique : c'est notre marge."),
  ("TECH", "J2 : site ouvert aux artisans pilotes début janvier, après une vérification complète."),
  ("DOS", "J3 : dossier Uni4Challenge déposé le 22/01. J4 : oral le 25/01, avec le point d'étape."),
- ("TER", "Phase 2, de février à juin : un mois = une tournée par binôme, plus téléphone et e-mail. J5 : mesure finale le 30/06."),
+ ("TER", "Phase 2, de février 2027 à juin 2028 : une tournée par binôme chaque mois, sauf l'été, plus téléphone et e-mail. J5 : mesure finale le 30/06/2028."),
  ("CP", "Le chemin critique : démarchage, puis vitrines, puis demandes. Si le démarchage prend du retard, tout prend du retard. C'est lui que je surveille chaque semaine."),
 ], "jalons J1 à J5 posés ; chemin critique = démarchage → vitrines → demandes."))
 

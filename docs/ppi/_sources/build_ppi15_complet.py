@@ -26,7 +26,7 @@ AJOUT = "".join([
    ["Solution", "Annuaire vérifié par la donnée officielle (SIRENE, Bio) + fiche complétée par l'artisan + demande de rendez-vous suivie par un code"],
    ["Proposition de valeur", "Pour le particulier : un artisan fiable trouvé et sollicité en moins de 5 minutes. Pour l'artisan : de la visibilité locale et des demandes mieux préparées"],
    ["Territoire", "Pilote dans l'Oise, puis départements limitrophes, Hauts-de-France, puis national selon les résultats"],
-   ["Objectif SMART", "40 artisans démarchés, 20 inscrits dont 15 vitrines complètes, 15 demandes acceptées (dont 8 de vrais clients), 8 tests sur 10 réussis en moins de 5 min, avant le 15/01/2027"],
+   ["Objectif SMART", "100 artisans de l'Oise prêts sur Providelly, 5 à 15 demandes acceptées, au moins 6 testeurs sur 10 qui envoient une demande, d'ici le 30/06/2028 (point d'étape à l'oral du 25/01/2027)"],
    ["Ressources", "Six apprentis (environ 150 heures d'équipe), budget ≈ 885 € (plancher ≈ 315 €, financé par l'équipe), nom de domaine providelly.fr, hébergement gratuit, données publiques ; comptes techniques gérés par Antoine VIEILLOT"],
    ["Risques", "Artisans peu réactifs, trop peu de testeurs, données mal interprétées, RGPD"],
    ["Indicateurs", "Onglet Statistiques du site : artisans inscrits, vitrines complètes, demandes envoyées et acceptées ; questionnaire de satisfaction des artisans"],

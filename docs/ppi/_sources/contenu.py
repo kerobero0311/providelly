@@ -169,11 +169,11 @@ DOSSIER = {
   ], [3, 8]),
   ("tableau", "Tableau n°7 : Objectif SMART", [
     ["Critère", "Formulation"],
-    ["Spécifique", "Faire tester le parcours « recherche → fiche vérifiée → demande de rendez-vous → réponse suivie » dans l'Oise, auprès de particuliers et d'artisans de bouche."],
-    ["Mesurable", "40 artisans de bouche démarchés ; 20 inscrits sur Providelly, dont 15 avec une vitrine complète (horaires, au moins 3 produits avec prix, 1 photo) ; 15 demandes de rendez-vous acceptées, dont au moins 8 venant de particuliers extérieurs à l'équipe ; 10 tests utilisateurs, dont au moins 8 réussis en moins de 5 minutes ; satisfaction moyenne des artisans pilotes d'au moins 4/5. Seuil de repli : 10 vitrines, 8 demandes acceptées, 6 tests sur 10."],
-    ["Atteignable", "Le parcours est déjà en ligne. Trois binômes font chacun deux tournées dans l'Oise (S50-S51, puis S01-S02), avant et après le rush des fêtes ; l'équipe remplit la vitrine pendant la visite (approche concierge), avec l'appui de la CMA de l'Oise."],
-    ["Réaliste", "Compatible avec six apprentis en alternance (≈ 3 h par personne et par semaine) et un budget de ≈ 885 € (plancher ≈ 315 €) ; il apporte au jury des preuves d'usage réel, et non des demandes passées par l'équipe."],
-    ["Temporellement défini", "Mesuré le 15/01/2027 (onglet Statistiques de l'administration du site et questionnaire de satisfaction), pour nourrir le dossier et l'oral du 25/01/2027."],
+    ["Spécifique", "Rendre des artisans de bouche de l'Oise « prêts » sur Providelly (inscrits, vitrine complète, en mesure de recevoir des demandes) et faire aboutir des demandes de particuliers par le parcours « recherche → fiche vérifiée → demande → réponse suivie »."],
+    ["Mesurable", "100 artisans de bouche prêts sur Providelly ; entre 5 et 15 demandes acceptées par les artisans ; au moins 6 testeurs sur 10 réussissent à envoyer une demande. Point d'étape à l'oral : premiers artisans prêts et 10 tests réalisés."],
+    ["Atteignable", "Les fiches existent déjà grâce au registre SIRENE : l'artisan n'a qu'à activer et compléter la sienne. Démarchage par binômes chaque mois (sauf juillet-août) pendant 18 mois, sur place, par téléphone, par e-mail et avec les relais de la CMA et de la CCI."],
+    ["Réaliste", "Compatible avec six apprentis en alternance (≈ 3 h par personne et par semaine) et un budget de ≈ 885 € pour le lancement du pilote (plancher ≈ 315 €). 100 vitrines forment un annuaire assez fourni pour attirer des particuliers dans l'Oise ; c'est aussi le niveau où l'offre Pro devient rentable."],
+    ["Temporellement défini", "Mesuré le 30/06/2028, fin du projet (onglet Statistiques de l'administration du site et tests utilisateurs) ; point d'étape présenté à l'oral Uni4Challenge du 25/01/2027."],
   ], [3, 8]),
   ("p", "Les compteurs « artisans inscrits », « vitrines complètes » et « demandes acceptées » sont suivis en continu dans l'onglet Statistiques de l'administration du site ; la satisfaction des artisans est mesurée par un questionnaire."),
   ("h1", "7. Parties prenantes (PPI11)"),
@@ -200,7 +200,7 @@ DOSSIER = {
     ["Contrainte", "Pour Providelly"],
     ["Qualité", "Fiches exactes, sources citées, publication des compléments après vérification, RGPD (consentement, durée de conservation), accessibilité."],
     ["Coûts", "Budget cible ≈ 885 € (plancher ≈ 315 €) : démarchage (carburant, achats-tests), supports imprimés, communication, abonnements, stockage ; hébergement et base de données sur offres gratuites (PPI22)."],
-    ["Délais", "Tests avant le 15/01/2027 ; oral le 25/01/2027 ; périodes en entreprise entre les séances."],
+    ["Délais", "Point d'étape et 10 tests avant l'oral du 25/01/2027 ; démarchage jusqu'à la fin du projet, le 30/06/2028 ; périodes en entreprise entre les séances."],
   ], [2, 8]),
   ("h1", "9. Synthèse QQOQCCP (PPI15)"),
   ("tableau", "Tableau n°11 : QQOQCCP de Providelly", [
@@ -254,8 +254,8 @@ DOSSIER = {
     ["Hypothèse", "Méthode", "Critère de réussite"],
     ["H1 — Les particuliers peinent à trouver un artisan de bouche fiable pour une demande particulière", "5 entretiens sur leur dernière commande spéciale (pas « utiliseriez-vous ? »)", "Au moins 3 sur 5 citent un frein réel"],
     ["H2 — Les artisans veulent plus de clients locaux et des demandes mieux préparées", "5 entretiens d'artisans de l'Oise", "Au moins 3 sur 5 le confirment"],
-    ["H3 — Le parcours fait gagner du temps", "Test chronométré : « trouve un boulanger près de Beauvais et demande un entremets »", "8 tests sur 10 réussis en moins de 5 minutes"],
-    ["H4 — Les artisans répondent aux demandes", "Demandes réelles relayées pendant le pilote", "15 demandes acceptées, dont 8 de vrais clients, avant le 15/01/2027"],
+    ["H3 — Le parcours fait gagner du temps", "Test chronométré : « trouve un boulanger près de Beauvais et demande un entremets »", "Au moins 6 testeurs sur 10 envoient une demande"],
+    ["H4 — Les artisans répondent aux demandes", "Demandes réelles relayées pendant le pilote", "Entre 5 et 15 demandes acceptées d'ici le 30/06/2028"],
   ], [5, 5, 3]),
   ("p", "Le produit minimum viable (MVP) est le parcours déjà en ligne. En phase pilote, l'équipe relaie les demandes aux artisans et saisit leur réponse : cette approche « concierge » teste la valeur du service avant d'investir dans un espace artisan avec connexion."),
   ("h1", "13. Organisation et macroplanning (PPI22)"),
@@ -271,12 +271,14 @@ DOSSIER = {
     ["Jalon", "Date", "Livrable ou décision"],
     ["J1 Recentrage acté", "Semaine 49 (déc. 2026)", "Présentation du recentrage en AFP ; désignation du chef de projet"],
     ["J2 Entretiens terminés — GO / NO GO", "Semaine 51", "Synthèse H1-H2 ; décision de poursuivre ou d'ajuster l'angle"],
-    ["J3 Pilote ouvert", "Semaine 02 (janv. 2027)", "20 artisans inscrits dans l'Oise, dont 15 vitrines complètes"],
-    ["J4 Fin des tests", "15/01/2027", "Indicateurs SMART mesurés"],
+    ["J3 Pilote ouvert", "Semaine 02 (janv. 2027)", "Site ouvert aux artisans de l'Oise ; premiers artisans prêts"],
+    ["J4 Point d'étape", "15/01/2027", "Premiers indicateurs mesurés (artisans prêts, demandes, 10 tests)"],
     ["J5 Dossier déposé", "Semaine 03", "Dossier écrit et déclaration d'usage de l'IA"],
     ["J6 Oral Uni4Challenge", "25/01/2027", "Pitch et démonstration en direct"],
+    ["J7 Bilan du pilote", "Juin 2027", "Statut juridique et modèle économique choisis"],
+    ["J8 Fin du projet", "30/06/2028", "Objectif SMART mesuré : 100 artisans prêts, 5 à 15 demandes acceptées, 6 testeurs sur 10"],
   ], [3, 2, 6]),
-  ("p", "Chemin critique : entretiens → recrutement des artisans → tests → dossier. La semaine 52 (fêtes, entreprise) ne porte aucune tâche critique et sert de marge."),
+  ("p", "Chemin critique : entretiens → recrutement des artisans → tests → dossier, puis, jusqu'au 30/06/2028, démarchage mensuel → artisans prêts → demandes acceptées. Les fêtes et l'été ne portent aucune tournée et servent de marge."),
   ("h1", "14. Macrobudget"),
   ("tableau", "Tableau n°18 : Budget prévisionnel", [
     ["Poste", "Estimation", "Remarque"],
@@ -291,8 +293,8 @@ DOSSIER = {
   ], [4, 2, 5]),
   ("h2", "14.1. Modèle économique : abonnement ou commission ?"),
   ("p", f"Le modèle est choisi en chiffrant nos recettes à partir de nos propres objectifs. Hypothèses : commande moyenne de {ME.PANIER} € ; "
-        f"frais fixes d'environ {ME.FIXES} € par an après l'oral ; **scénario A** = objectif SMART tenu (15 vitrines, une demande acceptée par artisan "
-        "et par mois, soit le rythme du pilote) ; **scénario B** = 50 artisans actifs dans l'Oise, 3 demandes par mois ; **scénario C** = 150 artisans "
+        f"frais fixes d'environ {ME.FIXES} € par an après l'oral ; **scénario A** = début du pilote (15 vitrines, une demande acceptée par artisan "
+        "et par mois) ; **scénario B** = 50 artisans actifs dans l'Oise, 3 demandes par mois ; **scénario C** = 150 artisans "
         "en Hauts-de-France, 4 demandes par mois. Pour la commission, la moitié des clients paierait en ligne, avec des frais de paiement de 1,5 % + 0,25 €. "
         "Les taux de passage à l'offre payante (20 à 30 %) sont des hypothèses à vérifier pendant le démarchage."),
   ("tableau", "Tableau n°18 bis : Recettes annuelles selon le modèle économique", [["Modèle", "Scénario A", "Scénario B", "Scénario C"]] + [[B2M(c) for c in l] for l in ME.tableau()], [6, 2, 2, 2]),
@@ -301,8 +303,8 @@ DOSSIER = {
   ("puces", [
     "**La commission rapporte le moins à notre échelle** (≈ 245 € par an au scénario A, moins que les frais fixes). Elle obligerait à encaisser les paiements "
     "en ligne, beaucoup de clients paieraient sur place pour l'éviter, et elle supprimerait notre argument « 0 % de commission ».",
-    "**L'abonnement obligatoire rapporte le plus sur le papier**, mais il est incompatible avec l'objectif SMART (20 inscrits et 15 vitrines en un mois ne "
-    "s'obtiennent que gratuitement) et 70 % des vitrines disparaîtraient : avec un annuaire vide, les particuliers et donc les demandes partent, "
+    "**L'abonnement obligatoire rapporte le plus sur le papier**, mais il est incompatible avec l'objectif SMART (100 artisans prêts ne s'obtiennent "
+    "que si l'inscription reste gratuite) et 70 % des vitrines disparaîtraient : avec un annuaire vide, les particuliers et donc les demandes partent, "
     "ce qui rend les scénarios B et C irréalistes pour ce modèle.",
     "**Le freemium actuellement codé sur le site ne rapporte rien** : le seuil de 15 clients servis par mois n'est jamais atteint (1 à 4 demandes par "
     "artisan). Il sera remplacé par une limite de 3 demandes par mois dans la version gratuite.",
@@ -326,8 +328,8 @@ DOSSIER = {
   ("puces", [
     "**Avancement** : jalons tenus / prévus.",
     "**Validation** : entretiens réalisés (cible 5 + 5) et part qui confirme le problème (cible ≥ 60 %).",
-    "**Usage** (tableau de bord du site) : artisans démarchés (cible 40), inscrits (20), vitrines complètes (15), demandes envoyées, demandes acceptées (15, dont 8 de vrais clients), délai de réponse des artisans, satisfaction (≥ 4/5).",
-    "**Test** : taux de réussite (cible 2 sur 3) et temps pour trouver un artisan et envoyer une demande (cible < 5 min).",
+    "**Usage** (tableau de bord du site) : artisans démarchés, artisans prêts (inscrits, vitrine complète ; cible 100 au 30/06/2028), demandes envoyées, demandes acceptées (cible 5 à 15), délai de réponse des artisans, satisfaction des artisans.",
+    "**Test** : part des testeurs qui réussissent à envoyer une demande (cible : au moins 6 sur 10) et temps nécessaire.",
     "**Décision** : si H1 ou H2 n'est pas confirmée au jalon J2, ajuster la cible (par exemple traiteurs et événementiel) plutôt que poursuivre à l'identique.",
   ]),
   ("h1", "17. Dossier et pitch Uni4Challenge"),
@@ -429,7 +431,7 @@ PPI15 = {
     ["Solution", "Annuaire vérifié (SIRENE, Bio) + fiche complétée + demande de rendez-vous suivie par code"],
     ["Proposition de valeur", "Un artisan fiable trouvé et sollicité en moins de 5 minutes, sans commission"],
     ["Périmètre", "IN : annuaire, fiche, demande, pilote Oise · OUT : paiement, livraison, B2B, applications"],
-    ["Objectif SMART", "40 artisans démarchés, 20 inscrits dont 15 vitrines complètes, 15 demandes acceptées (dont 8 de vrais clients), 8 tests sur 10 réussis en < 5 min, avant le 15/01/2027"],
+    ["Objectif SMART", "100 artisans de l'Oise prêts sur Providelly, 5 à 15 demandes acceptées, au moins 6 testeurs sur 10 qui envoient une demande, d'ici le 30/06/2028 (point d'étape à l'oral du 25/01/2027)"],
     ["Ressources", "6 apprentis (≈ 150 h), budget ≈ 885 € (plancher ≈ 315 €), hébergement gratuit, données publiques, appui CMA"],
     ["Risques", "Artisans peu réactifs, tests difficiles à organiser, RGPD"],
     ["Indicateurs", "Onglet Statistiques du site : inscrits, vitrines complètes, demandes, demandes acceptées ; questionnaire de satisfaction"],

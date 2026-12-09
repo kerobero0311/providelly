@@ -39,7 +39,7 @@ Hashtags communs : `#artisan #artisanat #mangerlocal #circuitcourt #oise #beauva
 
 **Post 6 — `post-6-equipe.png`**
 > 👋 On se présente ! Nous sommes 6 étudiants en FISA 4 Alimentation & Santé à UniLaSalle Beauvais. Notre projet :
-> aider chacun à trouver un artisan de bouche fiable près de chez lui. Pilote dans l'Oise jusqu'en juin 2027. Suivez l'aventure !
+> aider chacun à trouver un artisan de bouche fiable près de chez lui. Pilote dans l'Oise jusqu'en juin 2028. Suivez l'aventure !
 
 **Post 5 — `post-5-artisans.png`**
 > Boulangers, bouchers, traiteurs, fromagers de l'Oise : votre fiche existe déjà sur Providelly, grâce au registre officiel
