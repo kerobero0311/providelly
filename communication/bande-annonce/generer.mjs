@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Génère la bande-annonce de Providelly à partir de bande-annonce.html (animations CSS figées image par image).
 //   node generer.mjs images   → images clés dans _images/ + contrôle automatique : aucun bloc ne doit en chevaucher un autre ni sortir du cadre
-//   node generer.mjs video    → ../videos/bande-annonce-44s-1920x1080.mp4 et ../videos/bande-annonce-44s-vertical-1080x1920.mp4
+//   node generer.mjs video    → ../videos/bande-annonce-1920x1080.mp4 et ../videos/bande-annonce-vertical-1080x1920.mp4
 // Encodage MP4 H.264 dans Chromium (WebCodecs + mp4-muxer du kit commun), sans ffmpeg. Pas de piste son.
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -16,8 +16,8 @@ const MUXER_JS = join(PROJECTS, "_commun", "outils", "kit-com", "vendor", "mp4-m
 const HTML = pathToFileURL(join(ICI, "bande-annonce.html")).href;
 const DUREE = 44, FPS = 25;
 const FORMATS = [
-  { nom: "bande-annonce-44s-1920x1080", W: 1920, H: 1080 },
-  { nom: "bande-annonce-44s-vertical-1080x1920", W: 1080, H: 1920 }
+  { nom: "bande-annonce-1920x1080", W: 1920, H: 1080 },
+  { nom: "bande-annonce-vertical-1080x1920", W: 1080, H: 1920 }
 ];
 
 async function ouvrir(b, W, H) {
@@ -33,7 +33,7 @@ const figer = (a, ms) => a.evaluate((ms) => document.getAnimations().forEach((x)
 function controle() {
   const sc = [...document.querySelectorAll(".scene")].find((x) => +getComputedStyle(x).opacity > 0.5);
   if (!sc) return ["aucune scène visible"];
-  const blocs = [...sc.querySelectorAll(".texte-col > *, .visuel > *, .colonne > *, .tableau > *, .centre > div > *, .pied, .liste > li, .etapes > li, .metiers")];
+  const blocs = [...sc.querySelectorAll(".texte-col > *, .visuel > *, .colonne > *, .tableau > *, .centre > div > *, .pied, .liste > li, .etapes > li, .douleurs > li, .metiers")];
   const r = blocs.map((e) => ({ e, b: e.getBoundingClientRect() })).filter((x) => x.b.width && x.b.height);
   const W = innerWidth, H = innerHeight, pb = [];
   const nom = (e) => (e.className || e.tagName).toString().slice(0, 28) + ":" + (e.textContent || "").trim().slice(0, 18);
@@ -54,7 +54,7 @@ async function images(b) {
   const dir = join(ICI, "_images"); mkdirSync(dir, { recursive: true });
   for (const f of FORMATS) {
     const a = await ouvrir(b, f.W, f.H);
-    for (const t of [3, 10.3, 16.2, 22.2, 28.2, 34.2, 39.3, 43.6]) {
+    for (const t of [3, 10.4, 16.4, 23.4, 30.4, 37.4, 43.6]) {
       await figer(a, t * 1000);
       const pb = await a.evaluate(controle);
       if (pb.length) { erreurs++; console.log(`✗ ${f.W}x${f.H} à ${t} s :`, pb.join(" | ")); }
