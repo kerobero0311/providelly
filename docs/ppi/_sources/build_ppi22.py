@@ -154,11 +154,11 @@ PPI22 = {
  "resume": ("Ce document organise la fin du projet Providelly, service web qui relie les particuliers aux artisans de bouche vérifiés de leur territoire, "
             "de la séance AFP de décembre 2026 à l'oral Uni4Challenge du 25 janvier 2027. Il répartit le travail en cinq lots avec leurs responsables (matrice RACI), "
             "planifie chaque tâche semaine par semaine dans un diagramme de Gantt, fixe six jalons dont une décision GO / NO GO, identifie le chemin critique et les marges, "
-            "puis chiffre le budget décaissé, avec ses options (nom de domaine, dépôt de marque)."),
+            "puis chiffre le budget décaissé (une cible et un plancher, poste par poste) et l'option du dépôt de marque."),
  "mots_cles": "macroplanning ; diagramme de Gantt ; jalons ; RACI ; chemin critique ; macrobudget ; Uni4Challenge.",
  "abstract": ("This document organises the end of the Providelly project, from the December 2026 progress review to the Uni4Challenge pitch on 25 January 2027. "
               "It splits the work into five work packages with owners (RACI), schedules every task week by week in a Gantt chart, sets six milestones including a GO / NO GO "
-              "decision, identifies the critical path and the slack, and estimates the cash budget with its options (domain name, trademark filing)."),
+              "decision, identifies the critical path and the slack, and estimates the cash budget (target and floor, item by item) and the trademark filing option."),
  "keywords": "macro-planning ; Gantt chart ; milestones ; RACI ; critical path ; budget ; Uni4Challenge.",
  "blocs": [
   ("h1", "Introduction"),

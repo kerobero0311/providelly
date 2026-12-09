@@ -69,6 +69,8 @@ def main(src, dst):
     doc = zin.read("word/document.xml").decode("utf-8")
     # Nouveau nom du projet (07/12/2026) : seul changement apporté au texte du groupe.
     doc = doc.replace("Terroir Direct", "Providelly")
+    # Page de garde : un nom ne passe jamais seul à la ligne (espaces insécables dans les noms des membres).
+    for m in charte.MEMBRES: doc = doc.replace(m, m.replace(" ", "\u00a0"))
     # Budget revu le 08/12/2026 (le domaine seul ne suffit pas) ; « Combien ? » réécrit.
     # Le texte du groupe est découpé en plusieurs morceaux (runs) : on remplace le paragraphe « Combien ? » entier.
     doc, n = re.subn(r"<w:t>Au moins 10</w:t>.*?<w:t>nviron 150 heures d'équipe.</w:t>",
