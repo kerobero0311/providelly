@@ -19,31 +19,30 @@ CASE = "☐ oui &nbsp; ☐ non &nbsp; ☐ autre :"
 
 DECISIONS = [
  ("D1", "<b>Chef de projet</b> : approuve les livrables, anime le point hebdomadaire, tranche en cas d'égalité", "Candidats volontaires, vote à main levée", "Désigner aujourd'hui, sans attendre : c'est la colonne « Approuve » du RACI, vide depuis le 04/12"),
- ("D2", "<b>Référent Moodle</b> (dépôts, nommage PPI[x]-[Livrable]-[Noms])", "Un membre", "Illian AOUICH (déjà responsable du dossier, tâche 1.4 du WBS)"),
- ("D3", "<b>Trésorier</b> : tient la colonne « Dépensé » du PPI22, garde les tickets", "Un membre", "Le chef de projet ou Lilian COUSIN (indicateurs)"),
- ("D4", "<b>Budget</b> du pilote", "Cible ≈ 885 € / plancher ≈ 315 € / autre montant", "Valider la cible ; engager seulement le plancher tant que le financement n'est pas obtenu"),
- ("D5", "<b>Apport de chacun</b>", "50 € par personne (= 300 €, couvre le plancher) / autre", "50 € par personne, versés au trésorier avant le 18/12"),
- ("D6", "<b>Demande de financement</b> du complément (≈ 585 €)", "Pôle Entrepreneuriat, BDE, CMA de l'Oise", "Lettre envoyée avant le 18/12 (Illian rédige, chef de projet signe)"),
+ ("D3", "<b>Trésorier</b> : tient la colonne « Dépensé » du PPI22 (dépenses simulées)", "Un membre", "Le chef de projet ou Lilian COUSIN (indicateurs)"),
+ ("D4", "<b>Budget</b> du pilote", "Cible ≈ 885 € / plancher ≈ 315 € / autre montant", "Valider la cible. Budget SIMULÉ : on le chiffre et on le suit comme si, sans dépenser réellement"),
+ ("D6", "<b>Financeurs à solliciter</b> (dossiers montés comme si on les déposait)", "CCI de l'Oise, Chambre d'agriculture de l'Oise, CMA Hauts-de-France (Oise), Pôle Entrepreneuriat UniLaSalle", "Les 4 ; Sabrina et Wissam préparent les demandes avant le 18/12"),
  ("D7", "<b>Objectif SMART renforcé</b> au 15/01/2027", "40 démarchés · 20 inscrits · 15 vitrines · 15 demandes acceptées (dont 8 de vrais clients) · 8 tests sur 10 en moins de 5 min · satisfaction ≥ 4/5 ; repli : 10 / 8 / 6", "Valider (déjà reporté dans PPI15, PPI22 et le dossier)"),
- ("D8", "<b>Critère du GO / NO GO</b> (18/12)", "60 % des personnes interrogées confirment le problème / autre seuil", "Garder 60 % ; sinon on ajuste la cible (traiteurs, événementiel)"),
- ("D9", "<b>Acheter providelly.fr</b> (≈ 10 €)", "Maintenant / plus tard", "Maintenant : sans domaine, ni affiches, ni QR codes, ni posts (Antoine, cette semaine)"),
+ ("D9", "<b>Acheter providelly.fr</b> (≈ 10 €)", "Maintenant / plus tard", "Simulé comme le reste du budget (≈ 10 €) ; on garde l'adresse actuelle du site pour la démo"),
  ("D10", "<b>Prix de la formule Pro</b>", "Pas de prix public pendant le pilote / 19 € HT par mois / autre", "Pas de prix public : tout est gratuit jusqu'à l'oral, le prix vient après l'étude de marché"),
  ("D11", "<b>Dépôt de la marque</b> à l'INPI (190 à 230 €)", "Maintenant / après l'oral / jamais", "Après l'oral ; enveloppe e-Soleau (15 €) dès maintenant"),
  ("D12", "<b>Secteurs de démarchage</b> par binôme", "Voir § 3", "Valider la carte des secteurs proposée"),
  ("D13", "<b>Rituel</b> : jour et heure du point hebdomadaire (15 min, visio)", "Ex. dimanche 20 h / lundi 12 h 30", "À choisir aujourd'hui, même créneau jusqu'au 25/01"),
 ]
 
+DECISIONS = [(f"D{i}",) + d[1:] for i, d in enumerate(DECISIONS, 1)]
+
 ROLES = [
- ("Sabrina EL MAZIANI", "L1 Entretiens (avec Wissam)", "Guides et 5 + 5 entretiens ; peut porter l'animation des votes", "ENTJ : décision, organisation", "B1"),
- ("Wissam KHALDI", "L1 Entretiens (avec Sabrina)", "Prise de notes, synthèse H1-H2 pour le GO / NO GO", "INFJ : écoute, empathie", "B1"),
- ("Lilian COUSIN", "L3 Artisans pilotes, tests, indicateurs", "Liste des 40 artisans, planning des tournées, mesure SMART du 15/01", "INTP : analyse, rigueur", "B2"),
+ ("Sabrina EL MAZIANI", "L1 Marché et financement (avec Wissam)", "Demandes de financement (CCI, Chambre d'agriculture, CMA) ; quelques entretiens pour le pitch", "ENTJ : décision, organisation", "B1"),
+ ("Wissam KHALDI", "L1 Marché et financement (avec Sabrina)", "Demandes de financement ; synthèse GO (acquis) pour le dossier", "INFJ : écoute, empathie", "B1"),
+ ("Lilian COUSIN", "L3 Artisans pilotes, tests, indicateurs", "Rend tous les livrables Moodle ; liste des 40 artisans, planning des tournées, mesure SMART du 15/01", "INTP : analyse, rigueur", "B2"),
  ("Loïc GOUSSANOU", "L5 Pitch, oral et communication", "Script de visite, supports imprimés, réseaux, trame du pitch", "ISFP : sens visuel, créativité", "B2"),
- ("Illian AOUICH", "L4 Dossier Uni4Challenge", "Référent Moodle (proposé), lettre de financement, déclaration d'usage de l'IA", "INTP : structure, rédaction", "B3"),
- ("Antoine VIEILLOT", "L2 Produit (site)", "Comptes techniques, domaine, ouverture des espaces artisans, statistiques", "ISFJ : fiabilité, suivi", "B3"),
+ ("Illian AOUICH", "L4 Dossier Uni4Challenge", "Plan du dossier, déclaration d'usage de l'IA, budget et financement dans le dossier", "INTP : structure, rédaction", "B3"),
+ ("Antoine VIEILLOT", "L2 Produit (site)", "Comptes techniques, démo du site, ouverture des espaces artisans, statistiques", "ISFJ : fiabilité, suivi", "B3"),
 ]
 
 BINOMES = [
- ("B1", "Sabrina + Wissam", "Beauvais et Pays de Bray", "Entretiens particuliers et artisans en S50-S51, puis démarchage"),
+ ("B1", "Sabrina + Wissam", "Beauvais et Pays de Bray", "Demandes de financement en S50-S51, puis démarchage"),
  ("B2", "Lilian + Loïc", "Compiègne, Noyon", "Démarchage + photos des vitrines, supports QR"),
  ("B3", "Illian + Antoine", "Creil, Senlis, Clermont", "Démarchage + ouverture de l'espace artisan sur place"),
 ]
@@ -51,21 +50,20 @@ BINOMES = [
 # (tâche, responsable, échéance, livrable / preuve)
 TACHES = [
  ("Créer et partager le tableau de suivi (ce fichier Excel), y noter les votes", "Chef de projet", "09/12", "Suivi-Equipe-Providelly.xlsx à jour"),
- ("Poser le mot de passe admin, acheter providelly.fr, brancher le DNS", "Antoine VIEILLOT", "13/12", "Site joignable sur providelly.fr"),
+ ("Poser le mot de passe admin, préparer la démo sur l'adresse actuelle du site", "Antoine VIEILLOT", "13/12", "Démo qui marche de bout en bout"),
  ("Connexion Google et Microsoft, emails (Resend)", "Antoine VIEILLOT", "14/12", "Un artisan test peut se connecter"),
  ("Fiche mémo « ouvrir l'espace d'un artisan en 5 minutes » pour les binômes", "Antoine VIEILLOT", "14/12", "1 page dans 09_12_2026"),
- ("Finaliser les guides d'entretien (particuliers, artisans)", "Sabrina EL MAZIANI, Wissam KHALDI", "11/12", "2 guides dans 09_12_2026"),
- ("Mener 5 entretiens de particuliers et 5 d'artisans", "Sabrina EL MAZIANI, Wissam KHALDI", "17/12", "Tableau n°15 du dossier rempli"),
- ("Synthèse H1-H2 et proposition GO / NO GO", "Wissam KHALDI", "18/12", "1 page + décision notée"),
+ ("Repérer les aides et appels à projets : CCI de l'Oise, Chambre d'agriculture de l'Oise, CMA Hauts-de-France", "Sabrina EL MAZIANI", "14/12", "Liste : aide, montant, conditions, date limite"),
+ ("Rédiger la lettre de demande type et l'adapter à chaque financeur (non envoyée, comme si)", "Wissam KHALDI", "18/12", "4 lettres dans 09_12_2026"),
+ ("Rédiger la page « GO acquis » pour le dossier (problème confirmé, cible retenue)", "Wissam KHALDI", "18/12", "1 page"),
  ("Liste des 40 artisans cibles (métier, adresse, téléphone, secteur, binôme)", "Lilian COUSIN", "11/12", "Onglet « Artisans » de ce fichier"),
  ("Planning des tournées (2 par binôme : S51 puis S01-S02)", "Lilian COUSIN", "14/12", "Dates et itinéraires"),
  ("Questionnaire de satisfaction des artisans (5 questions)", "Lilian COUSIN", "18/12", "Formulaire en ligne"),
  ("Script de visite et d'appel (2 minutes) + réponses aux objections", "Loïc GOUSSANOU", "14/12", "1 page dans 09_12_2026"),
- ("Préparer les impressions (cartes, affiches QR, autocollants) ; commander après le domaine", "Loïc GOUSSANOU", "18/12", "Devis de l'imprimeur"),
- ("Lettre de demande de financement (Pôle Entrepreneuriat, BDE, CMA)", "Illian AOUICH", "14/12", "Lettre envoyée"),
- ("Déposer sur Moodle les livrables de la semaine 50 (selon les consignes)", "Illian AOUICH", "11/12", "Accusés de dépôt"),
+ ("Préparer les impressions (cartes, affiches QR) et demander un devis (commande simulée)", "Loïc GOUSSANOU", "18/12", "Devis de l'imprimeur"),
+ ("Déposer sur Moodle tous les livrables (selon les consignes)", "Lilian COUSIN", "à chaque échéance", "Accusés de dépôt"),
  ("Plan du dossier Uni4Challenge", "Illian AOUICH", "18/12", "Plan validé par le chef de projet"),
- ("Verser 50 € au trésorier (si D5 votée)", "Tous", "18/12", "Colonne « Dépensé » à jour"),
+ ("Tenir la colonne « Dépensé » avec des dépenses simulées (montants réalistes, sources des prix)", "Trésorier", "chaque semaine", "PPI22 à jour"),
  ("Analyse individuelle MBTI / fonctionnement d'équipe", "Tous", "15/01", "Dépôt individuel"),
 ]
 
@@ -81,8 +79,8 @@ REGLES = [
  "<b>Point hebdomadaire de 15 minutes</b> (visio) : chacun répond à trois questions, fait / à faire / bloqué. Le chef de projet note les décisions dans l'onglet « Décisions ».",
  "<b>Un seul endroit pour les fichiers</b> : le dossier OneDrive du groupe, un sous-dossier par séance ; nommage PPI[x]-[Livrable]-[Noms] ; les anciennes versions vont dans Archives, on ne supprime rien.",
  "<b>On ne modifie pas le fichier d'un autre sans le prévenir</b> (Word ouvert = fichier verrouillé pour les autres).",
- "<b>Toute dépense</b> est notée avec son ticket dans la colonne « Dépensé » du PPI22 ; au-delà du plancher, accord du chef de projet.",
- "<b>Rien n'est diffusé</b> (affiches, QR codes, posts, vidéo) tant que providelly.fr ne répond pas.",
+ "<b>Budget simulé</b> : aucune dépense réelle ; chaque dépense « comme si » est notée dans la colonne « Dépensé » du PPI22 avec la source de son prix.",
+ "<b>Livrables Moodle</b> : tous rendus par Lilian COUSIN ; envoyez-lui vos fichiers la veille de l'échéance.",
  "<b>Vote</b> : majorité simple des présents ; en cas d'égalité, le chef de projet tranche ; le résultat est noté le jour même.",
 ]
 
@@ -108,7 +106,7 @@ def page():
          "<h1>Providelly — feuille de route de l'équipe</h1>",
          "<p class='sous'>Séance du mercredi 09/12/2026, après-midi · Groupe 3, FISA 4 Alimentation &amp; Santé · document de travail, à compléter en séance</p>",
          "<div class='objectif'><b>But de la séance :</b> repartir avec <b>un chef de projet</b>, <b>des décisions votées</b>, <b>un rôle par personne</b> et "
-         "<b>la liste des tâches jusqu'au GO / NO GO du 18/12</b>. Tout est noté dans le tableau de suivi (Suivi-Equipe-Providelly.xlsx).</div>",
+         "<b>la liste des tâches jusqu'au 18/12</b>. Tout est noté dans le tableau de suivi (Suivi-Equipe-Providelly.xlsx).</div>",
          "<h2>1. Ordre du jour (1 h 30)</h2>",
          tab(["Durée", "Sujet", "Résultat attendu"], [
              ("10 min", "Où on en est (§ 2)", "Tout le monde a la même image du projet"),
@@ -124,14 +122,14 @@ def page():
              "<li>Budget revu (≈ 885 €, plancher ≈ 315 €) et objectif SMART renforcé</li>"
              "<li>Kit de communication (affiches, visuels, vidéos)</li></ul>",
              "<ul><li class='ko'>Aucun chef de projet désigné</li>"
-             "<li class='ko'>Aucun entretien mené : le GO / NO GO du 18/12 en dépend</li>"
+             "<li class='ok'>GO considéré comme acquis (décision du groupe)</li>"
              "<li class='ko'>Aucun artisan pilote recruté</li>"
-             "<li class='ko'>providelly.fr pas acheté : impression et diffusion bloquées</li>"
+             "<li>Budget simulé : aucune dépense réelle</li>"
              "<li class='ko'>Connexion des comptes et emails pas encore activés</li>"
-             "<li class='ko'>Financement du budget pas demandé</li></ul>")], [50, 50]),
+             "<li class='ko'>Financeurs pas encore identifiés en détail</li></ul>")], [50, 50]),
          tab(["Quand", "Ce qui se passe"], [
              ("S50 · 07 – 11/12", "École (PPI17-24) : macroplanning, PESTEL, concours ; <b>lancer entretiens et liste d'artisans</b>"),
-             ("S51 · 14 – 18/12", "Entreprise : entretiens à distance ou le samedi, 1re tournée ; <b>18/12 GO / NO GO (J2)</b>"),
+             ("S51 · 14 – 18/12", "Entreprise : financements, 1re tournée ; <b>18/12 : GO (J2), considéré comme acquis</b>"),
              ("21/12 – 01/01", "Fêtes : marge, aucune tâche critique"),
              ("S01 – S02 · 04 – 15/01", "Entreprise : 2e tournée, tests ; <b>11/01 pilote ouvert (J3)</b>, <b>15/01 mesure SMART (J4)</b>, analyse MBTI individuelle"),
              ("S03 · 18 – 22/01", "École : quiz 2, pitch training, <b>22/01 dépôt du dossier (J5)</b>"),
@@ -141,14 +139,14 @@ def page():
          "<p>Les lots L1 à L5 du PPI22 restent la base : chaque lot a <b>un</b> responsable. Le profil MBTI (tableau du groupe du 09/12) sert seulement d'indice pour placer chacun là où il est le plus à l'aise.</p>",
          tab(["Membre", "Lot dont il est responsable", "Missions jusqu'au 18/12", "Point fort à utiliser (MBTI, indicatif)", "Binôme"],
              [(f"<b>{E(n)}</b>", E(l), E(m), E(p), b) for n, l, m, p, b in ROLES], [18, 22, 33, 18, 9]),
-         "<p><b>Rôles transverses à voter</b> (§ 4) : chef de projet (D1), référent Moodle (D2), trésorier (D3).</p>",
+         "<p><b>Rôles transverses</b> : chef de projet et trésorier à voter (§ 4) ; <b>Lilian COUSIN rend tous les livrables Moodle</b>.</p>",
          tab(["Binôme", "Membres", "Secteur proposé (Oise)", "Mission"], [(b, E(m), E(s), E(x)) for b, m, s, x in BINOMES], [10, 22, 28, 40]),
          "<p class='note'>Les secteurs couvrent l'Oise en 6 tournées d'environ 150 km (hypothèse du budget). Covoiturage dès que possible.</p>",
          "<h2>4. Décisions à voter aujourd'hui</h2>",
          "<p>Règle : majorité simple des présents ; en cas d'égalité, le chef de projet tranche. <b>Commencer par D1.</b></p>",
          tab(["N°", "Décision", "Options", "Proposition", "Résultat du vote"],
              [(n, d, E(o), E(p), CASE) for n, d, o, p in DECISIONS], [5, 27, 23, 27, 18]),
-         "<h2>5. Tâches jusqu'au GO / NO GO (18/12)</h2>",
+         "<h2>5. Tâches jusqu'au 18/12</h2>",
          tab(["Tâche", "Responsable", "Pour le", "Preuve que c'est fait"], [(E(t), E(r), d, E(p)) for t, r, d, p in TACHES], [44, 22, 9, 25]),
          "<p><b>Ensuite</b> :</p><ul>" + "".join(f"<li>{x}</li>" for x in PLUS_TARD) + "</ul>",
          "<h2>6. Règles de fonctionnement</h2><ul>" + "".join(f"<li>{x}</li>" for x in REGLES) + "</ul>",
