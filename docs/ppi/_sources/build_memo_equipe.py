@@ -35,34 +35,33 @@ Le site existe déjà. <b>Notre travail maintenant : prouver qu'il sert vraiment
 <div class='go'>
 <p>C'est <b>un moment de décision</b> prévu le <b>vendredi 18/12</b>. On se pose une seule question :
 <b>« Est-ce que le problème qu'on veut résoudre existe vraiment ? »</b></p>
-<p>Pour y répondre, on fait d'abord <b>10 entretiens</b> (avant le 17/12) :</p>
-<ul><li><b>5 particuliers</b> : « Racontez votre dernière commande spéciale chez un artisan (gâteau, traiteur…). Qu'est-ce qui a été compliqué ? »</li>
-<li><b>5 artisans de l'Oise</b> : « Voulez-vous plus de clients du coin ? Les demandes que vous recevez sont-elles claires ? »</li></ul>
-<p>Puis on compte :</p>
-<ul><li><span class='ok'>GO</span> = au moins <b>3 personnes sur 5</b> confirment le problème, chez les particuliers <b>et</b> chez les artisans (60 %).
-→ on continue comme prévu : démarchage des artisans, tests, oral.</li>
-<li><span class='ko'>NO GO</span> = moins de 3 sur 5 d'un côté. → <b>on n'abandonne pas</b> : on <b>change de cible</b> (par exemple les traiteurs et
-l'événementiel, où les demandes sont plus compliquées) et on décale le planning d'une semaine grâce aux vacances.</li></ul>
-<p><b>Pourquoi c'est important :</b> ça évite de passer un mois à démarcher des artisans pour un besoin qui n'existe pas. Et le jury
-apprécie un projet qui <b>vérifie</b> ses hypothèses au lieu de les supposer.</p>
-<p class='note'>Conseil pour les entretiens : demander ce que la personne <b>a fait</b>, jamais « est-ce que vous utiliseriez notre site ? » (tout le monde répond oui par politesse).</p>
+<p><b>Normalement</b>, on y répond avec des entretiens (particuliers et artisans) puis on compte :</p>
+<ul><li><span class='ok'>GO</span> (= « on y va ») : au moins 3 personnes sur 5 confirment le problème → on continue comme prévu : démarchage, tests, oral.</li>
+<li><span class='ko'>NO GO</span> (= « on n'y va pas comme ça ») : moins de 3 sur 5 → <b>on n'abandonne pas</b>, on <b>change de cible</b>
+(par exemple traiteurs et événementiel) et on décale le planning d'une semaine.</li></ul>
+<p><b>Chez nous : le GO est considéré comme acquis</b> (décision du groupe du 09/12). Dans le dossier et à l'oral, on le présente comme une
+étape franchie : « problème confirmé, on poursuit sur les artisans de bouche de l'Oise ». Les entretiens deviennent facultatifs :
+2 ou 3 suffisent pour avoir des citations dans le pitch.</p>
+<p class='note'>Pourquoi le jury aime cette étape : elle montre qu'un projet vérifie ses hypothèses avant d'investir du temps et de l'argent.</p>
 </div>
 
 <h2>2. Les autres mots à connaître</h2>
 <table class='lex'>
 <tr><td>Jalon</td><td>Une date-repère où quelque chose doit être fini. On en a 6 (J1 à J6, voir le calendrier).</td></tr>
 <tr><td>Objectif SMART</td><td>Un objectif <b>chiffré</b>, avec une date, qu'on peut vérifier. Le nôtre est au § 4.</td></tr>
-<tr><td>Lot (L1 à L5)</td><td>Un bloc de travail avec <b>un</b> responsable : L1 entretiens, L2 site, L3 artisans et tests, L4 dossier, L5 pitch et communication.</td></tr>
+<tr><td>Lot (L1 à L5)</td><td>Un bloc de travail avec <b>un</b> responsable : L1 marché et financement, L2 site, L3 artisans et tests, L4 dossier, L5 pitch et communication.</td></tr>
 <tr><td>Démarchage</td><td>Aller voir (ou appeler) les artisans pour qu'ils s'inscrivent et remplissent leur vitrine sur le site.</td></tr>
 <tr><td>Vitrine</td><td>La page de l'artisan sur Providelly : horaires, produits, prix, offres. C'est lui qui la remplit (on l'aide sur place).</td></tr>
-<tr><td>Budget cible / plancher</td><td><b>Cible ≈ 885 €</b> = ce qu'on aimerait avoir (essence, impressions, abonnements…). <b>Plancher ≈ 315 €</b> = le minimum pour faire le pilote. On ne dépense que le plancher tant que le financement n'est pas obtenu.</td></tr>
+<tr><td>Budget simulé</td><td>On chiffre le projet <b>comme si</b> on le faisait vraiment (cible ≈ 885 €, minimum ≈ 315 € : essence, impressions, abonnements…), mais <b>personne ne dépense d'argent réel</b>. Le trésorier note les dépenses « comme si » avec la source de chaque prix.</td></tr>
+<tr><td>Financeurs</td><td>Les organismes à qui on demanderait de l'argent : <b>CCI de l'Oise</b> (commerce), <b>Chambre d'agriculture de l'Oise</b>, <b>CMA Hauts-de-France</b> (artisans), Pôle Entrepreneuriat UniLaSalle. On prépare les demandes comme si on les envoyait.</td></tr>
+<tr><td>Livrables Moodle</td><td>Tous rendus par <b>Lilian</b> : envoyez-lui vos fichiers la veille de l'échéance.</td></tr>
 <tr><td>Chef de projet</td><td>Celui qui valide les livrables, anime le point de la semaine et tranche en cas d'égalité. <b>À voter aujourd'hui.</b></td></tr>
 </table>
 
 <h2>3. Le calendrier en 6 étapes</h2>
 <table><thead><tr><th>Quand</th><th>Jalon</th><th>Ce qui doit être fait</th></tr></thead><tbody>
 <tr><td>04/12 → <b>aujourd'hui</b></td><td>J1</td><td>Projet recentré, <b>chef de projet désigné</b> (encore à faire)</td></tr>
-<tr><td><b>18/12</b></td><td>J2</td><td><b>GO / NO GO</b> après les 10 entretiens</td></tr>
+<tr><td><b>18/12</b></td><td>J2</td><td><b>GO</b> : considéré comme acquis ✔</td></tr>
 <tr><td>21/12 → 01/01</td><td>—</td><td>Vacances : rien d'obligatoire, sert de marge si on a pris du retard</td></tr>
 <tr><td><b>11/01</b></td><td>J3</td><td>20 artisans inscrits, dont 15 avec une vitrine complète</td></tr>
 <tr><td><b>15/01</b></td><td>J4</td><td>Fin des tests : on mesure les résultats (§ 4)</td></tr>
@@ -84,29 +83,29 @@ apprécie un projet qui <b>vérifie</b> ses hypothèses au lieu de les supposer.
 <p><b>Aujourd'hui, en séance</b></p>
 {cases([
  ("Voter le <b>chef de projet</b>", "Tout le groupe", "09/12"),
- ("Voter le <b>référent Moodle</b> et le <b>trésorier</b>", "Tout le groupe", "09/12"),
- ("Voter budget, apport de 50 € chacun, achat de providelly.fr (détail dans la feuille de route)", "Tout le groupe", "09/12"),
+ ("Voter le <b>trésorier</b> (Lilian rend déjà les livrables Moodle)", "Tout le groupe", "09/12"),
+ ("Valider le budget simulé et la liste des financeurs (détail dans la feuille de route)", "Tout le groupe", "09/12"),
  ("Valider qui fait quoi (rôles et binômes) et le jour du point de 15 min chaque semaine", "Tout le groupe", "09/12"),
  ("Noter les votes dans le tableau Suivi-Equipe-Providelly.xlsx", "Chef de projet", "09/12"),
 ])}
-<p><b>D'ici le GO / NO GO (18/12)</b></p>
+<p><b>D'ici le 18/12</b></p>
 {cases([
- ("Écrire les 2 guides d'entretien (particuliers, artisans)", "Sabrina, Wissam", "11/12"),
- ("Faire les 10 entretiens (5 particuliers, 5 artisans)", "Sabrina, Wissam", "17/12"),
- ("Résumer les entretiens et proposer GO ou NO GO", "Wissam", "18/12"),
+ ("Repérer les aides : CCI de l'Oise, Chambre d'agriculture de l'Oise, CMA Hauts-de-France (montant, conditions, date limite)", "Sabrina", "14/12"),
+ ("Rédiger les lettres de demande de financement, une par financeur (non envoyées)", "Wissam", "18/12"),
+ ("Rédiger la page « GO acquis » pour le dossier", "Wissam", "18/12"),
+ ("(Facultatif) 2 ou 3 entretiens pour avoir des citations dans le pitch", "Sabrina, Wissam", "18/12"),
  ("Lister les 40 artisans à démarcher (onglet Artisans du tableau)", "Lilian", "11/12"),
  ("Planifier les tournées de démarchage par binôme", "Lilian", "14/12"),
  ("Écrire le questionnaire de satisfaction des artisans", "Lilian", "18/12"),
  ("Écrire le script de visite (2 min) et les réponses aux objections", "Loïc", "14/12"),
- ("Préparer les impressions (cartes, affiches QR) — commander une fois le site sur providelly.fr", "Loïc", "18/12"),
- ("Envoyer la lettre de demande de financement (Pôle Entrepreneuriat, BDE, CMA)", "Illian", "14/12"),
- ("Déposer les livrables de la semaine sur Moodle", "Illian", "11/12"),
+ ("Préparer les impressions (cartes, affiches QR) — demander un devis (commande simulée)", "Loïc", "18/12"),
+ ("Rendre tous les livrables sur Moodle", "Lilian", "à chaque échéance"),
  ("Faire le plan du dossier Uni4Challenge", "Illian", "18/12"),
- ("Acheter providelly.fr et mettre le site dessus", "Antoine", "13/12"),
+ ("Préparer la démo du site de bout en bout (adresse actuelle)", "Antoine", "13/12"),
  ("Activer la connexion des comptes et les emails", "Antoine", "14/12"),
  ("Écrire la fiche « ouvrir l'espace d'un artisan en 5 min » pour les binômes", "Antoine", "14/12"),
- ("Verser 50 € au trésorier (si voté)", "Tout le monde", "18/12"),
- ("<b>Réunion GO / NO GO</b> : décider et noter la décision", "Tout le groupe", "18/12"),
+ ("Tenir le suivi des dépenses simulées dans le PPI22", "Trésorier", "chaque semaine"),
+ ("Point d'étape : tout ce qui précède est fait ?", "Tout le groupe", "18/12"),
 ])}
 <p><b>En janvier</b></p>
 {cases([
