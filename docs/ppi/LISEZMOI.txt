@@ -69,5 +69,5 @@ PPI18 WBS ET PPI20 MACROPLANNING / MACROBUDGET : VERSIONS DE RÉFÉRENCE
   PDF exporté depuis Excel. build_ppi22.py et build_macroplanning_v2.py produisent d'anciennes versions.
 - Dossier de pilotage (§ 13) : RACI par lots du WBS et jalons repris du PPI20 (_sources\contenu.py).
 - PPI17-AMDEC : grille de l'équipe (drive de Wissam), plus récente que l'ancienne version générée.
-- Anciennes versions : _archives\ (2026-12-11-obsoletes, lilian-archives, wissam-anciennes-versions).
-  Le drive de Wissam ne garde que la dernière version de chaque PPI.
+- Anciennes versions : _archives\ (2026-12-11-obsoletes, lilian-archives, lilian-anciennes-versions, wissam-anciennes-versions).
+  Les drives de Wissam et de Lilian ne gardent que la dernière version de chaque PPI.
