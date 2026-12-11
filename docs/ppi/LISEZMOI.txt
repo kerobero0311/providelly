@@ -59,3 +59,15 @@ en services et en soutien numérique (France Num 2026, CMAR PACA 2024, Alim'conf
 particuliers, PESTEL, décisions produit, et en annexe les guides d'entretien artisans / particuliers
 (hypothèses H1, H2, avant le GO / NO GO). Générateur : _sourcesuild_ppi23.py.
 Le dossier de pilotage (tableau n°13) est à jour de l'état du produit au 05/12/2026.
+
+PPI18 WBS ET PPI20 MACROPLANNING / MACROBUDGET : VERSIONS DE RÉFÉRENCE
+--------------------------------------------------------------------
+- PPI18-WBS-...-VIEILLOT.pptx : dernière version de l'équipe (drive de Wissam) ; PDF exporté depuis PowerPoint.
+  Ne plus régénérer avec _sources\build_ppi18_wbs.py (ancienne version).
+- PPI20-Macroplanning-Macrobudget-...-VIEILLOT.xlsx (ex-PPI22) : jalon GO / NO GO retiré ; codes WBS,
+  responsables R1 à R7 (OBS du PPI18), lot Pilotage (dossier, oral, mesure du SMART), tous les jalons en losange.
+  PDF exporté depuis Excel. build_ppi22.py et build_macroplanning_v2.py produisent d'anciennes versions.
+- Dossier de pilotage (§ 13) : RACI par lots du WBS et jalons repris du PPI20 (_sources\contenu.py).
+- PPI17-AMDEC : grille de l'équipe (drive de Wissam), plus récente que l'ancienne version générée.
+- Anciennes versions : _archives\ (2026-12-11-obsoletes, lilian-archives, wissam-anciennes-versions).
+  Le drive de Wissam ne garde que la dernière version de chaque PPI.
