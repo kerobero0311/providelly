@@ -3,7 +3,7 @@
   "use strict";
   const KEY = "td_chat_thread";
   const $ = (s) => document.querySelector(s);
-  let timer = null, open = false;
+  let timer = null, open = false, rendu = null;
 
   function thread() {
     let t = localStorage.getItem(KEY);
@@ -21,9 +21,11 @@
   }
   function render(items) {
     const box = $("#chatMsgs"); if (!box) return;
-    box.innerHTML = items.length
+    const html = items.length
       ? items.map((m) => `<div class="cm cm--${m.expediteur === "admin" ? "admin" : "me"}">${esc(m.texte)}</div>`).join("")
       : `<p class="chat-empty">Posez votre question — nous vous répondons rapidement.</p>`;
+    if (html === rendu) return; // rien de neuf : ne pas faire relire tout le fil au lecteur d'écran (relève toutes les 8 s)
+    rendu = html; box.innerHTML = html;
     box.scrollTop = box.scrollHeight;
   }
   function toggle() {
@@ -32,8 +34,9 @@
     $("#chatBtn").classList.toggle("is-open", open);
     $("#chatBtn").setAttribute("aria-expanded", String(open));
     if (open) { load(); timer = setInterval(load, 8000); $("#chatInput").focus(); }
-    else { clearInterval(timer); }
+    else { clearInterval(timer); $("#chatBtn").focus(); }
   }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && open && $("#chatPanel").contains(document.activeElement)) toggle(); });
   async function send(e) {
     e.preventDefault();
     const inp = $("#chatInput"), texte = inp.value.trim();

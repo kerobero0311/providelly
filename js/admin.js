@@ -26,6 +26,7 @@
       $("#loginView").hidden = true;
       $("#dashView").hidden = false;
       $("#logout").hidden = false;
+      $("#tableWrap").focus();
     } catch (e) {
       sessionStorage.removeItem(KEY);
       $("#loginErr").textContent = e.message === "401" ? "Jeton incorrect." : "Connexion impossible.";
@@ -60,7 +61,9 @@
        <div class="kpi-box"><b>${chatUnread}</b><span>messages non lus</span></div>
        <div class="kpi-box"><b>${cache.comptes.filter((x) => x.statut === "en_attente").length}</b><span>espaces artisan à vérifier</span></div>
        <div class="kpi-box"><b>${nbUtilisateurs}</b><span>comptes créés</span></div>`;
+    const perdu = $("#tableWrap").contains(document.activeElement) || document.activeElement === document.body;
     renderTable();
+    if (perdu) $("#tableWrap").focus(); // le bouton utilisé vient d'être redessiné : garder sa place au clavier
   }
 
   const ST = { nouvelle: ["nouvelle", "Nouvelle"], acceptee: ["traitee", "Acceptée"], refusee: ["refusee", "Déclinée"], traitee: ["traitee", "Clôturée"], annulee: ["refusee", "Annulée (client)"] };
@@ -98,7 +101,7 @@
   }
   function renderChats(wrap, threads) {
     if (!threads.length) { wrap.innerHTML = `<p class="muted">Aucun message pour l'instant.</p>`; return; }
-    let html = "<table class='data'><thead><tr><th>Fil</th><th>Email</th><th>Dernier message</th><th>Non lus</th><th>Màj</th><th></th></tr></thead><tbody>";
+    let html = "<table class='data'><thead><tr><th>Fil</th><th>Email</th><th>Dernier message</th><th>Non lus</th><th>Màj</th><th>Actions</th></tr></thead><tbody>";
     threads.forEach((t) => {
       html += `<tr><td class="muted">${esc(String(t.thread).slice(0, 8))}…</td><td>${esc(t.email) || "—"}</td><td>${esc(String(t.dernier_texte || "").slice(0, 60))}</td><td>${Number(t.non_lus) > 0 ? `<span class="st st--nouvelle">${t.non_lus}</span>` : "0"}</td><td class="muted">${esc(t.dernier)}</td><td><button class="act" onclick="ADMIN.openThread('${esc(t.thread)}')">Ouvrir</button></td></tr>`;
     });
@@ -109,10 +112,10 @@
     const d = await api("/api/admin/chat?thread=" + encodeURIComponent(thread));
     const msgs = (d && d.items) || [];
     const tv = $("#threadView"); if (!tv) return;
-    tv.innerHTML = `<div class="thread"><h3>Conversation — fil ${esc(String(thread).slice(0, 8))}…</h3>
-      <div class="thread-msgs">${msgs.map((m) => `<div class="cm cm--${m.expediteur === "admin" ? "me" : "admin"}">${esc(m.texte)}</div>`).join("") || '<p class="muted">—</p>'}</div>
-      <form onsubmit="return ADMIN.replyChat(event,'${esc(thread)}')"><input id="replyInput" placeholder="Votre réponse…" autocomplete="off" required><button class="btn btn--sm" type="submit">Répondre</button></form></div>`;
-    tv.scrollIntoView({ block: "nearest" });
+    tv.innerHTML = `<div class="thread"><h2>Conversation — fil ${esc(String(thread).slice(0, 8))}…</h2>
+      <div class="thread-msgs" role="log" aria-label="Messages du fil" tabindex="0">${msgs.map((m) => `<div class="cm cm--${m.expediteur === "admin" ? "me" : "admin"}">${esc(m.texte)}</div>`).join("") || '<p class="muted">—</p>'}</div>
+      <form onsubmit="return ADMIN.replyChat(event,'${esc(thread)}')"><input id="replyInput" aria-label="Votre réponse" placeholder="Votre réponse…" autocomplete="off" required><button class="btn btn--sm" type="submit">Répondre</button></form></div>`;
+    tv.scrollIntoView({ block: "nearest" }); $("#replyInput").focus();
   }
   async function replyChat(e, thread) {
     e.preventDefault();
@@ -210,30 +213,38 @@
         ${box(S.vues_30j, "visites de fiches (30 j, " + S.fiches_vues_30j + " fiches)")}${box(S.vitrines + (S.vitrines_masquees ? " (" + S.vitrines_masquees + " masquées)" : ""), "vitrines publiées")}
         ${box(S.pro_actifs, "abonnements Pro en cours")}${box(S.favoris, "favoris enregistrés")}
       </div>
-      <h3 style="margin:18px 0 8px">Demandes par jour (30 j)</h3>
-      <div role="img" aria-label="Demandes par jour sur 30 jours" style="display:flex;align-items:flex-end;gap:3px;height:120px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px">${barres}</div>
-      <h3 style="margin:18px 0 8px">Fiches les plus visitées (30 j)</h3>
+      <h2 style="margin:18px 0 8px;font-size:19px">Demandes par jour (30 j)</h2>
+      <div role="img" aria-label="Demandes par jour sur 30 jours : ${jours.reduce((n, j) => n + (pj[j] || 0), 0)} au total, ${Math.max(0, ...jours.map((j) => pj[j] || 0))} au plus en un jour" style="display:flex;align-items:flex-end;gap:3px;height:120px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px">${barres}</div>
+      <h2 style="margin:18px 0 8px;font-size:19px">Fiches les plus visitées (30 j)</h2>
       ${(S.top_fiches || []).length ? `<table class="data"><thead><tr><th>Établissement</th><th>Ville</th><th>Visites</th></tr></thead><tbody>${S.top_fiches.map((r) => `<tr><td><a href="/etablissement/${esc(r.siren)}" target="_blank" rel="noopener">${esc(r.nom || r.siren)}</a></td><td>${esc(r.ville || "")}</td><td>${r.n}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">Aucune visite enregistrée pour l'instant.</p>`}`;
   }
 
   // Fil de messages d'une demande : l'équipe lit et peut écrire (au client ; l'artisan le voit dans son espace)
   async function messages(id) {
+    const avant = document.activeElement;
+    const fermer = () => { box.remove(); if (document.contains(avant)) avant.focus(); };
     let box = document.getElementById("filAdmin");
     if (!box) { box = document.createElement("div"); box.id = "filAdmin"; box.className = "fil-admin"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Messages de la demande"); document.body.appendChild(box); }
+    box.onkeydown = (e) => { if (e.key === "Escape") fermer(); };
     const afficher = (d) => {
       const A = { client: "Client", artisan: "Artisan", equipe: "Équipe" };
-      box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b>Messages — demande #${id}</b><button class="act" type="button" data-fermer>✕</button></div>
-        <div style="max-height:300px;overflow:auto;margin:10px 0">${(d.items || []).map((m) => `<p style="margin:6px 0;padding:8px 10px;border-radius:10px;background:${m.auteur === "equipe" ? "#e3f0e5" : "#f1ece2"}"><b>${A[m.auteur] || m.auteur}</b> · <span class="muted">${esc(m.cree_le)}</span><br>${esc(m.texte)}</p>`).join("") || '<p class="muted">Aucun message.</p>'}</div>
+      box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b>Messages — demande #${id}</b><button class="act" type="button" data-fermer aria-label="Fermer les messages">✕</button></div>
+        <div role="log" aria-label="Messages" tabindex="0" style="max-height:300px;overflow:auto;margin:10px 0">${(d.items || []).map((m) => `<p style="margin:6px 0;padding:8px 10px;border-radius:10px;background:${m.auteur === "equipe" ? "#e3f0e5" : "#f1ece2"}"><b>${A[m.auteur] || m.auteur}</b> · <span class="muted">${esc(m.cree_le)}</span><br>${esc(m.texte)}</p>`).join("") || '<p class="muted">Aucun message.</p>'}</div>
         <form><textarea maxlength="1000" required style="width:100%;min-height:70px" aria-label="Message de l'équipe"></textarea><button class="act" type="submit">Envoyer au client (au nom de l'équipe)</button></form>`;
-      box.querySelector("[data-fermer]").onclick = () => box.remove();
+      box.querySelector("[data-fermer]").onclick = fermer;
       box.querySelector("form").onsubmit = async (e) => { e.preventDefault(); const t = e.target.querySelector("textarea").value.trim(); if (!t) return; afficher(await post("/api/admin/messages", { id, texte: t })); };
+      box.querySelector("textarea").focus();
     };
     afficher(await api("/api/admin/messages?id=" + id));
   }
 
   function tab(name) {
     current = name;
-    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-active", t.dataset.tab === name));
+    document.querySelectorAll(".tab").forEach((t) => {
+      const on = t.dataset.tab === name;
+      t.classList.toggle("is-active", on); t.setAttribute("aria-pressed", String(on));
+      if (on) $("#tableWrap").setAttribute("aria-label", t.textContent);
+    });
     renderTable();
   }
 

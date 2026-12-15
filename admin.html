@@ -6,7 +6,7 @@
 <title>Providelly — Administration</title>
 <meta name="robots" content="noindex, nofollow">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/styles.css?v=2026121501">
 <style>
   .admin{max-width:1120px;margin:0 auto;padding:32px 24px 72px}
   .admin h1{font-family:'Fraunces',serif;color:var(--green-d);font-size:30px}
@@ -19,7 +19,7 @@
   .kpi-box span{color:var(--muted);font-size:14px}
   .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
   .st--actif{background:#e7f3ea;color:var(--green)}
-  .st--en_attente{background:#fff4e6;color:#a9652b}
+  .st--en_attente{background:#fff4e6;color:#8a4b12}
   .st--refuse,.st--suspendu{background:#f6e3e2;color:#9c3b36}
   .lien-copie{display:block;margin-top:6px;font-size:12px;word-break:break-all;background:var(--soft);padding:6px 8px;border-radius:8px}
   .regles{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:12px;font-size:14px}
@@ -29,9 +29,9 @@
   table.data th{background:var(--green);color:#fff;text-align:left;padding:10px 12px;font-size:13px}
   table.data td{border-top:1px solid var(--line);padding:10px 12px;font-size:13.5px;vertical-align:top}
   .muted{color:var(--muted)}
-  .err{color:#a9652b;margin-top:10px;font-size:14px}
+  .err{color:#8a4b12;margin-top:10px;font-size:14px}
   .st{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
-  .st--nouvelle{background:#fff4e6;color:#a9652b}
+  .st--nouvelle{background:#fff4e6;color:#8a4b12}
   .st--traitee{background:#e7f3ea;color:var(--green)}
   .st--refusee{background:#f6e3e2;color:#9c3b36}
   .act{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;font:600 12px 'Inter',sans-serif;cursor:pointer;margin-right:6px}
@@ -39,7 +39,7 @@
   .act--del:hover{border-color:#c0504d;color:#c0504d}
   .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
   .thread{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
-  .thread h3{color:var(--green);margin-bottom:10px}
+  .thread h2{font-size:19px;color:var(--green);margin-bottom:10px}
   .thread-msgs{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto;margin-bottom:12px;padding:12px;background:var(--cream);border-radius:10px}
   .thread form{display:flex;gap:8px}
   .thread input{flex:1;border:1px solid var(--line);border-radius:999px;padding:9px 14px;font:500 14px 'Inter',sans-serif}
@@ -48,47 +48,49 @@
   .cm--admin{align-self:flex-start;background:#fff;border:1px solid var(--line)}
   .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
   .logout{border:0;background:transparent;color:var(--muted);text-decoration:underline;cursor:pointer;font:600 14px 'Inter',sans-serif}
+  #tableWrap{overflow-x:auto}
+  .tab,.thread input,.login input{border-color:#8c8676}
 </style>
 </head>
 <body>
-<div class="admin">
+<main class="admin">
   <div class="topbar">
     <div>
-      <h1>◗ Providelly — Administration</h1>
+      <h1><span aria-hidden="true">◗</span> Providelly — Administration</h1>
       <p class="admin__sub">Demandes, inscriptions, fiches, comptes, abonnements et vitrines des artisans — indicateurs de l'objectif SMART (au 15/01/2027).</p>
     </div>
     <button class="logout" id="logout" hidden onclick="ADMIN.logout()">Se déconnecter</button>
   </div>
 
-  <div id="loginView" class="login">
+  <form id="loginView" class="login" onsubmit="ADMIN.login();return false;">
     <div class="field"><label for="token">Jeton d'administration</label>
       <input id="token" type="password" placeholder="Collez votre jeton" autocomplete="off"></div>
-    <button class="btn btn--block" onclick="ADMIN.login()">Se connecter</button>
-    <p class="err" id="loginErr"></p>
-  </div>
+    <button class="btn btn--block" type="submit">Se connecter</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
 
   <div id="dashView" hidden>
     <div class="kpis" id="kpis"></div>
     <div class="bar">
-      <div class="tabs">
-        <button class="tab is-active" data-tab="demandes" onclick="ADMIN.tab('demandes')">Demandes de RDV</button>
-        <button class="tab" data-tab="inscriptions" onclick="ADMIN.tab('inscriptions')">Inscriptions</button>
-        <button class="tab" data-tab="modifications" onclick="ADMIN.tab('modifications')">Modifications</button>
-        <button class="tab" data-tab="messagerie" onclick="ADMIN.tab('messagerie')">Messagerie</button>
-        <button class="tab" data-tab="comptes" onclick="ADMIN.tab('comptes')">Comptes</button>
-        <button class="tab" data-tab="abonnements" onclick="ADMIN.tab('abonnements')">Abonnements</button>
-        <button class="tab" data-tab="vitrines" onclick="ADMIN.tab('vitrines')">Vitrines</button>
-        <button class="tab" data-tab="stats" onclick="ADMIN.tab('stats')">Statistiques</button>
+      <div class="tabs" role="group" aria-label="Rubriques">
+        <button class="tab is-active" aria-pressed="true" data-tab="demandes" onclick="ADMIN.tab('demandes')">Demandes de RDV</button>
+        <button class="tab" aria-pressed="false" data-tab="inscriptions" onclick="ADMIN.tab('inscriptions')">Inscriptions</button>
+        <button class="tab" aria-pressed="false" data-tab="modifications" onclick="ADMIN.tab('modifications')">Modifications</button>
+        <button class="tab" aria-pressed="false" data-tab="messagerie" onclick="ADMIN.tab('messagerie')">Messagerie</button>
+        <button class="tab" aria-pressed="false" data-tab="comptes" onclick="ADMIN.tab('comptes')">Comptes</button>
+        <button class="tab" aria-pressed="false" data-tab="abonnements" onclick="ADMIN.tab('abonnements')">Abonnements</button>
+        <button class="tab" aria-pressed="false" data-tab="vitrines" onclick="ADMIN.tab('vitrines')">Vitrines</button>
+        <button class="tab" aria-pressed="false" data-tab="stats" onclick="ADMIN.tab('stats')">Statistiques</button>
       </div>
       <div>
-        <button class="act" onclick="ADMIN.refresh()">↻ Rafraîchir</button>
-        <button class="act" onclick="ADMIN.exportCsv()">⬇ Exporter CSV</button>
+        <button class="act" onclick="ADMIN.refresh()"><span aria-hidden="true">↻</span> Rafraîchir</button>
+        <button class="act" onclick="ADMIN.exportCsv()"><span aria-hidden="true">⬇</span> Exporter CSV</button>
         <button class="act act--del" onclick="ADMIN.purge()" title="Supprimer les demandes et messages de plus de 12 mois">RGPD : purger &gt; 12 mois</button>
       </div>
     </div>
-    <div id="tableWrap"></div>
+    <div id="tableWrap" role="region" aria-label="Demandes de RDV" tabindex="0"></div>
   </div>
-</div>
-<script src="js/admin.js?v=2026120901"></script>
+</main>
+<script src="js/admin.js?v=2026121501"></script>
 </body>
 </html>

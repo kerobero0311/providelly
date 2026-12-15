@@ -20,3 +20,6 @@ migrations
 NUIT_*.md
 redirection
 _archives
+.serena
+.claude
+verification-*.md

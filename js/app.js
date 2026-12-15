@@ -404,10 +404,11 @@
     const c = $("#" + containerId);
     vocab.forEach((v) => {
       const b = document.createElement("button");
-      b.type = "button"; b.className = "fchip"; b.textContent = v; b.dataset.value = v;
+      b.type = "button"; b.className = "fchip"; b.setAttribute("aria-pressed", "false"); b.textContent = v; b.dataset.value = v;
       b.addEventListener("click", () => {
         if (set.has(v)) { set.delete(v); b.classList.remove("is-on"); }
         else { set.add(v); b.classList.add("is-on"); }
+        b.setAttribute("aria-pressed", String(set.has(v)));
         rerender();
       });
       c.appendChild(b);
@@ -444,12 +445,15 @@
 
   // --- Carte (Leaflet) ---
   let map = null, markersLayer = null;
+  function creerCarte(id, centre, zoom) {
+    const m = L.map(id, { scrollWheelZoom: false, zoomControl: false }).setView(centre, zoom);
+    L.control.zoom({ zoomInTitle: "Zoomer", zoomOutTitle: "Dézoomer" }).addTo(m);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap", maxZoom: 18 }).addTo(m);
+    return m;
+  }
   function initMap() {
     if (typeof L === "undefined" || !document.getElementById("map")) return; // CDN indispo → pas de carte
-    map = L.map("map", { scrollWheelZoom: false }).setView([46.6, 2.3], 5);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "© OpenStreetMap", maxZoom: 18
-    }).addTo(map);
+    map = creerCarte("map", [46.6, 2.3], 5);
     markersLayer = L.layerGroup().addTo(map);
   }
   function popupHTML(a) {
@@ -469,7 +473,8 @@
       const c = (a.lat && a.lon) ? [a.lat, a.lon] : CITY_COORDS[a.ville]; if (!c) return;
       const k = (seen[a.ville] = (seen[a.ville] || 0) + 1);
       const off = (a.lat && a.lon) ? 0 : ((k - 1) % 8) * 0.02;
-      L.marker([c[0] + off, c[1] + off]).bindPopup(popupHTML(a)).addTo(markersLayer);
+      // Hors tabulation et sans nom : jusqu'à 300 repères, la liste sous la carte donne les mêmes fiches au clavier.
+      L.marker([c[0] + off, c[1] + off], { keyboard: false, alt: "" }).bindPopup(popupHTML(a)).addTo(markersLayer);
     });
     const pts = []; markersLayer.eachLayer((m) => pts.push(m.getLatLng()));
     if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 13 });
@@ -496,9 +501,9 @@
     const line2L = a.real ? `${a.bio ? "🌱 Bio · " : ""}SIREN vérifié${a.effEtiq ? " · " + a.effEtiq : ""}` : `Score Terroir <b>${a.score}/100</b>`;
     const line2R = a.real ? `Dépt ${a.departement}` : a.services.slice(0, 2).join(" · ");
     return `<article class="a-card">
-      <div class="a-card__photo" data-photo="${esc(a.siren || "")}" role="button" tabindex="0" onclick="TD.goArtisan(${a.id})">${vignetteCarte(a)}</div>
+      <div class="a-card__photo" data-photo="${esc(a.siren || "")}" onclick="TD.goArtisan(${a.id})">${vignetteCarte(a)}</div>
       <div class="a-card__top">
-        <div><div class="a-card__name">${esc(a.nom)} ${petit}</div><div class="a-card__job">${esc(a.metier)} · ${esc(a.ville)}${a.region ? " (" + esc(a.region) + ")" : ""}</div></div>
+        <div><h3 class="a-card__name">${esc(a.nom)} ${petit}</h3><div class="a-card__job">${esc(a.metier)} · ${esc(a.ville)}${a.region ? " (" + esc(a.region) + ")" : ""}</div></div>
         ${badge}
       </div>
       ${a.real && a.specialite === a.metier + (a.ville ? " · " + a.ville : "") ? "" : `<p class="a-card__spec">${esc(a.specialite)}</p>`}
@@ -515,8 +520,8 @@
         <span class="a-card__svc">${esc(line2R)}</span>
       </div>`}
       <div class="a-card__actions">
-        <button class="btn" onclick="TD.openRdv(${a.id})">📅 Rendez-vous</button>
-        <button class="btn btn--ghost" onclick="TD.goArtisan(${a.id})">Profil</button>
+        <button class="btn" aria-label="Rendez-vous avec ${esc(a.nom)}" onclick="TD.openRdv(${a.id})">📅 Rendez-vous</button>
+        <button class="btn btn--ghost" data-profil="${a.id}" aria-label="Profil de ${esc(a.nom)}" onclick="TD.goArtisan(${a.id})">Profil</button>
       </div>
     </article>`;
   }
@@ -555,10 +560,10 @@
   });
   $("#f-reset").addEventListener("click", () => {
     state.q = ""; state.metier = ""; state.region = ""; state.dep = ""; state.occasion = ""; state.sort = "pertinence";
-    const pb = $("#f-pilote"); if (pb) pb.classList.remove("is-active");
+    const pb = $("#f-pilote"); if (pb) { pb.classList.remove("is-active"); pb.setAttribute("aria-pressed", "false"); }
     state.regimes.clear(); state.services.clear();
     $("#f-search").value = ""; $("#f-metier").value = ""; $("#f-region").value = ""; $("#f-occasion").value = ""; $("#f-sort").value = "pertinence";
-    document.querySelectorAll(".fchip.is-on").forEach((c) => c.classList.remove("is-on"));
+    document.querySelectorAll(".fchip.is-on").forEach((c) => { c.classList.remove("is-on"); c.setAttribute("aria-pressed", "false"); });
     rerender();
   });
 
@@ -568,8 +573,10 @@
   function open(title, html) {
     if (!modal.classList.contains("is-open")) focusAvant = document.activeElement;
     mTitle.textContent = title; mBody.innerHTML = html; modal.classList.add("is-open"); modal.setAttribute("aria-hidden", "false");
-    const f = mBody.querySelector("input, select, textarea, button"); if (f) setTimeout(() => f.focus(), 30);
+    const f = mBody.querySelector("input, select, textarea") || mTitle; setTimeout(() => f.focus(), 30); // sans champ : le titre, pour lire le texte depuis le début
   }
+  // Remplace le formulaire par son résultat et y place le focus (sinon il est perdu et rien n'est annoncé).
+  function resultat(html) { mBody.innerHTML = html; const m = mBody.querySelector(".modal__ok"); m.tabIndex = -1; m.focus(); }
   function closeModal() {
     if (!modal.classList.contains("is-open")) return;
     modal.classList.remove("is-open"); modal.setAttribute("aria-hidden", "true");
@@ -592,7 +599,7 @@
 
   const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
   const dateFr = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : (iso || "—"); };
-  const CONSENT = `<label class="consent"><input type="checkbox" name="consent" required> J'accepte que ces informations soient utilisées pour traiter ma demande et transmises à l'établissement concerné. <a href="#confidentialite" onclick="TD.openPrivacy();return false;">En savoir plus</a></label>`;
+  const CONSENT = `<div class="consent"><input type="checkbox" id="consent" name="consent" required><span><label for="consent">J'accepte que ces informations soient utilisées pour traiter ma demande et transmises à l'établissement concerné.</label> <a href="#confidentialite" onclick="TD.openPrivacy();return false;">En savoir plus</a></span></div>`;
   const opts = (arr, empty) => (empty ? `<option value="">${empty}</option>` : "") + arr.map((v) => `<option>${esc(v)}</option>`).join("");
 
   // Composer une commande à partir des produits de la vitrine (aucun paiement : le total est indicatif).
@@ -640,8 +647,8 @@
         ${panier(a)}
         <div class="field"><label for="rdv-besoin">Votre besoin</label><textarea id="rdv-besoin" name="besoin" rows="3" minlength="10" required placeholder="Ex. : entremets pour 12 personnes, sans gluten, à retirer samedi matin."></textarea></div>
         <div class="field-row">
-          <div class="field"><label for="rdv-email">Votre email</label><input id="rdv-email" name="email" type="email" placeholder="vous@exemple.fr" value="${esc((MOI && MOI.connecte && MOI.utilisateur.email) || "")}" required></div>
-          <div class="field"><label for="rdv-tel">Téléphone (facultatif)</label><input id="rdv-tel" name="tel" type="tel" placeholder="06 12 34 56 78"></div>
+          <div class="field"><label for="rdv-email">Votre email</label><input id="rdv-email" name="email" type="email" autocomplete="email" placeholder="vous@exemple.fr" value="${esc((MOI && MOI.connecte && MOI.utilisateur.email) || "")}" required></div>
+          <div class="field"><label for="rdv-tel">Téléphone (facultatif)</label><input id="rdv-tel" name="tel" type="tel" autocomplete="tel" placeholder="06 12 34 56 78"></div>
         </div>
         ${CONSENT}
         <button class="btn" type="submit">Envoyer la demande</button>
@@ -659,7 +666,7 @@
           <div class="field"><label for="ins-metier">Métier</label><select id="ins-metier" name="metier">${opts(metiers)}</select></div>
         </div>
         <div class="field"><label for="ins-agr">N° d'agrément sanitaire (si applicable)</label><input id="ins-agr" name="agrement" placeholder="FR 60 000 000 CE"></div>
-        <div class="field"><label for="ins-email">Email professionnel</label><input id="ins-email" name="email" type="email" required></div>
+        <div class="field"><label for="ins-email">Email professionnel</label><input id="ins-email" name="email" type="email" autocomplete="email" required></div>
         ${CONSENT}
         <button class="btn" type="submit">Demander mon référencement</button>
       </form>`);
@@ -789,7 +796,7 @@
   function pilote() {
     const b = $("#f-pilote");
     state.dep = state.dep ? "" : "60";
-    if (b) b.classList.toggle("is-active", !!state.dep);
+    if (b) { b.classList.toggle("is-active", !!state.dep); b.setAttribute("aria-pressed", String(!!state.dep)); }
     rerender();
   }
 
@@ -811,16 +818,16 @@
       const res = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
       const out = await res.json().catch(() => ({}));
       if (res.ok && out.ok) {
-        mBody.innerHTML = kind === "rdv"
+        resultat(kind === "rdv"
           ? `<div class="modal__ok">✓ Demande envoyée.<br>Votre code de suivi : <b class="code">${esc(out.code)}</b><br><span style="font-weight:400">Notez-le : il permet de connaître la réponse de l'artisan.</span></div>
              <button class="btn" onclick="TD.openSuivi('${esc(out.code)}')">Suivre ma demande</button> <button class="btn btn--ghost" onclick="TD.closeModal()">Fermer</button>`
           : `<div class="modal__ok">✓ Demande enregistrée (n°${esc(out.id)}).<br>Nous vérifions votre établissement au répertoire SIRENE puis revenons vers vous.</div>
-             <button class="btn" onclick="TD.closeModal()">Fermer</button>`;
+             <button class="btn" onclick="TD.closeModal()">Fermer</button>`);
       } else {
         throw new Error(out.error || "Erreur");
       }
     } catch (err) {
-      if (btn) { btn.disabled = false; btn.textContent = "Réessayer"; }
+      if (btn) { btn.disabled = false; btn.textContent = "Réessayer"; btn.focus(); }
       let w = form.querySelector(".form-err"); if (!w) { w = document.createElement("p"); w.className = "form-err"; w.setAttribute("role", "alert"); form.appendChild(w); }
       w.textContent = "⚠ Envoi impossible : " + String(err.message || err);
     }
@@ -849,7 +856,7 @@
         </div>
         <div class="field"><label for="ed-desc">Présentation</label><textarea id="ed-desc" name="description" rows="2" maxlength="600"></textarea></div>
         <div class="field"><label for="ed-photo">Photo — adresse (URL) d'une image de votre site</label><input id="ed-photo" name="photo" type="url" placeholder="https://votre-site.fr/photo.jpg"></div>
-        <div class="field"><label for="ed-contact">Votre email (pour vous recontacter)</label><input id="ed-contact" name="contact_email" type="email" required placeholder="vous@etablissement.fr"></div>
+        <div class="field"><label for="ed-contact">Votre email (pour vous recontacter)</label><input id="ed-contact" name="contact_email" type="email" autocomplete="email" required placeholder="vous@etablissement.fr"></div>
         ${CONSENT}
         <button class="btn" type="submit">Envoyer pour validation</button>
       </form>`);
@@ -863,14 +870,14 @@
     const email = form.querySelector("[name=contact_email]").value.trim();
     const consent = form.querySelector("[name=consent]").checked;
     let w = form.querySelector(".form-err");
-    const fail = (msg) => { if (!w) { w = document.createElement("p"); w.className = "form-err"; w.setAttribute("role", "alert"); form.appendChild(w); } w.textContent = "⚠ " + msg; if (btn) { btn.disabled = false; btn.textContent = "Envoyer pour validation"; } };
+    const fail = (msg) => { if (!w) { w = document.createElement("p"); w.className = "form-err"; w.setAttribute("role", "alert"); form.appendChild(w); } w.textContent = "⚠ " + msg; if (btn) { btn.disabled = false; btn.textContent = "Envoyer pour validation"; btn.focus(); } };
     if (!Object.keys(champs).length) { fail("Renseignez au moins une information à publier."); return false; }
     if (btn) { btn.disabled = true; btn.textContent = "Envoi…"; }
     try {
       const res = await fetch("/api/modification", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ artisan_id: id, artisan_nom: a ? a.nom : "", email, consent, champs }) });
       const out = await res.json().catch(() => ({}));
       if (res.ok && out.ok) {
-        mBody.innerHTML = `<div class="modal__ok">✓ Informations envoyées (n°${esc(out.id)}).<br>Elles seront publiées après vérification par un administrateur.</div><button class="btn" onclick="TD.closeModal()">Fermer</button>`;
+        resultat(`<div class="modal__ok">✓ Informations envoyées (n°${esc(out.id)}).<br>Elles seront publiées après vérification par un administrateur.</div><button class="btn" onclick="TD.closeModal()">Fermer</button>`);
       } else throw new Error(out.error || "Erreur");
     } catch (err) { fail("Envoi impossible : " + String(err.message || err)); }
     return false;
@@ -883,7 +890,7 @@
     state.q = $("#q-ville").value || "";
     $("#f-metier").value = state.metier; $("#f-search").value = state.q;
     rerender();
-    document.querySelector("#annuaire").scrollIntoView({ behavior: "smooth" });
+    document.querySelector("#annuaire").scrollIntoView();
     return false;
   }
 
@@ -894,7 +901,7 @@
     const fm = $("#f-metier"); if (fm) fm.value = m;
     const fs = $("#f-search"); if (fs) fs.value = "";
     rerender();
-    document.querySelector("#annuaire").scrollIntoView({ behavior: "smooth" });
+    document.querySelector("#annuaire").scrollIntoView();
   }
 
   // --- Page profil dédiée (routage par hash) ---
@@ -902,11 +909,11 @@
   let miniMap = null;
   function near() {
     const btn = document.querySelector("#f-near");
-    if (state.near) { state.near = ""; btn.classList.remove("is-active"); btn.textContent = "📍 Autour de moi"; syncSort(); rerender(); return; }
+    if (state.near) { state.near = ""; btn.classList.remove("is-active"); btn.setAttribute("aria-pressed", "false"); btn.textContent = "📍 Autour de moi"; syncSort(); rerender(); return; }
     if (!navigator.geolocation) { alert("Géolocalisation non disponible sur cet appareil."); return; }
     btn.textContent = "📍 Localisation…";
     navigator.geolocation.getCurrentPosition(
-      (pos) => { state.near = pos.coords.latitude.toFixed(5) + "," + pos.coords.longitude.toFixed(5); btn.classList.add("is-active"); btn.textContent = "📍 Autour de moi ✓"; syncSort(); rerender(); },
+      (pos) => { state.near = pos.coords.latitude.toFixed(5) + "," + pos.coords.longitude.toFixed(5); btn.classList.add("is-active"); btn.setAttribute("aria-pressed", "true"); btn.textContent = "📍 Autour de moi ✓"; syncSort(); rerender(); },
       () => { btn.textContent = "📍 Autour de moi"; syncSort(); alert("Localisation refusée ou indisponible."); }
     );
   }
@@ -957,7 +964,7 @@
       <div class="ap-cover${photoDe(a) ? "" : " ap-cover--vide"}" data-photo="${esc(a.siren || "")}">${couvertureFiche(a)}</div>
       <div class="ap-head">
         <div>
-          <h1 class="ap-title">${esc(a.nom)}</h1>
+          <h1 class="ap-title" tabindex="-1">${esc(a.nom)}</h1>
           <div class="ap-job">${a.real ? "Activité déclarée : " : ""}${esc(a.metier)}${a.ville ? " · " + esc(a.ville) : ""}${a.region ? " (" + esc(a.region) + ")" : ""}</div>
           <p class="ap-spec">${esc(a.specialite)}</p>
           <div class="ap-rate">${rateLine}</div>
@@ -968,7 +975,7 @@
       ${a.real && a.siren ? '<div id="vitrineFiche"></div>' : ""}
       <div class="ap-grid">
         <div class="ap-panel">
-          <h3>${a.real ? "Informations vérifiées" : "Passeport de Confiance"}</h3>
+          <h2>${a.real ? "Informations vérifiées" : "Passeport de Confiance"}</h2>
           <ul class="ap-rows">${passRows}</ul>
           <h3 style="margin-top:18px">Labels</h3><div class="ap-tags">${tags(a.labels)}</div>
           ${(a.qualite || []).length ? `<h3 style="margin-top:18px">Signes de qualité <small class="muted">(déclarés, vérifiés par l'équipe)</small></h3><div class="ap-tags">${tags(a.qualite)}</div>` : ""}
@@ -979,7 +986,7 @@
         </div>
         <div class="ap-side">
           <div class="ap-panel">
-            <h3>Contact &amp; infos</h3>
+            <h2>Contact &amp; infos</h2>
             <ul class="ap-rows">
               <li><span>Adresse</span><b>${a.adresse ? esc(a.adresse) : todo}</b></li>
               <li><span>Téléphone</span><b>${telB}</b></li>
@@ -996,15 +1003,15 @@
             <p class="ap-editline">Vous gérez cet établissement&nbsp;? <a class="linklike" href="/connexion.html?pour=artisan">Ouvrez votre espace artisan</a> (vitrine, devis, statistiques) ou <button class="linklike" onclick="TD.openEdit(${a.id})">✏️ complétez la fiche sans compte</button> — publiée après vérification</p>
             ${a.real && a.siren ? `<p class="ap-editline"><a class="linklike" href="/etablissement/${esc(a.siren)}">Page de l'établissement (à partager) ↗</a></p>` : ""}
           </div>
-          ${a.real ? `<div class="ap-panel" id="hygiene" aria-live="polite"><h3>Contrôle sanitaire officiel</h3><p class="muted">Recherche des résultats Alim'confiance…</p></div>` : ""}
+          ${a.real ? `<div class="ap-panel" id="hygiene" aria-live="polite"><h2>Contrôle sanitaire officiel</h2><p class="muted">Recherche des résultats Alim'confiance…</p></div>` : ""}
           <div class="ap-panel">
-            <h3>Où le trouver</h3>
-            <div id="miniMap"></div>
+            <h2>Où le trouver</h2>
+            <div id="miniMap" role="region" aria-label="Carte : emplacement de l'établissement"></div>
           </div>
         </div>
       </div>
       <div class="ap-panel ap-avis">
-        <h3>Avis clients</h3>
+        <h2>Avis clients</h2>
         ${a.real
           ? '<p class="modal__note">Providelly ne publie pas d\'avis pour l\'instant : la confiance repose sur les données officielles (SIRENE, Agence Bio). <a href="#verification" onclick="TD.openVerification();return false;">Ce que nous vérifions</a>.</p>'
           : (reviewsHTML ? reviewsHTML + '<p class="modal__note">Avis fictifs de démonstration, non contrôlés.</p>' : '<p class="modal__note">Pas encore d\'avis.</p>')}
@@ -1017,9 +1024,8 @@
     if (miniMap) { miniMap.remove(); miniMap = null; }
     const c = (a.lat && a.lon) ? [a.lat, a.lon] : CITY_COORDS[a.ville];
     if (typeof L !== "undefined" && c) {
-      miniMap = L.map("miniMap", { scrollWheelZoom: false, zoomControl: true }).setView(c, 12);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap", maxZoom: 18 }).addTo(miniMap);
-      L.marker(c).addTo(miniMap).bindPopup(esc(a.nom));
+      miniMap = creerCarte("miniMap", c, 12);
+      L.marker(c, { alt: "Emplacement de " + a.nom }).addTo(miniMap).bindPopup(esc(a.nom));
     }
   }
 
@@ -1076,7 +1082,7 @@
       const euro = (n) => n == null ? "" : Number(n).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
       const offres = (v.offres || []).slice(0, 3).map((o) => `<article class="vt-offre"><h3 style="font-size:16px">${esc(o.titre)}</h3>${o.description ? `<p>${esc(o.description)}</p>` : ""}${o.prix != null ? `<p class="vt-prix">${o.prix_barre != null ? `<s>${euro(o.prix_barre)}</s> ` : ""}<b>${euro(o.prix)}</b></p>` : ""}${o.jusquau ? `<p class="vt-fin">Jusqu'au ${esc(dateFr(o.jusquau))}</p>` : ""}</article>`).join("");
       const produits = (v.produits || []).slice(0, 6).map((p) => `<li><span>${esc(p.nom)}</span><b>${p.prix != null ? euro(p.prix) + (p.unite ? " / " + esc(p.unite) : "") : "sur demande"}</b></li>`).join("");
-      box.innerHTML = `<div class="ap-panel ap-vitrine" style="margin-bottom:18px"><h3>La vitrine de l'établissement <span class="badge badge--pro" style="font-size:11px">tenue par l'établissement</span></h3>
+      box.innerHTML = `<div class="ap-panel ap-vitrine" style="margin-bottom:18px"><h2>La vitrine de l'établissement <span class="badge badge--pro" style="font-size:11px">tenue par l'établissement</span></h2>
         ${v.fermeture ? `<p class="ferme" role="status">🚧 ${v.fermeture.en_cours ? "Fermé" : "Fermeture exceptionnelle"} du ${esc(dateFr(v.fermeture.du))} au ${esc(dateFr(v.fermeture.au))} inclus${v.fermeture.message ? " — " + esc(v.fermeture.message) : ""}</p>` : ""}
         ${v.accroche ? `<p style="font-size:17px;margin:6px 0">${esc(v.accroche)}</p>` : ""}
         ${ouv ? `<p class="ouvert${ouv.o ? " ouvert--oui" : ""}">${esc(ouv.t)}</p>` : ""}
@@ -1097,18 +1103,20 @@
       const d = await fetch("/api/hygiene?siren=" + encodeURIComponent(a.siren)).then((r) => r.json());
       if (!d.ok) throw new Error(d.error || "indisponible");
       if (!d.items.length) {
-        box.innerHTML = `<h3>Contrôle sanitaire officiel</h3><p>Aucun contrôle publié pour cette entreprise au cours des 12 derniers mois. C'est fréquent : les contrôles sont ciblés et leurs résultats ne restent en ligne qu'un an.</p>${src}`;
+        box.innerHTML = `<h2>Contrôle sanitaire officiel</h2><p>Aucun contrôle publié pour cette entreprise au cours des 12 derniers mois. C'est fréquent : les contrôles sont ciblés et leurs résultats ne restent en ligne qu'un an.</p>${src}`;
         return;
       }
       const fr = (iso) => iso ? iso.split("-").reverse().join("/") : "";
       const rows = d.items.map((x) => `<li><span>${esc(x.activite || x.etablissement)}${x.adresse ? `<br><small class="muted">${esc(x.adresse)}</small>` : ""}</span><b class="hyg hyg--${x.code || 0}">${esc(x.niveau || NIVEAUX[x.code] || "—")}<br><small>contrôle du ${esc(fr(x.date))}</small></b></li>`).join("");
       const agr = d.items.map((x) => x.agrement).filter(Boolean)[0];
-      box.innerHTML = `<h3>Contrôle sanitaire officiel</h3><ul class="ap-rows">${rows}${agr ? `<li><span>Agrément sanitaire (officiel)</span><b>${esc(agr)} ✓</b></li>` : ""}</ul>${src}`;
+      box.innerHTML = `<h2>Contrôle sanitaire officiel</h2><ul class="ap-rows">${rows}${agr ? `<li><span>Agrément sanitaire (officiel)</span><b>${esc(agr)} ✓</b></li>` : ""}</ul>${src}`;
     } catch (e) {
-      box.innerHTML = `<h3>Contrôle sanitaire officiel</h3><p class="muted">Résultats Alim'confiance momentanément indisponibles.</p>${src}`;
+      box.innerHTML = `<h2>Contrôle sanitaire officiel</h2><p class="muted">Résultats Alim'confiance momentanément indisponibles.</p>${src}`;
     }
   }
 
+  const TITRE = document.title;
+  let ficheOuverte = null; // identifiant de la fiche affichée
   async function route() {
     const h = location.hash;
     if (h.indexOf("#artisan/") === 0) {
@@ -1117,6 +1125,8 @@
       if (!a && serverMode) a = await fetchOne(id);
       if (a) {
         closeModal(); ensureEnriched(a); renderArtisanPage(a); page.hidden = false; document.body.classList.add("detail-open"); window.scrollTo(0, 0);
+        document.title = a.nom + " — Providelly";
+        if (ficheOuverte !== a.id) { ficheOuverte = a.id; page.querySelector("h1").focus({ preventScroll: true }); }
         // Liens directs (#artisan/<id>/rdv ou /devis, depuis la page d'établissement) et « commander à nouveau » (depuis le compte)
         let reprise = null; try { reprise = JSON.parse(sessionStorage.getItem("pv_reprise") || "null"); } catch (e) { reprise = null; }
         const suite = h.split("/")[2] || (reprise && reprise.siren === a.siren ? "rdv" : "");
@@ -1135,6 +1145,12 @@
     if (h === "#verification") openVerification();
     page.hidden = true; document.body.classList.remove("detail-open");
     if (miniMap) { miniMap.remove(); miniMap = null; }
+    document.title = TITRE;
+    if (ficheOuverte !== null && (h === "" || h === "#annuaire")) { // retour à la liste : reprendre là où on en était
+      const b = grid.querySelector(`[data-profil="${ficheOuverte}"]`);
+      if (b) b.focus(); else $("#annuaire").scrollIntoView();
+    }
+    ficheOuverte = null;
   }
   window.addEventListener("hashchange", route);
 
