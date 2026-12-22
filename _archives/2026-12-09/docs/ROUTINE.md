@@ -15,5 +15,5 @@ Agent de maintenance pour **Providelly** (annuaire d'artisans de l'alimentaire V
    - Ajoute le code du département traité à la fin de `docs/import-progress.txt`.
 2. **Une petite amélioration sûre** : corriger un petit bug, améliorer un libellé / l'accessibilité, ou un raffinement UI utile — **un seul** changement ciblé, pas de refonte.
 3. **Vérifier la syntaxe JS** : `node --check js/app.js`.
-4. **Publier** : `git add -A` ; `git commit` (message clair, termine par `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`) ; `git push origin main`. Puis tente `wrangler deploy` (si échec d'auth, note-le).
+4. **Publier** : `git add -A` ; `git commit` (message clair, en français) ; `git push origin main`. Puis tente `wrangler deploy` (si échec d'auth, note-le).
 5. **Rapport final court** : département importé + nombre d'entreprises, amélioration faite, et ce qui a échoué (ex. déploiement non authentifié).

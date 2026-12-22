@@ -5,7 +5,7 @@ Chaque session prend **le premier lot non coché**, le réalise, coche la case, 
 
 ## Règles
 
-- Tout se fait dans `C:\Users\kerob\Desktop\Claude\Projects\Providelly` (ex-`TerroirDirect`, renommé le 09/12), branche `main`. Pas de nouveau dossier ni worktree.
+- Tout se fait dans `Projects\Providelly` (ex-`TerroirDirect`, renommé le 09/12), branche `main`. Pas de nouveau dossier ni worktree.
 - Un lot = un changement ciblé, testé (`npm test` + `npm run check` doivent passer), commité.
 - **Publication** : voir la ligne « Publication autorisée » ci-dessous. Tant qu'elle vaut `non`, on commit en local seulement :
   ni `git push`, ni `wrangler deploy`, ni `wrangler d1 execute --remote`.

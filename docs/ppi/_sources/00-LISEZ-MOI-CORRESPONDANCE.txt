@@ -33,7 +33,7 @@ POUR LA SÉANCE AFP (PPI16, semaine 49 — jalon J1)
 
 Avant tout dépôt Moodle : nommage PPI[x]-[Livrable]-[Noms] ; ouvrir les .docx et mettre à jour la table
 des matières ; revérifier les chiffres « à recouper » ; compléter DECLARATION-USAGE-IA.txt.
-Source de travail : Claude\Projects\TerroirDirect\docs\ppi (générateurs dans _sources).
+Source de travail : Projects\TerroirDirect\docs\ppi (générateurs dans _sources).
 
 
 
