@@ -7,7 +7,7 @@
 
   function thread() {
     let t = localStorage.getItem(KEY);
-    if (!t) { t = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem(KEY, t); }
+    if (!t) { t = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10)); localStorage.setItem(KEY, t); } // imprévisible : le fil se lit avec ce seul identifiant
     return t;
   }
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));

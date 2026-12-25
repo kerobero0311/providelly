@@ -190,6 +190,7 @@ export default {
           return json({ ok: true, id: r.meta.last_row_id });
         }
         if (path === "/api/chat" && request.method === "GET") {
+          if (await rateLimited(env, request, "chatL", 30)) return tooMany(); // le fil se lit avec son seul identifiant
           const thread = clean(url.searchParams.get("thread") || "", 64);
           if (!/^[a-z0-9-]{6,64}$/.test(thread)) return json({ ok: false, error: "Thread invalide." }, 400);
           const r = await env.DB.prepare("SELECT expediteur, texte, cree_le FROM messages WHERE thread=? ORDER BY id LIMIT 200").bind(thread).all();
@@ -271,6 +272,7 @@ export default {
         if (path === "/api/places" && request.method === "GET") {
           // Avis & notes RÉELS via Google Places (nécessite le secret GOOGLE_API_KEY). Affichage en direct, sans stockage (CGU Google).
           if (!env.GOOGLE_API_KEY) return json({ ok: false, error: "Google Places non configuré (secret GOOGLE_API_KEY manquant)." }, 501);
+          if (await rateLimited(env, request, "places", 20)) return tooMany(); // chaque appel est facturé par Google
           const q = clean(url.searchParams.get("q") || "", 140);
           if (!q) return json({ ok: false, error: "Paramètre q requis." }, 400);
           try {

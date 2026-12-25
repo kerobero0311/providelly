@@ -12,3 +12,13 @@
 
 /sw.js
   Cache-Control: no-cache
+
+# Pages des espaces : jamais dans un cadre d'un autre site (clic détourné)
+/connexion*
+  X-Frame-Options: DENY
+
+/compte*
+  X-Frame-Options: DENY
+
+/artisan*
+  X-Frame-Options: DENY

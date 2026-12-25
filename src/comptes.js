@@ -110,9 +110,11 @@ async function oauthRetour(env, url, nom) {
   const F = FOURNISSEURS[nom], erreur = (c) => redirection("/connexion.html?erreur=" + c);
   const code = url.searchParams.get("code"), etat = url.searchParams.get("state");
   if (!code || !etat || etat.length > 64) return erreur("refus");
-  const e = await env.DB.prepare("SELECT * FROM oauth_etats WHERE etat=? AND fournisseur=? AND expire_le > datetime('now')").bind(etat, nom).first();
+  // Usage unique atomique (comme le lien de connexion) : l'état est consommé par la requête qui le vérifie.
+  const pris = await env.DB.prepare("UPDATE oauth_etats SET expire_le='2000-01-01 00:00:00' WHERE etat=? AND fournisseur=? AND expire_le > datetime('now')").bind(etat, nom).run();
+  if (!pris.meta.changes) return erreur("expire");
+  const e = await env.DB.prepare("SELECT * FROM oauth_etats WHERE etat=? AND fournisseur=?").bind(etat, nom).first();
   if (!e) return erreur("expire");
-  await env.DB.prepare("UPDATE oauth_etats SET expire_le='2000-01-01 00:00:00' WHERE etat=?").bind(etat).run(); // usage unique
   let tok;
   try {
     const r = await fetch(F.token, {
@@ -432,9 +434,10 @@ export async function routesComptes(request, env, url, ctx) {
     const b = await readJson(request); const jeton = clean(String((b && b.jeton) || ""), 100);
     if (jeton.length < 20) return json({ ok: false, error: "Lien invalide." }, 401);
     const h = await sha256(jeton);
-    const j = await env.DB.prepare("SELECT * FROM jetons_connexion WHERE hash=? AND utilise_le IS NULL AND expire_le > datetime('now')").bind(h).first();
-    if (!j) return json({ ok: false, error: "Lien expiré ou déjà utilisé." }, 401);
-    await env.DB.prepare("UPDATE jetons_connexion SET utilise_le=datetime('now') WHERE hash=?").bind(h).run();
+    // Usage unique atomique : le jeton est marqué utilisé dans la même requête qui le vérifie (double clic, deux onglets).
+    const pris = await env.DB.prepare("UPDATE jetons_connexion SET utilise_le=datetime('now') WHERE hash=? AND utilise_le IS NULL AND expire_le > datetime('now')").bind(h).run();
+    if (!pris.meta.changes) return json({ ok: false, error: "Lien expiré ou déjà utilisé." }, 401);
+    const j = await env.DB.prepare("SELECT utilisateur_id FROM jetons_connexion WHERE hash=?").bind(h).first();
     const u = await env.DB.prepare("SELECT statut FROM utilisateurs WHERE id=?").bind(j.utilisateur_id).first();
     if (!u || u.statut !== "actif") return json({ ok: false, error: "Compte suspendu." }, 401);
     return json({ ok: true, retour: retourSur(b && b.retour) }, 200, { "set-cookie": await ouvrirSession(env, j.utilisateur_id) });
