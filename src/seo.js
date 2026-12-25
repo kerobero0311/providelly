@@ -4,7 +4,7 @@
 // /qr.svg?u=/chemin : QR code aux couleurs de Providelly. /supports/<siren>?format=… : affiche, flyer, vitrine à imprimer.
 // Fichiers de vérification : Google Search Console, Bing Webmaster Tools, clé IndexNow (variables d'environnement).
 import qrcode from "qrcode-generator";
-import { esc, slug, siteUrl, isSiren, today, rateLimited } from "./commun.js";
+import { esc, slug, siteUrl, isSiren, today, rateLimited, memo } from "./commun.js";
 import { lireVitrine } from "./comptes.js";
 import { avecPhoto } from "./photos.js";
 import { supportGeneral, FORMATS, PUBLICS } from "./supports.js";
@@ -178,7 +178,7 @@ function pageEtablissement(env, url, { a, ov, v }) {
 </body></html>`;
 }
 
-const page404 = (base) => html(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Établissement introuvable | Providelly</title><link rel="stylesheet" href="/css/styles.css"></head><body>${ENTETE(base)}<main class="wrap" style="padding:80px 24px"><h1>Établissement introuvable</h1><p style="margin:16px 0">Il a peut-être cessé son activité ou changé d'identifiant.</p><a class="btn" href="/#annuaire">Chercher dans l'annuaire</a></main></body></html>`, 404, { "cache-control": "no-store" });
+const page404 = (base) => html(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Établissement introuvable | Providelly</title><link rel="stylesheet" href="/css/styles.css?v=2026122501"></head><body>${ENTETE(base)}<main class="wrap" style="padding:80px 24px"><h1>Établissement introuvable</h1><p style="margin:16px 0">Il a peut-être cessé son activité ou changé d'identifiant.</p><a class="btn" href="/#annuaire">Chercher dans l'annuaire</a></main></body></html>`, 404, { "cache-control": "no-store" });
 
 // ---------- Supports imprimables personnalisés (affiche A4, flyer A5, vitrophanie A6) ----------
 function pageSupport(env, url, { a, v }, format) {
@@ -256,7 +256,7 @@ export async function routesSeo(request, env, url) {
   }
 
   if (path === "/sitemap.xml") {
-    const c = await env.DB.prepare(`SELECT COUNT(*) AS n FROM artisans_reels WHERE actif=1 AND ${avecPhoto()}`).first();
+    const c = await memo(env, "sitemap:compte", 3600000, () => env.DB.prepare(`SELECT COUNT(*) AS n FROM artisans_reels WHERE actif=1 AND ${avecPhoto()}`).first());
     const n = Math.max(1, Math.ceil(((c && c.n) || 0) / PAR_SITEMAP)), j = today();
     let s = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<sitemap><loc>${base}/sitemap-pages.xml</loc></sitemap>\n`;
     for (let i = 1; i <= n; i++) s += `<sitemap><loc>${base}/sitemaps/etablissements-${i}.xml</loc><lastmod>${j}</lastmod></sitemap>\n`;
@@ -267,8 +267,9 @@ export async function routesSeo(request, env, url) {
     const i = Number(ms[1]);
     const cache = typeof caches !== "undefined" ? caches.default : null;
     if (cache) { const hit = await cache.match(request); if (hit) return hit; }
-    const r = await env.DB.prepare(`SELECT a.siren, a.nom, substr(COALESCE(v.maj_le, a.maj_le),1,10) AS maj FROM artisans_reels a LEFT JOIN vitrines v ON v.siren=a.siren WHERE a.actif=1 AND ${avecPhoto("a")} ORDER BY a.siren LIMIT ? OFFSET ?`)
-      .bind(PAR_SITEMAP, (i - 1) * PAR_SITEMAP).all();
+    // caches.default ne garde rien sur l'adresse workers.dev : mémoire de l'instance en plus (1 h)
+    const r = await memo(env, "sitemap:" + i, 3600000, () => env.DB.prepare(`SELECT a.siren, a.nom, substr(COALESCE(v.maj_le, a.maj_le),1,10) AS maj FROM artisans_reels a LEFT JOIN vitrines v ON v.siren=a.siren WHERE a.actif=1 AND ${avecPhoto("a")} ORDER BY a.siren LIMIT ? OFFSET ?`)
+      .bind(PAR_SITEMAP, (i - 1) * PAR_SITEMAP).all());
     if (!r.results.length && i > 1) return new Response("Introuvable.", { status: 404 });
     let s = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
     for (const x of r.results) s += `<url><loc>${base}/etablissement/${x.siren}-${slug(x.nom)}</loc>${/^\d{4}-\d{2}-\d{2}$/.test(x.maj || "") ? `<lastmod>${x.maj}</lastmod>` : ""}</url>\n`;

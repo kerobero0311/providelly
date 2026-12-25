@@ -53,6 +53,19 @@ export async function rateLimited(env, request, bucket, limit) {
     return false;
   } catch (e) { return false; }
 }
+// Mémoire courte par instance du Worker : les comptages sur toute la table (≈ 57 000 lignes lues chacun) ne sont
+// refaits qu'une fois par période. shortcut: chaque instance a sa propre copie ; passer à KV si le trafic grossit.
+// Une mémoire par base (env.DB) : deux bases différentes (tests, environnements) ne se mélangent pas.
+const MEMOS = new WeakMap();
+export async function memo(env, cle, ttlMs, calcul) {
+  let M = MEMOS.get(env.DB); if (!M) { M = new Map(); MEMOS.set(env.DB, M); }
+  const m = M.get(cle), t = Date.now();
+  if (m && m.fin > t) return m.valeur;
+  const valeur = await calcul();
+  if (M.size > 500) M.clear();
+  M.set(cle, { valeur, fin: t + ttlMs });
+  return valeur;
+}
 export const tooMany = () => json({ ok: false, error: "Trop de requêtes — réessayez dans une minute." }, 429);
 export const noConsent = () => json({ ok: false, error: "Merci d'accepter l'utilisation de vos données pour traiter la demande." }, 400);
 

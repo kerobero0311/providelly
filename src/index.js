@@ -1,5 +1,5 @@
 // Providelly — Worker : API (D1) + service des fichiers statiques.
-import { SERVICES, REGIMES, QUALITE, isAgrement, CRENEAUX, sanitizeChamps, json, isEmail, clean, isSiren, safeEq, readJson, notify, rateLimited, tooMany, noConsent, STATUTS_RDV, LIB_STATUT, siteUrl, icsEvenement, icsCalendrier, reponseFichier } from "./commun.js";
+import { SERVICES, REGIMES, QUALITE, isAgrement, CRENEAUX, sanitizeChamps, json, memo, isEmail, clean, isSiren, safeEq, readJson, notify, rateLimited, tooMany, noConsent, STATUTS_RDV, LIB_STATUT, siteUrl, icsEvenement, icsCalendrier, reponseFichier } from "./commun.js";
 import { routesComptes, routesAdminComptes, utilisateurCourant, prevenirArtisan, repondreDemande, filMessages, ajouterMessage, offresDuMoment, rechercheProduits, rappelsDeLaVeille } from "./comptes.js";
 import { routesSeo } from "./seo.js";
 import { photosReelles, avecPhoto } from "./photos.js";
@@ -215,7 +215,8 @@ export default {
             const la = parseFloat(nm[1]), lo = parseFloat(nm[2]); distBinds = [la, la, lo, lo];
           }
           const w = where.length ? "WHERE " + where.join(" AND ") : "";
-          const tot = await env.DB.prepare(`SELECT COUNT(*) AS n FROM artisans_reels ${w}`).bind(...binds).first();
+          const tot = nm ? await env.DB.prepare(`SELECT COUNT(*) AS n FROM artisans_reels ${w}`).bind(...binds).first()
+            : await memo(env, "compte:" + w + JSON.stringify(binds), 300000, () => env.DB.prepare(`SELECT COUNT(*) AS n FROM artisans_reels ${w}`).bind(...binds).first());
           const r = await env.DB.prepare(`SELECT * FROM artisans_reels ${w} ORDER BY ${orderBy} LIMIT ? OFFSET ?`).bind(...binds, ...distBinds, per, (page - 1) * per).all();
           return json({ ok: true, total: tot.n, page, per_page: per, items: r.results });
         }
@@ -263,10 +264,13 @@ export default {
         }
 
         if (path === "/api/facets" && request.method === "GET") {
-          const tot = await env.DB.prepare(`SELECT COUNT(*) AS n FROM artisans_reels WHERE ${avecPhoto()}`).first();
-          const reg = await env.DB.prepare(`SELECT region FROM artisans_reels WHERE region<>'' AND ${avecPhoto()} GROUP BY region ORDER BY region`).all();
-          const met = await env.DB.prepare(`SELECT metier FROM artisans_reels WHERE metier<>'' AND ${avecPhoto()} GROUP BY metier ORDER BY metier`).all();
-          return json({ ok: true, total: tot.n, regions: reg.results.map((x) => x.region), metiers: met.results.map((x) => x.metier) });
+          const f = await memo(env, "facets", 600000, async () => {
+            const tot = await env.DB.prepare(`SELECT COUNT(*) AS n FROM artisans_reels WHERE ${avecPhoto()}`).first();
+            const reg = await env.DB.prepare(`SELECT region FROM artisans_reels WHERE region<>'' AND ${avecPhoto()} GROUP BY region ORDER BY region`).all();
+            const met = await env.DB.prepare(`SELECT metier FROM artisans_reels WHERE metier<>'' AND ${avecPhoto()} GROUP BY metier ORDER BY metier`).all();
+            return { ok: true, total: tot.n, regions: reg.results.map((x) => x.region), metiers: met.results.map((x) => x.metier) };
+          });
+          return json(f, 200, { "cache-control": "public, max-age=600" });
         }
 
         if (path === "/api/places" && request.method === "GET") {

@@ -22,3 +22,13 @@
 
 /artisan*
   X-Frame-Options: DENY
+
+# CSS et JS : toujours appelés avec ?v=AAAAMMJJNN (à changer à chaque modification) : 7 jours de cache navigateur
+/css/*
+  Cache-Control: public, max-age=604800
+
+/js/*
+  Cache-Control: public, max-age=604800
+
+/icons/*
+  Cache-Control: public, max-age=604800

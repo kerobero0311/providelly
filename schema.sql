@@ -77,6 +77,10 @@ CREATE TABLE IF NOT EXISTS artisans_reels (
 );
 CREATE INDEX IF NOT EXISTS idx_reel_dep ON artisans_reels (departement);
 CREATE INDEX IF NOT EXISTS idx_reel_metier ON artisans_reels (metier);
+-- migration 0006 : tri par nom sans lire toute la table
+CREATE INDEX IF NOT EXISTS idx_reel_nom ON artisans_reels (nom);
+CREATE INDEX IF NOT EXISTS idx_reel_dep_nom ON artisans_reels (departement, nom);
+CREATE INDEX IF NOT EXISTS idx_reel_metier_nom ON artisans_reels (metier, nom);
 
 CREATE INDEX IF NOT EXISTS idx_rdv_date ON demandes_rdv (cree_le);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_rdv_code ON demandes_rdv (code);
