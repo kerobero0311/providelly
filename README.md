@@ -32,12 +32,13 @@ La veille a montré une place vide : **personne ne combine mise en relation + pr
 ## Structure du projet
 
 ```
-TerroirDirect/
+Providelly/
 ├─ index.html        # page principale
 ├─ admin.html        # tableau de bord administrateur (/admin)
+├─ connexion.html, compte.html, artisan.html  # connexion, espace particulier, espace artisan
 ├─ css/styles.css    # design system (palette terroir, responsive)
 ├─ js/app.js         # annuaire, carte, fiches, modales RDV / inscription / modification
-├─ src/index.js      # Cloudflare Worker : API + service des fichiers statiques
+├─ src/index.js      # Cloudflare Worker : API + service des fichiers statiques (comptes.js : comptes et espaces ; seo.js : pages et sitemap)
 ├─ schema.sql        # structure de la base D1
 ├─ scripts/          # import_reel.py : extraction SIRENE d'un département
 ├─ migrations/       # migrations D1 à appliquer sur la base existante
@@ -69,6 +70,7 @@ Node 22.5 ou plus récent (module `node:sqlite`), aucune dépendance à installe
 
 ## Statut
 
+- **25/12/2026** — Préparation de la fin des tests (15/01) et de l'oral (25/01) : sécurité (lien de connexion à usage unique même en cas de double clic, limites anti-abus, nom officiel de l'artisan dans les emails), accessibilité des espaces (0 défaut axe sur 21 écrans), performance (D1 : index et mémorisation des comptages, migration `0006` à appliquer en ligne), cahier de recette (`docs/recette-2026-12-25.md`), démo de l'oral (`docs/demo-oral.md` + vidéo de secours), modèles d'emails testés. Non publié.
 - **05/12/2026** — Contrôle sanitaire officiel (Alim'confiance, `GET /api/hygiene?siren=`) affiché sur chaque fiche ; signes de qualité et n° d'agrément déclarés par l'artisan (vérifiés avant publication) ; précommandes de fêtes ; boîte à outils numérique pour les artisans. Rendus PPI jusqu'au PPI23 dans `docs/ppi/`.
 
 - **v0.4.1** — kit de communication (`communication/`) et aperçu de partage Open Graph (image 1200×630, `twitter:card` grand format).
@@ -85,7 +87,7 @@ Node 22.5 ou plus récent (module `node:sqlite`), aucune dépendance à installe
   - Pages profil dédiées par artisan (`#artisan/slug`) avec mini-carte.
   - **API** : `GET /api/artisans`, `/api/artisan`, `/api/facets`, `/api/stats`, `/api/health`, `/api/rdv/suivi` ; `POST /api/rdv`, `/api/inscription`, `/api/modification`, `/api/chat` — enregistrés en base D1, avec limitation anti-spam par adresse IP.
   - **Administration** (`/admin`) : demandes, inscriptions, modifications à valider, messagerie.
-- À venir : espace artisan avec connexion (répondre soi-même aux demandes), agrément sanitaire et signes de qualité, photos jointes aux demandes.
+- À venir : envoi réel des emails (domaine providelly.fr et Resend), import des listes officielles INAO / agréments, photos jointes aux demandes. (Espace artisan avec connexion : fait le 08/12.)
 
 ### Back-end — mise en route
 
