@@ -1,7 +1,7 @@
 // Service worker généré par _commun/outils/pwa.mjs — ne pas modifier à la main (relancer l'outil).
 // Pages : réseau d'abord (contenu toujours à jour), copie hors ligne en secours.
 // Fichiers (CSS, JS, images, données) : cache immédiat puis mise à jour en arrière-plan.
-const VERSION = 'p3p5-2512a';
+const VERSION = '7c0180fee3';
 const CACHE = 'pwa-' + VERSION;
 const PRECACHE = ["./","index.html"];
 const IGNORER = ["/api/","/admin","/auth/","/supports/","/qr.svg"];
