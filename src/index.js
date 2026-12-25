@@ -51,7 +51,7 @@ export default {
           if (await rateLimited(env, request, "rdv", 10)) return tooMany();
           const b = await readJson(request);
           if (!b) return json({ ok: false, error: "Requête invalide." }, 400);
-          const artisan = clean(b.artisan, 120), email = clean(b.email, 160), siren = clean(String(b.siren || ""), 9);
+          let artisan = clean(b.artisan, 120); const email = clean(b.email, 160), siren = clean(String(b.siren || ""), 9);
           const date = clean(b.date, 10), creneau = clean(b.creneau, 20), tel = clean(b.tel, 20), besoin = clean(b.besoin, 1500);
           if (!artisan) return json({ ok: false, error: "Artisan manquant." }, 400);
           if (siren && !isSiren(siren)) return json({ ok: false, error: "SIREN invalide." }, 400);
@@ -61,6 +61,8 @@ export default {
           if (tel && !/^[+0-9 .()-]{6,20}$/.test(tel)) return json({ ok: false, error: "Téléphone invalide." }, 400);
           if (besoin.length < 10) return json({ ok: false, error: "Décrivez votre besoin en quelques mots (10 caractères minimum)." }, 400);
           if (b.consent !== true) return noConsent();
+          // Nom officiel quand le SIREN est connu : le nom tapé par le visiteur ne part jamais tel quel dans les emails de l'artisan.
+          if (siren) { const off = await env.DB.prepare("SELECT nom FROM artisans_reels WHERE siren=?").bind(siren).first(); if (off && off.nom) artisan = clean(off.nom, 120); }
           const code = genCode();
           const moi = await utilisateurCourant(env, request); // client connecté : la demande rejoint son espace
           const r = await env.DB.prepare(
