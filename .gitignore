@@ -31,3 +31,8 @@ scripts/_photos/
 
 # bande-annonce : images clés de contrôle
 communication/bande-annonce/_images/
+
+# outils locaux et notes de travail (dépôt public : pas de noms d'étudiants)
+.serena/
+verification-*.md
+_A_TRIER/
