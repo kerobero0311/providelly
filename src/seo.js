@@ -171,7 +171,7 @@ function pageEtablissement(env, url, { a, ov, v }) {
 <meta property="og:type" content="business.business"><meta property="og:title" content="${esc(a.nom)} — ${esc(a.metier || "")}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canon)}"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Providelly">${couv ? `<meta property="og:image" content="${esc(couv)}">` : `<meta property="og:image" content="${base}/assets/partage-1200x630.png">`}
 <meta name="theme-color" content="#2f5d3a"><link rel="icon" href="/icons/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/styles.css?v=2026121501"><link rel="stylesheet" href="/css/espace.css?v=2026121501">
+<link rel="stylesheet" href="/css/styles.css?v=2026122501"><link rel="stylesheet" href="/css/espace.css?v=2026122501">
 <script type="application/ld+json">${ldJson(ld)}</script><script type="application/ld+json">${ldJson(fil)}</script>${faqLd ? `<script type="application/ld+json">${ldJson(faqLd)}</script>` : ""}
 </head><body>${ENTETE(base)}<main>${corps}</main>${PIED}
 <script>fetch("/api/vue",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({siren:${JSON.stringify(a.siren)}})}).catch(function(){});</script>

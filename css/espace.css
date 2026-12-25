@@ -104,7 +104,7 @@
 .supports{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .support{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
 .support img{width:150px;height:150px}
-.support h3{margin:8px 0 4px}
+.support h2,.support h3{margin:8px 0 4px;font-size:1.17em}
 .abo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:760px){.abo{grid-template-columns:1fr}}
 .formule{border:1.5px solid var(--line);border-radius:18px;padding:20px;background:#fff}
@@ -117,7 +117,7 @@
 
 /* ---------- Page d'établissement (vitrine) ---------- */
 .vt{--vt:var(--green);--vt2:var(--ochre)}
-.vt--ocre{--vt:#a9652b;--vt2:#2f5d3a}
+.vt--ocre{--vt:#94551f;--vt2:#2f5d3a}
 .vt--bordeaux{--vt:#7a2e3a;--vt2:#c6803f}
 .vt--bleu{--vt:#2b4f6e;--vt2:#c6803f}
 .vt--ardoise{--vt:#3c4148;--vt2:#c6803f}
@@ -142,7 +142,7 @@
 .vt-texte{white-space:pre-line;font-size:16.5px}
 .vt-offres{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .vt-offre{background:#fff;border:1px solid var(--line);border-left:5px solid var(--vt2);border-radius:14px;padding:16px}
-.vt-offre__type{font-size:11.5px;text-transform:uppercase;letter-spacing:.12em;font-weight:700;color:var(--vt2)}
+.vt-offre__type{font-size:11.5px;text-transform:uppercase;letter-spacing:.12em;font-weight:700;color:var(--vt)}
 .vt-offre h3{margin:6px 0}
 .vt-prix b{font-family:'Fraunces',Georgia,serif;font-size:22px;color:var(--vt)}
 .vt-prix s{color:var(--muted)}

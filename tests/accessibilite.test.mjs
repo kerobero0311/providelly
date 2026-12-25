@@ -32,3 +32,13 @@ test("clavier : pas de faux bouton, repères de carte hors tabulation, connexion
   assert.match(admin, /<form id="loginView"/);
   assert.match(admin, /<main /);
 });
+
+// P3 (25/12) — espaces et pages d'établissement : défauts trouvés par axe-core sur le serveur local, corrigés.
+test("vitrines et espace artisan : couleurs de texte lisibles, listes des formules visibles, titres dans l'ordre", () => {
+  const esp = lire("css/espace.css"), art = lire("js/artisan.js");
+  const vt = [...esp.matchAll(/\.vt--[a-z]+\{--vt:(#[0-9a-f]{6})/g)].map((m) => m[1]).concat(couleur("green"));
+  for (const c of vt) for (const f of ["#ffffff", "#f0f0f0"]) assert.ok(contraste(c, f) >= 4.5, `couleur de vitrine ${c} sur ${f} : ${contraste(c, f).toFixed(2)}`);
+  assert.match(esp, /\.vt-offre__type\{[^}]*color:var\(--vt\)/, "le type d'offre utilise la couleur foncée de la vitrine");
+  assert.ok(!/<ul class="checklist">/.test(art), "les listes des formules (fond blanc) utilisent checklist--dark");
+  assert.ok(!/<div class="support">[^`]*<h3>/.test(art), "supports : titres h2 sous le h1 de l'onglet");
+});

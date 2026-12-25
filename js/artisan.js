@@ -440,12 +440,12 @@
   // ---------- supports imprimables ----------
   function afficherSupports(d) {
     const chemin = new URL(d.lien_public).pathname;
-    const sup = (format, titre, texte) => `<div class="support"><img src="/qr.svg?u=${encodeURIComponent(chemin + "?utm_source=qr&utm_medium=" + format)}" alt="" width="150" height="150"><h3>${titre}</h3><p class="dem__meta">${texte}</p><p style="margin-top:10px"><a class="btn btn--sm" href="/supports/${esc(d.siren)}?format=${format}" target="_blank" rel="noopener">Ouvrir et imprimer</a></p></div>`;
+    const sup = (format, titre, texte) => `<div class="support"><img src="/qr.svg?u=${encodeURIComponent(chemin + "?utm_source=qr&utm_medium=" + format)}" alt="" width="150" height="150"><h2>${titre}</h2><p class="dem__meta">${texte}</p><p style="margin-top:10px"><a class="btn btn--sm" href="/supports/${esc(d.siren)}?format=${format}" target="_blank" rel="noopener">Ouvrir et imprimer</a></p></div>`;
     $("#supports").innerHTML =
       sup("affiche", "Affiche A4", "Pour la vitrine ou le comptoir : votre nom, votre accroche, votre offre du moment et le QR code.") +
       sup("flyer", "Flyer A5", "À glisser dans les sacs ou à poser en caisse.") +
       sup("vitrine", "Vitrophanie A6", "Petit format pour la porte ou la caisse : « Retrouvez-nous sur Providelly ».") +
-      `<div class="support"><img src="/qr.svg?u=${encodeURIComponent(chemin)}" alt="QR code de votre page" width="150" height="150"><h3>QR code seul</h3><p class="dem__meta">Pour votre carte de visite, vos étiquettes ou vos réseaux.</p><p style="margin-top:10px"><a class="btn btn--sm" href="/qr.svg?u=${encodeURIComponent(chemin)}" download="qr-providelly.svg">Télécharger (SVG)</a></p></div>`;
+      `<div class="support"><img src="/qr.svg?u=${encodeURIComponent(chemin)}" alt="QR code de votre page" width="150" height="150"><h2>QR code seul</h2><p class="dem__meta">Pour votre carte de visite, vos étiquettes ou vos réseaux.</p><p style="margin-top:10px"><a class="btn btn--sm" href="/qr.svg?u=${encodeURIComponent(chemin)}" download="qr-providelly.svg">Télécharger (SVG)</a></p></div>`;
   }
 
   // ---------- abonnement ----------
@@ -465,9 +465,9 @@
         <p style="margin-top:10px">${etat}</p></div>
       <div class="abo">
         <div class="formule${A.etat !== "pro" ? " formule--pro" : ""}" style="${A.etat === "pro" ? "" : "box-shadow:none;border-color:var(--line)"}"><h3>Gratuit</h3><p class="prix">0 €</p>
-          <ul class="checklist"><li>Fiche vérifiée et page indexée par Google</li><li>Demandes, devis et suivi illimités</li><li>Vitrine complète jusqu'à ${A.seuil} clients servis par mois</li><li>QR code et affiches</li><li>Aucune commission</li></ul></div>
+          <ul class="checklist checklist--dark"><li>Fiche vérifiée et page indexée par Google</li><li>Demandes, devis et suivi illimités</li><li>Vitrine complète jusqu'à ${A.seuil} clients servis par mois</li><li>QR code et affiches</li><li>Aucune commission</li></ul></div>
         <div class="formule formule--pro"><h3>Pro</h3><p class="prix">${esc(A.prix)}</p>
-          <ul class="checklist"><li>Tout le gratuit, sans limite de clients</li><li>Vitrine complète en permanence : produits, offres, actualités, vidéos</li><li>Aucune commission sur vos ventes</li></ul>
+          <ul class="checklist checklist--dark"><li>Tout le gratuit, sans limite de clients</li><li>Vitrine complète en permanence : produits, offres, actualités, vidéos</li><li>Aucune commission sur vos ventes</li></ul>
           ${A.etat === "pro" ? "" : `<p class="dem__meta" style="margin-top:10px">Pas de paiement en ligne : pour passer en Pro, écrivez à l'équipe depuis la messagerie de la <a class="linklike" href="/">page d'accueil</a> (bouton 💬). Elle active la formule et vous envoie la facture.</p>`}</div>
       </div>`;
   }
