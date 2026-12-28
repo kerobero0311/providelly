@@ -29,6 +29,17 @@ py scripts\import_reel.py 60 scripts\import_reel.sql
 wrangler d1 execute terroir-direct --remote --file=scripts\import_reel.sql
 ```
 L'import est **cumulatif** (INSERT OR REPLACE sur le SIREN) : relancer sur d'autres départements agrandit la base.
+Départements déjà faits : `docs/import-progress.txt` (y ajouter chaque nouveau code).
+
+**Ensuite, chercher les photos** : une fiche sans vraie photo reste masquée de l'annuaire. Pour les seuls nouveaux départements (lot nommé ici `18`) :
+```
+mkdir scripts\_photos\18
+npx wrangler d1 execute terroir-direct --remote --json --command "SELECT siren, lat, lon FROM artisans_reels WHERE departement IN ('18')" > scripts\_photos\18\positions.json
+node scripts\photos_reelles.mjs chercher 18
+node scripts\photos_reelles.mjs sql 18
+npx wrangler d1 execute terroir-direct --remote --file=scripts\_photos\18\sql\lot-001.sql
+```
+Lancer ces commandes dans `cmd` : PowerShell 5 enregistre `positions.json` en UTF-16, illisible par le script.
 
 ## 2. Déploiement
 ```

@@ -6,10 +6,12 @@
 // 2) recherche :  node scripts/photos_reelles.mjs chercher      (reprend là où il s'est arrêté ; ~2 h pour 57 000)
 // 3) SQL       :  node scripts/photos_reelles.mjs sql           (scripts/_photos/sql/lot-XXX.sql)
 // 4) chargement:  for %f in (scripts\_photos\sql\*.sql) do npx wrangler d1 execute terroir-direct --remote --file=%f
+// Nouveaux départements seulement : ajouter un nom de lot (sous-dossier de _photos), pour ne pas réécrire toute la table :
+//   positions.json du lot avec « WHERE departement IN ('18') », puis « chercher <lot> » et « sql <lot> » (_photos/<lot>/sql/).
 import { readFileSync, appendFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { photoPanoramax } from "../src/photos.js";
 
-const DOSSIER = new URL("./_photos/", import.meta.url);
+const DOSSIER = new URL(process.argv[3] ? `./_photos/${process.argv[3]}/` : "./_photos/", import.meta.url);
 const POSITIONS = new URL("positions.json", DOSSIER), RESULTATS = new URL("resultats.jsonl", DOSSIER);
 const PARALLELE = 6;
 
@@ -67,10 +69,10 @@ function sql() {
     for (let j = k; j < Math.min(k + 2000, lignes.length); j += 100) lot.push(`INSERT OR REPLACE INTO photos_reelles (siren, contenu, cherche_le) VALUES ${lignes.slice(j, j + 100).join(",")};`);
     writeFileSync(new URL(`lot-${String(++n).padStart(3, "0")}.sql`, dir), lot.join("\n") + "\n");
   }
-  console.log(`${lignes.length} lignes, ${[...faits.values()].filter(Boolean).length} avec photo → ${n} fichiers dans scripts/_photos/sql/`);
+  console.log(`${lignes.length} lignes, ${[...faits.values()].filter(Boolean).length} avec photo → ${n} fichiers dans ${dir.pathname}`);
 }
 
 const cmd = process.argv[2];
 if (cmd === "chercher") await toutChercher();
 else if (cmd === "sql") sql();
-else console.log("Usage : node scripts/photos_reelles.mjs chercher | sql");
+else console.log("Usage : node scripts/photos_reelles.mjs chercher | sql [lot]");
