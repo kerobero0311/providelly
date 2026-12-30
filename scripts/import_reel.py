@@ -73,7 +73,8 @@ def main():
                     siren = r.get("siren")
                     if not siren or siren in seen:
                         continue
-                    name = s.get("nom_commercial") or (s.get("liste_enseignes") or [None])[0] or r.get("nom_complet") or ""
+                    # SIRENE renvoie parfois un nom commercial réduit à une espace.
+                    name = (s.get("nom_commercial") or "").strip() or ((s.get("liste_enseignes") or [None])[0] or "").strip() or (r.get("nom_complet") or "").removesuffix(" ()").strip()
                     bio = 1 if (s.get("liste_id_bio")) else 0
                     seen[siren] = {
                         "siren": siren, "nom": name.title() if name.isupper() else name, "metier": metier,
