@@ -2,6 +2,7 @@
 
 Lue et tenue à jour par la tâche planifiée « TerroirDirect — continuation » (une session par jour).
 Chaque session prend **le premier lot non coché**, le réalise, coche la case, ajoute une ligne au journal en bas.
+Un lot marqué **EN PAUSE** ou **EN COURS** ne se prend pas. S'il ne reste aucun autre lot à prendre, la session s'arrête sans rien importer ni publier.
 
 ## Règles
 
@@ -34,7 +35,8 @@ Chaque session prend **le premier lot non coché**, le réalise, coche la case, 
 - [x] **L16 — Départements suivants** (31/12 : 22, 58, 89, 71) : même procédure et mêmes limites que L14.
 - [x] **L17 — Départements suivants** (31/12 : 39, 70, 90, 10) : même procédure et mêmes limites que L14.
 - [x] **L18 — Départements suivants** (31/12 : 08, 52, 55, 88) : même procédure et mêmes limites que L14.
-- [ ] **L19 — Départements suivants** (proposé le 31/12) : même procédure et mêmes limites que L14 (quatre départements au plus). D'abord 57 (termine le Grand Est), puis 04, 05 et 84 (terminent la Provence-Alpes-Côte d'Azur) ; reporter le 84 si le lot dépasse environ 2 500 fiches. Avant de charger, comparer les SIREN à la base et retirer du fichier SQL ceux qui y sont déjà (voir L17). Si la recherche de photos finit avec moins de fiches que prévu, relancer la même commande : elle ne reprend que les échecs.
+- [ ] **L18 bis — Photos** (EN COURS en session avec le propriétaire, ne pas prendre en tâche planifiée) : les photos d'abord, avant tout nouveau département. Étude du 31/12 sur 120 photos : environ 1 sur 5 inutilisable, environ 1 sur 10 montre l'enseigne. Essai sur 100 photos à 360° : vue actuelle contre vue tournée vers l'adresse. **Toute généralisation en ligne (site, Worker ou base) attend l'accord d'Antoine**, même si la publication est autorisée plus haut.
+- [pause] **L19 — EN PAUSE, ne pas prendre (décision d'Antoine, 01/01/2027)** — Départements suivants (proposé le 31/12) : même procédure et mêmes limites que L14 (quatre départements au plus). D'abord 57 (termine le Grand Est), puis 04, 05 et 84 (terminent la Provence-Alpes-Côte d'Azur) ; reporter le 84 si le lot dépasse environ 2 500 fiches. Avant de charger, comparer les SIREN à la base et retirer du fichier SQL ceux qui y sont déjà (voir L17). Si la recherche de photos finit avec moins de fiches que prévu, relancer la même commande : elle ne reprend que les échecs.
 
 ## À faire par le propriétaire
 
